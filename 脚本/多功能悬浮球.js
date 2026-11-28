@@ -32,6 +32,7 @@
     currentIndex: -1,
     volume: 45,
     position: null,
+    dock: null,
     collapsed: false,
     playMode: 'list',
     activeTab: 'music',
@@ -81,6 +82,8 @@
       normalized.currentIndex = Number.isInteger(saved.currentIndex) ? saved.currentIndex : -1;
       normalized.playMode = ['list', 'single', 'shuffle'].includes(saved.playMode) ? saved.playMode : 'list';
       normalized.activeTab = CONSOLE_TABS.includes(saved.activeTab) ? saved.activeTab : 'music';
+      if (!Number.isFinite(saved.position?.left) || !Number.isFinite(saved.position?.top)) normalized.position = null;
+      normalized.dock = normalized.position && ['left', 'right'].includes(saved.dock) ? saved.dock : null;
       return normalized;
     } catch (_) {
       return { ...DEFAULT_STATE };
@@ -448,23 +451,31 @@
       player.style.top = 'auto';
       return;
     }
+    const { left, top } = state.position;
+    const inset = state.collapsed ? 0 : 8;
     const maxLeft = Math.max(8, appWindow.innerWidth - player.offsetWidth - 8);
     const maxTop = Math.max(8, appWindow.innerHeight - player.offsetHeight - 8);
-    state.position.left = Math.max(8, Math.min(maxLeft, state.position.left));
-    state.position.top = Math.max(8, Math.min(maxTop, state.position.top));
-    player.style.left = `${state.position.left}px`;
-    player.style.top = `${state.position.top}px`;
-    player.style.right = 'auto';
+    player.style.left = state.dock === 'right' ? 'auto' : `${state.dock === 'left' ? inset : Math.max(8, Math.min(maxLeft, left))}px`;
+    player.style.top = `${Math.max(8, Math.min(maxTop, top))}px`;
+    player.style.right = state.dock === 'right' ? `${inset}px` : 'auto';
     player.style.bottom = 'auto';
+  }
+
+  function renderLauncher() {
+    const tucked = state.collapsed && state.dock;
+    player.dataset.collapsed = String(state.collapsed);
+    if (tucked) player.dataset.dock = state.dock;
+    else delete player.dataset.dock;
+    const handle = player.querySelector('[data-role="drag-handle"]');
+    handle.title = tucked ? '点击唤出，拖动移动' : state.collapsed ? '点击展开，拖动移动' : '点击收起为小球，拖动移动';
+    handle.setAttribute('aria-expanded', String(!state.collapsed));
+    applyPosition();
   }
 
   function setCollapsed(collapsed) {
     state.collapsed = collapsed;
-    player.dataset.collapsed = collapsed ? 'true' : 'false';
-    const handle = player.querySelector('[data-role="drag-handle"]');
-    handle.title = collapsed ? '点击展开，拖动移动' : '点击收起为小球，拖动移动';
+    renderLauncher();
     saveState();
-    appWindow.setTimeout(applyPosition, 0);
   }
 
   function syncTheme() {
@@ -978,15 +989,15 @@
   }
 
   function injectStyle() {
-    if (doc.getElementById(STYLE_ID)) return;
-    const style = doc.createElement('style');
+    const style = doc.getElementById(STYLE_ID) || doc.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
       #${ROOT_ID}{--jy-progress:0%;--m-paper:#faf7f0;--m-panel:#ffffff;--m-wash:#f2ede1;--m-line:rgba(30,86,76,.22);--m-ink:#1e2a27;--m-muted:#5d6e68;--m-primary:#1e564c;--m-accent:#c97b36;--m-jade:#1f7a68;--m-gold:#c7963d;--m-bar:#e3e8df;position:fixed;z-index:2147483000;width:min(362px,calc(100vw - 16px));border:1px solid var(--m-line);border-radius:12px;background:var(--m-paper);color:var(--m-ink);box-shadow:0 16px 38px rgba(24,42,37,.22);font:12px/1.45 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden;user-select:none;transition:width .18s ease,height .18s ease,border-radius .18s ease,background .18s ease}
       #${ROOT_ID}[data-theme="dark"]{--m-paper:#131b17;--m-panel:#1a2620;--m-wash:#15201b;--m-line:rgba(143,190,167,.22);--m-ink:#e6ece6;--m-muted:#a3b6ab;--m-primary:#3c8f7e;--m-accent:#e3a35a;--m-jade:#54c4a4;--m-gold:#e2b862;--m-bar:#273830;box-shadow:0 18px 42px rgba(0,0,0,.46)}
       #${ROOT_ID} *{box-sizing:border-box}
       #${ROOT_ID} [hidden]{display:none!important}
-      #${ROOT_ID} .jy-music-head{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;background:linear-gradient(125deg,#1a4a41,#266a5d);color:#f7f4ec;cursor:grab}
+      #${ROOT_ID} .jy-music-head{display:flex;align-items:center;gap:6px;width:100%;min-height:40px;padding:0 12px;border:0;border-radius:0;appearance:none;font:inherit;text-align:left;touch-action:none;background:linear-gradient(125deg,#1a4a41,#266a5d);color:#f7f4ec;cursor:grab}
+      #${ROOT_ID} .jy-music-head:focus-visible{outline:2px solid #f3d792;outline-offset:-3px}
       #${ROOT_ID}[data-dlc-active="true"] .jy-music-head{background:linear-gradient(125deg,#143a35,#1d5c50 60%,#43513a)}
       #${ROOT_ID}[data-theme="dark"] .jy-music-head{background:linear-gradient(125deg,#17332b,#234f44)}
       #${ROOT_ID} .jy-music-head:active{cursor:grabbing}
@@ -1001,6 +1012,15 @@
       #${ROOT_ID}[data-collapsed="true"] .jy-music-brand,#${ROOT_ID}[data-collapsed="true"] .jy-music-head-tip,#${ROOT_ID}[data-collapsed="true"] .jy-head-dlc-pill{display:none!important}
       #${ROOT_ID}[data-collapsed="true"] .jy-music-ball{display:block;width:58px;height:58px;border:1.5px solid rgba(255,255,255,.88);border-radius:50%;background:#102f32 center/cover no-repeat;background-image:url("${COLLAPSED_ART}");box-shadow:inset 0 0 0 1px rgba(30,86,76,.18);color:transparent;font-size:0}
       #${ROOT_ID}[data-collapsed="true"][data-playing="true"] .jy-music-ball{animation:jyMusicSpin 8s linear infinite;border-color:var(--m-accent);box-shadow:0 0 0 3px rgba(201,123,54,.36),inset 0 0 0 1px rgba(255,255,255,.72)}
+      #${ROOT_ID}[data-collapsed="true"][data-dock]{width:26px;box-sizing:border-box;overflow:hidden}
+      #${ROOT_ID}[data-dock="left"]{border-radius:0 31px 31px 0;border-left:0}
+      #${ROOT_ID}[data-dock="right"]{border-radius:31px 0 0 31px;border-right:0}
+      #${ROOT_ID}[data-collapsed="true"][data-dock] .jy-music-head{position:relative;width:100%;height:100%;border-radius:inherit;transform:none;cursor:pointer}
+      #${ROOT_ID}[data-dock] .jy-music-ball{position:absolute}
+      #${ROOT_ID}[data-dock="left"] .jy-music-ball{right:1px}
+      #${ROOT_ID}[data-dock="right"] .jy-music-ball{left:1px}
+      #${ROOT_ID}[data-dock] .jy-music-head::after{content:"";position:relative;width:7px;height:7px;border:solid #fff8df;border-width:2px 2px 0 0;filter:drop-shadow(0 1px 2px #163f3d);transform:rotate(45deg)}
+      #${ROOT_ID}[data-dock="right"] .jy-music-head::after{transform:rotate(-135deg)}
       #${ROOT_ID} .jy-music-body{padding:10px 11px 11px;background:var(--m-paper)}
       #${ROOT_ID}[data-collapsed="true"] .jy-music-body{display:none}
       #${ROOT_ID} .jy-console-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:9px;padding:3px;border:1px solid var(--m-line);border-radius:9px;background:var(--m-wash)}
@@ -1095,20 +1115,19 @@
       @media(prefers-reduced-motion:reduce){#${ROOT_ID}[data-collapsed="true"][data-playing="true"] .jy-music-ball,#${ROOT_ID}[data-collapsed="true"][data-dlc-active="true"]::after,#${DLC_OVERLAY_ID} .jy-seal-ring,#${DLC_OVERLAY_ID} .jy-seal-wave,#${DLC_OVERLAY_ID} .jy-seal-core,#${DLC_OVERLAY_ID} .jy-seal-mote{animation:none!important}}
       @media(max-width:640px){#${ROOT_ID}{width:min(326px,calc(100vw - 16px))}#${ROOT_ID} .jy-dlc-steps{grid-template-columns:repeat(2,minmax(0,1fr))}#${DLC_OVERLAY_ID} .jy-seal-stage{flex-direction:column;gap:12px}#${DLC_OVERLAY_ID} .jy-seal-poem{writing-mode:horizontal-tb;letter-spacing:.08em;padding:6px 12px;font-size:12.5px}}
     `;
-    doc.head.append(style);
+    if (!style.isConnected) doc.head.append(style);
   }
 
   function injectPlayer() {
     doc.getElementById(ROOT_ID)?.remove();
     player = doc.createElement('section');
     player.id = ROOT_ID;
-    player.dataset.collapsed = state.collapsed ? 'true' : 'false';
     player.dataset.dlcActive = dlcCache.enabled ? 'true' : 'false';
     player.dataset.activeTab = state.activeTab;
     syncTheme();
     player.innerHTML = `
-      <div class="jy-music-head" data-role="drag-handle" title="${state.collapsed ? '点击展开，拖动移动' : '点击收起为小球，拖动移动'}"><span class="jy-music-brand">暨阳多功能悬浮球</span><span class="jy-head-dlc-pill" data-role="head-dlc-pill" hidden>灵脉已启</span><span class="jy-music-head-tip">点击收起</span><span class="jy-music-ball">暨阳</span></div>
-      <div class="jy-music-body">
+      <button type="button" class="jy-music-head" data-role="drag-handle" aria-label="暨阳多功能悬浮球" aria-controls="${ROOT_ID}-body"><span class="jy-music-brand">暨阳多功能悬浮球</span><span class="jy-head-dlc-pill" data-role="head-dlc-pill" hidden>灵脉已启</span><span class="jy-music-head-tip">点击收起</span><span class="jy-music-ball">暨阳</span></button>
+      <div class="jy-music-body" id="${ROOT_ID}-body">
         <div class="jy-console-tabs" role="tablist" aria-label="多功能控制台页签">
           <button type="button" class="jy-console-tab" role="tab" data-console-tab="music" aria-selected="true">随身广播</button>
           <button type="button" class="jy-console-tab" role="tab" data-console-tab="dlc" aria-selected="false">太虚灵枢</button>
@@ -1170,8 +1189,8 @@
         <div class="jy-music-notice" data-role="notice" aria-live="polite"></div>
       </div>`;
     doc.body.append(player);
+    renderLauncher();
     setConsoleTab(state.activeTab);
-    applyPosition();
     renderPlaylist();
     setVolume(state.volume, true);
     renderMode();
@@ -1224,24 +1243,59 @@
 
     const handle = player.querySelector('[data-role="drag-handle"]');
     handle.addEventListener('pointerdown', event => {
+      if (drag || event.isPrimary === false || event.button !== 0) return;
       const rect = player.getBoundingClientRect();
-      drag = { pointerId: event.pointerId, offsetX: event.clientX - rect.left, offsetY: event.clientY - rect.top, startX: event.clientX, startY: event.clientY, moved: false };
+      drag = {
+        pointerId: event.pointerId, left: rect.left, top: rect.top,
+        startX: event.clientX, startY: event.clientY,
+        position: state.position, dock: state.dock, moved: false,
+      };
       handle.setPointerCapture?.(event.pointerId);
     });
-    handle.addEventListener('pointermove', event => {
+    function moveLauncher(event) {
       if (!drag || drag.pointerId !== event.pointerId) return;
-      if (Math.abs(event.clientX - drag.startX) > 4 || Math.abs(event.clientY - drag.startY) > 4) drag.moved = true;
-      state.position = { left: event.clientX - drag.offsetX, top: event.clientY - drag.offsetY };
-      applyPosition();
-    });
+      const dx = event.clientX - drag.startX;
+      const dy = event.clientY - drag.startY;
+      if (!drag.moved && Math.hypot(dx, dy) <= 5) return;
+      drag.moved = true;
+      state.position = { left: drag.left + dx, top: drag.top + dy };
+      if (state.dock) {
+        state.dock = null;
+        renderLauncher();
+      } else {
+        applyPosition();
+      }
+    }
+    handle.addEventListener('pointermove', moveLauncher);
     handle.addEventListener('pointerup', event => {
       if (!drag || drag.pointerId !== event.pointerId) return;
-      const moved = drag.moved;
+      moveLauncher(event);
+      const { moved, startX, dock } = drag;
       drag = null;
-      saveState();
-      if (!moved) setCollapsed(!state.collapsed);
+      if (!moved) return setCollapsed(!state.collapsed);
+      const dx = event.clientX - startX;
+      if (dock && Math.abs(dx) <= 12) {
+        state.dock = dock;
+        return setCollapsed(state.collapsed);
+      }
+      if (dx < -12 && state.position.left <= 20) state.dock = 'left';
+      else if (dx > 12 && state.position.left + player.offsetWidth >= appWindow.innerWidth - 20) state.dock = 'right';
+      if (state.dock) setCollapsed(true);
+      else saveState();
     });
-    handle.addEventListener('pointercancel', () => { drag = null; });
+    function cancelDrag(event) {
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      state.position = drag.position;
+      state.dock = drag.dock;
+      drag = null;
+      renderLauncher();
+    }
+    handle.addEventListener('pointercancel', cancelDrag);
+    handle.addEventListener('lostpointercapture', cancelDrag);
+    handle.addEventListener('click', event => {
+      // Pointer gestures settle on pointerup. Keyboard and assistive clicks have no pointer sequence.
+      if (event.detail === 0) setCollapsed(!state.collapsed);
+    });
   }
 
   injectStyle();

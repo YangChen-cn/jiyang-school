@@ -1696,6 +1696,59 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.equal(mockChats.B.stat_data.云清晏.所在位置,'待剧情安排相遇');
  assert.match(mockChats.B.stat_data.云清晏.当前上装,/长衫/);
 
+ const launcher=mp.querySelector('[data-role="drag-handle"]');
+ Object.defineProperties(mp,{
+   offsetWidth:{get:()=>mp.dataset.dock ? 26 : mp.dataset.collapsed==='true' ? 64 : 364},
+   offsetHeight:{get:()=>mp.dataset.collapsed==='true' ? 64 : 220},
+ });
+ mp.getBoundingClientRect=()=>({
+   left:parseFloat(mp.style.left) || (mp.style.left==='0px' ? 0 : mw.innerWidth-mp.offsetWidth-parseFloat(mp.style.right)),
+   top:parseFloat(mp.style.top) || (mw.innerHeight-mp.offsetHeight-parseFloat(mp.style.bottom)),
+ });
+ const pointer=(type,x,y)=>{
+   const event=new mw.MouseEvent(type,{clientX:x,clientY:y,bubbles:true});
+   Object.defineProperty(event,'pointerId',{value:1});
+   launcher.dispatchEvent(event);
+ };
+
+ pointer('pointerdown',680,560);
+ pointer('pointermove',2,580);
+ pointer('pointerup',2,580);
+ assert.equal(mp.dataset.dock,'left');
+ assert.equal(mp.style.left,'0px');
+ assert.equal(launcher.getAttribute('aria-expanded'),'false');
+ launcher.dispatchEvent(new mw.MouseEvent('click',{bubbles:true,detail:1}));
+ assert.equal(mp.dataset.dock,'left','拖动后产生的点击不能再次展开');
+
+ pointer('pointerdown',12,570);
+ pointer('pointerup',12,570);
+ assert.equal(mp.dataset.dock,undefined);
+ assert.equal(mp.style.left,'8px');
+ assert.equal(launcher.getAttribute('aria-expanded'),'true');
+ launcher.click();
+ assert.equal(mp.dataset.dock,'left','键盘激活后恢复上次吸附边');
+
+ pointer('pointerdown',12,570);
+ pointer('pointermove',350,650);
+ pointer('pointercancel',350,650);
+ assert.equal(mp.dataset.dock,'left','取消拖动恢复原位置');
+ pointer('pointerdown',12,570);
+ pointer('pointermove',mw.innerWidth-2,735);
+ pointer('pointerup',mw.innerWidth-2,735);
+ assert.equal(mp.dataset.dock,'right');
+ assert.equal(mp.style.right,'0px');
+
+ Object.defineProperty(mw,'innerHeight',{value:280,configurable:true});
+ mw.dispatchEvent(new mw.Event('resize'));
+ assert.equal(mp.style.top,'208px','缩小视口后入口仍在屏幕内');
+ mw.eval(read('脚本/多功能悬浮球.js'));
+ const restoredPlayer=md.getElementById('jy-floating-music-player');
+ assert.equal(restoredPlayer.dataset.dock,'right','重载后恢复收纳和原侧');
+ assert.equal(restoredPlayer.style.right,'0px');
+ restoredPlayer.querySelector('[data-role="drag-handle"]').click();
+ assert.equal(restoredPlayer.dataset.collapsed,'false');
+ assert.equal(restoredPlayer.style.right,'8px');
+
  mw.__jiyangFloatingMusicPlayerV2.destroy();
  mw.__jyStatusEngineV1.destroy();
  assert.equal(md.getElementById('jy-floating-music-player'),null);
