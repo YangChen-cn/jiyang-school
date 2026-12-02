@@ -1,11 +1,11 @@
 #!/bin/bash
 # Usage: ./release-version.sh 1.5
-# Sync version fields for 暨阳中学 and run recompile.sh.
+# Sync version fields for 青春校园物语 and run recompile.sh.
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-PROJECT="暨阳中学"
+PROJECT="青春校园物语"
 STATE_FILE="$SCRIPT_DIR/tavern-cards-state.json"
 CARDRC_FILE="$SCRIPT_DIR/.cardrc.json"
 RECOMPILE="$SCRIPT_DIR/recompile.sh"
@@ -85,7 +85,7 @@ status_path = state_path.parent / "正则" / "状态栏界面.html"
 if status_path.exists():
     import re
     status = status_path.read_text()
-    updated, count = re.subn(r"暨阳中学 v[0-9.]+ · 当前坐标", f"暨阳中学 {version_tag} · 当前坐标", status)
+    updated, count = re.subn(r"(?:暨阳中学|青春校园物语) v[0-9.]+ · 当前坐标", f"{project} {version_tag} · 当前坐标", status)
     if count:
         status_path.write_text(updated)
 PY

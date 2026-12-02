@@ -12,7 +12,7 @@ const read = p => fs.readFileSync(path.join(root, p), 'utf8');
 const html = read('正则/状态栏界面.html');
 const periods = JSON.parse(read('数据/学期.json'));
 const template = read('世界书/时间线/学期生活.txt');
-const cardEntries = JSON.parse(read('暨阳中学.json')).data.character_book.entries;
+const cardEntries = JSON.parse(read('青春校园物语.json')).data.character_book.entries;
 for (const entry of cardEntries) {
   if (!entry.enabled || !entry.content.includes('<%')) continue;
   assert.doesNotThrow(() => ejs.compile(entry.content, { async: true }), `EJS 编译失败：${entry.comment}`);
@@ -42,11 +42,12 @@ assert.equal(old.世界.当前位置,'我找到的小巷');assert.equal(old.苏�
 assert.equal(old.校园.有效公告.length,0);
 assert.equal(old.校园.动态流.length,0);
 const manifest = JSON.parse(read('tavern-cards-state.json'));
-const npc = manifest.entryManifest.NPC.凌知夏_基础信息;
+const npc = manifest.entryManifest.NPC['[暨阳]凌知夏_基础信息'];
 assert.equal(npc.uid,12);
+assert.equal(npc.enabled,false);
 assert.ok(npc.strategy.keys.includes('凌知夏'));
-assert.ok(!Object.keys(manifest.entryManifest.角色).some(key=>key.startsWith('凌知夏')));
-assert.ok(!Object.keys(manifest.entryManifest.NSFW指导).some(key=>key.startsWith('凌知夏')));
+assert.ok(!Object.keys(manifest.entryManifest.角色).some(key=>key.includes('凌知夏')));
+assert.ok(!Object.keys(manifest.entryManifest.NSFW指导).some(key=>key.includes('凌知夏')));
 
 async function checkOpeningMappings() {
  const greetingNames=['开学第一天','慕佳芊','苏晚棠','温书语','沈若微','许念安','陈芷汀','虞淑婉','云清晏'];
@@ -141,11 +142,14 @@ async function checkOpeningArchives() {
      }
    };
    w.Mvu = {
-     getMvuData: async () => savedFloorZero || ({ stat_data: { 世界:{}, 剧情:{}, 主角:{ 重要物品:[] }, 苏晚棠:{}, 温书语:{}, 沈若微:{}, 许念安:{}, 慕佳芊:{}, 陈芷汀:{}, 虞淑婉:{} } }),
+     getMvuData: async () => savedFloorZero || ({ stat_data: { 世界:{ 当前校区:'' }, 剧情:{}, 主角:{ 重要物品:[] } } }),
      setMvuVariable: async (data, keyPath, value) => {
        const parts = keyPath.split('.');
        let cur = data.stat_data;
-       for (let i = 0; i < parts.length - 1; i++) cur = cur[parts[i]] ??= {};
+       for (let i = 0; i < parts.length - 1; i++) {
+         if (!cur || typeof cur[parts[i]] !== 'object' || cur[parts[i]] === null) return false;
+         cur = cur[parts[i]];
+       }
        cur[parts[parts.length - 1]] = value;
        return true;
      }
@@ -291,11 +295,20 @@ async function checkOpeningArchives() {
    assert.equal(savedFloorZero.stat_data.主角.修行.灵根资质, '水灵根');
    assert.equal(schemaBox.schema.parse(savedFloorZero.stat_data).主角.修行.体质, '寒潭灵体');
    assert.match(get('[data-opening-summary-text]').textContent, /灵根资质：水灵根 · 体质：寒潭灵体 · 灵潮节奏：紧凑/);
+   assert.equal(savedFloorZero.stat_data.世界.当前校区, '暨阳中学');
+   assert.equal(savedFloorZero.stat_data.苏晚棠.关系阶段, '初识');
    assert.equal(savedFloorZero.stat_data.云清晏.是否在场, true);
    assert.equal(savedFloorZero.stat_data.谢昭宁.是否在场, false);
+   assert.equal(mockWorldbook.find(e => e.name === '[暨阳]世界设定').enabled, true);
    assert.equal(mockWorldbook.find(e => e.name === '[DLC]灵气复苏总纲与异象日程').enabled, true);
    assert.equal(mockWorldbook.find(e => e.name === '云清晏_基础信息').enabled, true);
    assert.equal(schemaBox.schema.parse(savedFloorZero.stat_data).云清晏.是否在场, true);
+   // 预览香港大学舞台切换（Step A 不可提交）
+   get('[data-action="select-campus"][data-campus-choice="香港大学"]').click();
+   assert.equal(get('[data-jy-opening]').dataset.campus, '香港大学');
+   assert.equal(get('[data-campus-notice]').hidden, false);
+   get('[data-action="select-campus"][data-campus-choice="暨阳中学"]').click();
+   assert.equal(get('[data-campus-notice]').hidden, true);
 
    click('reset-opening');
    assert.equal(field('体质').value, '寒潭灵体');
@@ -372,17 +385,17 @@ function checkRetiredCharacter(write) {
  assert.doesNotMatch(html,/stat_data\.凌知夏|avatars\/zhixia/);
  assert.doesNotMatch(read('脚本/正文对白.js'),/avatars\/zhixia/);
 }
-for (const alias of ['老鹰山仙人','听风亭','旧值守屋','周伯','山路旧照']) assert.ok(manifest.entryManifest.事件.老鹰山仙人.strategy.keys.includes(alias));
-assert.ok(!manifest.entryManifest.事件.远足.strategy.keys.includes('老鹰山'));
+for (const alias of ['老鹰山仙人','听风亭','旧值守屋','周伯','山路旧照']) assert.ok(manifest.entryManifest.事件['[暨阳]老鹰山仙人'].strategy.keys.includes(alias));
+assert.ok(!manifest.entryManifest.事件['[暨阳]远足'].strategy.keys.includes('老鹰山'));
 const eventEntries = Object.values(manifest.entryManifest.事件);
 assert.equal(eventEntries.length, 18);
-for (const side of ['万风地库', '珍珠局']) {
+for (const side of ['[暨阳]万风地库', '[暨阳]珍珠局']) {
   const entry = manifest.entryManifest.事件[side];
-  assert.ok(entry && entry.enabled && entry.strategy.scan_depth === 2);
+  assert.ok(entry && entry.enabled === false && entry.strategy.scan_depth === 2);
   assert.ok(read(entry.path).length > 0);
 }
-assert.ok(manifest.entryManifest.事件.万风地库.strategy.keys.includes('万风'));
-assert.ok(manifest.entryManifest.事件.珍珠局.strategy.keys.includes('澹珠记'));
+assert.ok(manifest.entryManifest.事件['[暨阳]万风地库'].strategy.keys.includes('万风'));
+assert.ok(manifest.entryManifest.事件['[暨阳]珍珠局'].strategy.keys.includes('澹珠记'));
 const worldbookByName = new Map(cardEntries.map(entry => [entry.comment, entry]));
 const matchesWorldbookKey = (entryName, ...messages) => {
   const entry = worldbookByName.get(entryName);
@@ -393,26 +406,26 @@ const matchesWorldbookKey = (entryName, ...messages) => {
   });
 };
 for (const [name, misses, hits] of [
-  ['老鹰山仙人', ['聊到老鹰山远处的风景'], ['周末去老鹰山步道跑步', '问周伯那张山路旧照', '在听风亭歇一会']],
+  ['[暨阳]老鹰山仙人', ['聊到老鹰山远处的风景'], ['周末去老鹰山步道跑步', '问周伯那张山路旧照', '在听风亭歇一会']],
   ['[DLC]老鹰山灵脉与古宗秘藏', ['老家的院子有口枯井', '云清晏说自己来自太微云岫宗'], ['走到听风亭和周伯打个招呼', '找镇风铎', '查一下云岫宗山门', '去老鹰山灵脉看看']],
-  ['珍珠局', ['我家在山下湖，手链用的是淡水珍珠'], ['去澹珠记看看', '去珍珠市场看开蚌']],
+  ['[暨阳]珍珠局', ['我家在山下湖，手链用的是淡水珍珠'], ['去澹珠记看看', '去珍珠市场看开蚌']],
   ['[DLC]境界描述', ['他说这首诗的境界很高'], ['我现在是什么境界', '开始炼气']],
-  ['虞淑婉_日常接触', ['去英语老师办公室交作业', '到行政楼一楼交表'], ['去校长办公室找虞校长']],
-  ['虞淑婉_基础信息', ['听同学说今天校长在升旗台讲话'], ['去找虞校长汇报', '虞淑婉在办公室']],
-  ['虞淑婉_NSFW指导', ['听同学说今天校长在升旗台讲话'], ['虞淑婉轻轻贴近']],
-  ['俞嘉豪_基础信息', ['他们在聊电视剧里的联姻'], ['问问苏俞联姻是怎么回事', '去见俞嘉豪']],
-  ['慕佳芊_基础信息', [], ['慕老师，作业交给你']],
-  ['慕佳芊_性格调色盘', [], ['慕老师，作业交给你']],
-  ['许念安_基础信息', [], ['学委，我来交作业']],
-  ['许念安_性格调色盘', [], ['学委，我来交作业']],
+  ['[暨阳]虞淑婉_日常接触', ['去英语老师办公室交作业', '到行政楼一楼交表'], ['去校长办公室找虞校长']],
+  ['[暨阳]虞淑婉_基础信息', ['听同学说今天校长在升旗台讲话'], ['去找虞校长汇报', '虞淑婉在办公室']],
+  ['[暨阳]虞淑婉_NSFW指导', ['听同学说今天校长在升旗台讲话'], ['虞淑婉轻轻贴近']],
+  ['[暨阳]俞嘉豪_基础信息', ['他们在聊电视剧里的联姻'], ['问问苏俞联姻是怎么回事', '去见俞嘉豪']],
+  ['[暨阳]慕佳芊_基础信息', [], ['慕老师，作业交给你']],
+  ['[暨阳]慕佳芊_性格调色盘', [], ['慕老师，作业交给你']],
+  ['[暨阳]许念安_基础信息', [], ['学委，我来交作业']],
+  ['[暨阳]许念安_性格调色盘', [], ['学委，我来交作业']],
 ]) {
   for (const line of misses) assert.equal(matchesWorldbookKey(name, line), false, name + ' 误触发：' + line);
   for (const line of hits) assert.equal(matchesWorldbookKey(name, line), true, name + ' 漏触发：' + line);
 }
-const garageGate = worldbookByName.get('万风地库').content.split('\n')[0];
+const garageGate = worldbookByName.get('[暨阳]万风地库').content.split('\n')[0];
 assert.match(garageGate, /^@@if /);
 const allowsGarage = (place, zone, message, previous = '') =>
-  matchesWorldbookKey('万风地库', message, previous) &&
+  matchesWorldbookKey('[暨阳]万风地库', message, previous) &&
   ejs.render('<%- !!(' + garageGate.slice(5) + ') %>', {
     lastUserMessage: message,
     getvar: key => key.endsWith('当前位置') ? place : zone,
@@ -431,19 +444,19 @@ for (const [place, zone, message, previous, expected] of [
 ]) {
   assert.equal(allowsGarage(place, zone, message, previous), expected, '万风地库：' + message);
 }
-const garageBody = worldbookByName.get('万风地库').content.split('\n').slice(1).join('\n');
+const garageBody = worldbookByName.get('[暨阳]万风地库').content.split('\n').slice(1).join('\n');
 assert.match(ejs.render(garageBody, { getvar: (_k, opts) => opts?.defaults ?? '' }), /暗角车震[\s\S]*俞嘉豪/);
 const garageCommitted = ejs.render(garageBody, {
   getvar: k => k.endsWith('关系阶段') ? '卸妆' : (k.endsWith('好感度') ? 85 : ''),
 });
 assert.match(garageCommitted, /地库日常/);
 assert.doesNotMatch(garageCommitted, /暗角车震|呻吟|胸衣|内裤/);
-assert.equal(matchesWorldbookKey('地点_城东万风新天地', '周末去万风吃饭'), true);
-assert.equal(matchesWorldbookKey('地点_老鹰山', '周末去老鹰山步道跑步'), true);
+assert.equal(matchesWorldbookKey('[暨阳]地点_城东万风新天地', '周末去万风吃饭'), true);
+assert.equal(matchesWorldbookKey('[暨阳]地点_老鹰山', '周末去老鹰山步道跑步'), true);
 for (const period of periods) {
   for (const activity of period.activities || []) {
     assert.ok(read(activity.source).length > 0);
-    assert.ok(eventEntries.some(entry => entry.path === activity.source && entry.enabled && entry.strategy.scan_depth === 2));
+    assert.ok(eventEntries.some(entry => entry.path === activity.source && entry.enabled === false && entry.strategy.scan_depth === 2));
   }
 }
 for (const [match, miss] of [['班级篮球对抗赛','路过篮球场'],['国庆返校','暑假返校'],['十佳歌手','在音乐教室上课']]) {
@@ -470,12 +483,15 @@ const examples = {
   'coming-of-age': ['2021-10-24','首考动员','走过操场'], 'graduation-night': ['2022-06-09','毕业聚餐','在酒楼吃饭'],
 };
 async function runRoutes() {
-  const stateFor = (date, year = 2020) => ({世界:{日期:date,起始年份:String(year)},剧情:{学期:''}});
+  const stateFor = (date, year = 2020) => ({世界:{当前校区:'暨阳中学',日期:date,起始年份:String(year)},剧情:{学期:''}});
   for (const [date, id] of cases) {
     const result = await renderRoutes(stateFor(date));
     assert.match(result.text, new RegExp('当前生活阶段：' + id));
     assert.ok(!result.text.includes('本阶段唯一新增事件'));
   }
+  const hkuRoute = await renderRoutes({世界:{当前校区:'香港大学',日期:'2024-09-02',起始年份:'2024'},剧情:{学期:''}});
+  assert.equal(hkuRoute.text.trim(), '');
+  assert.equal(hkuRoute.activate, undefined);
   const renderActivity = (entry, result, input, checkKeyword=true) => {
     if (checkKeyword && !entry.strategy.keys.some(key=> input.includes(key))) return '';
     const [gate, ...content] = read(entry.path).split('\n');
@@ -492,15 +508,15 @@ async function runRoutes() {
     assert.equal(renderActivity(entry, await renderRoutes(stateFor('2022-07-01')), hit), '');
     assert.equal(renderActivity(entry, await renderRoutes(stateFor('2021-02-30')), hit), '');
   }
-  const open = await renderRoutes({});
-  assert.match(renderActivity(manifest.entryManifest.事件.事件_开学周, open, '领课本'), /现场素材/);
-  const ceremonyName = '高三成人礼与首考誓师';
-  for (const focus of [ceremonyName, '十八岁成人礼与首考誓师', 'coming-of-age']) {
+  const open = await renderRoutes({世界:{当前校区:'暨阳中学'}});
+  assert.match(renderActivity(manifest.entryManifest.事件['[暨阳]事件_开学周'], open, '领课本'), /现场素材/);
+  const ceremonyName = '[暨阳]高三成人礼与首考誓师';
+  for (const focus of ['高三成人礼与首考誓师', '十八岁成人礼与首考誓师', 'coming-of-age']) {
     const ceremony = stateFor('2021-10-24');
     ceremony.剧情.校园活动 = focus;
     assert.deepEqual((await renderRoutes(ceremony)).activations, [ceremonyName]);
   }
-  const summer = manifest.entryManifest.事件.暑期工读与家教实践;
+  const summer = manifest.entryManifest.事件['[暨阳]暑期工读与家教实践'];
   for (const year of [2020,2025]) {
     for (const day of ['07-01','08-15','08-31']) {
       const seed = stateFor((year+1)+'-'+day,year); seed.剧情.学期='高二下';
@@ -513,14 +529,14 @@ async function runRoutes() {
       } else assert.match(content,/现场素材/);
     }
   }
-  const sports = manifest.entryManifest.事件.体育周;
+  const sports = manifest.entryManifest.事件['[暨阳]体育周'];
   const preview = renderActivity(sports,await renderRoutes(stateFor('2020-10-02')),'篮球赛程');
   assert.match(preview,/尚未开始|筹备/);
   assert.doesNotMatch(preview,/现场素材/);
   const site = stateFor('2020-10-18'); site.世界.当前位置='操场';
   assert.deepEqual((await renderRoutes(site)).activations,[]);
   site.校园={日程:{sports:{状态:'已确认',开始:'2020-10-18',结束:'2020-10-19'}}};
-  assert.deepEqual((await renderRoutes(site)).activations,['体育周']);
+  assert.deepEqual((await renderRoutes(site)).activations,['[暨阳]体育周']);
   site.校园.日程.sports.开始='2020-10-21';site.校园.日程.sports.结束='2020-10-21';
   assert.deepEqual((await renderRoutes(site)).activations,[]);
   site.校园.日程.sports.状态='已撤销';site.剧情.校园活动='体育周';
@@ -532,11 +548,11 @@ async function runRoutes() {
   hiking.校园={日程:{hike:{状态:'已确认',开始:'2020-11-18',结束:'2020-11-18'}}};
   assert.deepEqual((await renderRoutes(hiking)).activations,[]);
   hiking.世界.当前位置='老鹰山远足集合点';
-  assert.deepEqual((await renderRoutes(hiking)).activations,['远足']);
+  assert.deepEqual((await renderRoutes(hiking)).activations,['[暨阳]远足']);
   const graduate = stateFor('2022-06-10'); graduate.剧情.学期='已毕业';
   const graduation = await renderRoutes(graduate);
   assert.match(graduation.text,/当前生活阶段：已毕业/);
-  assert.match(renderActivity(manifest.entryManifest.事件.最后一课与毕业散伙狂欢夜,graduation,'毕业聚餐'),/实际订位/);
+  assert.match(renderActivity(manifest.entryManifest.事件['[暨阳]最后一课与毕业散伙狂欢夜'],graduation,'毕业聚餐'),/实际订位/);
   assert.equal(renderActivity(sports,graduation,'体育周'), '');
 }
 
@@ -741,10 +757,14 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    const values={关系阶段:stage,好感度:affection,控制欲:control};
    assert.equal(ejs.render(header+'<%= mode %><%_ } _%>',{getvar:key=>values[key.split('.').at(-1)]}).trim().split('\n').at(-1),mode);
  }
- const legacy={剧情:{},世界:{日期:'2020/09/02'}};
+ const legacy={剧情:{},世界:{日期:'2020/09/02'},苏晚棠:{好感度:10}};
  const migrated=structuredClone(legacy);
  callbackBox.start({stat_data:migrated});
  assert.equal(migrated.许念安.控制欲,0);
+ const hkuBlank={剧情:{},世界:{当前校区:'香港大学',日期:'2024/09/02'}};
+ callbackBox.start({stat_data:hkuBlank});
+ callbackBox.write({variables:{stat_data:hkuBlank}});
+ assert.equal(hkuBlank.许念安,undefined,'香港大学存档不应自动注入许念安');
  migrated.许念安.好感度=40;
  migrated.许念安.控制欲=160;
  callbackBox.pace({stat_data:migrated},{stat_data:legacy});
@@ -752,7 +772,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.equal(migrated.许念安.好感度,15);
  assert.equal(migrated.许念安.控制欲,100);
  assert.equal(legacy.许念安,undefined);
- const state={世界:{日期:'2021/07/03'},校园:structuredClone(stored.stat_data.校园)};
+ const state={世界:{当前校区:'暨阳中学',日期:'2021/07/03'},校园:structuredClone(stored.stat_data.校园)};
  const update=()=>callbackBox.write({variables:{stat_data:state}});
  update();
  assert.equal(state.校园.消息,undefined);
@@ -1069,17 +1089,18 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    },
  });
  const enabled={'stat_data.剧情.灵气复苏.已开启':true};
- const sharedScene = ['苏晚棠', '温书语'].map(name => worldbookByName.get(`${name}_基础信息`).content).join('\n');
+ const sharedScene = ['苏晚棠', '温书语'].map(name => worldbookByName.get(`[暨阳]${name}_基础信息`).content).join('\n');
  const dormantScene = render(sharedScene);
  assert.equal((dormantScene.match(/开局身份:/g) || []).length, 2);
  const awakenedScene = render(sharedScene,{...enabled,'stat_data.苏晚棠.当前境界':'炼气一层'});
  assert.match(awakenedScene, /苏晚棠（炼气一层）[\s\S]*<character_basic character="温书语">[\s\S]*开局身份:/);
  assert.equal((awakenedScene.match(/当前身份:/g) || []).length, 1);
- const catalog=worldbookByName.get('角色速览');
+ const catalog=worldbookByName.get('[暨阳]角色速览');
  assert.equal(catalog.constant,true);
- assert.doesNotMatch(render(catalog.content),/云清晏/);
- assert.doesNotMatch(render(catalog.content,{'stat_data.剧情.灵气复苏.已开启':false}),/云清晏/);
- const catalogOn=render(catalog.content,enabled);
+ assert.doesNotMatch(render(catalog.content, {'stat_data.世界.当前校区':'暨阳中学'}),/云清晏/);
+ assert.doesNotMatch(render(catalog.content,{'stat_data.世界.当前校区':'暨阳中学','stat_data.剧情.灵气复苏.已开启':false}),/云清晏/);
+ const catalogOn=render(catalog.content,{...enabled,'stat_data.世界.当前校区':'暨阳中学'});
+ assert.equal(render(catalog.content,{'stat_data.世界.当前校区':'香港大学'}).trim(), '');
  assert.match(catalogOn,/姓名: 云清晏[\s\S]*校内身份: 外省借读生/);
  assert.match(catalogOn,/姓名: 谢昭宁[\s\S]*浙江大学工商管理专业学生[\s\S]*钱塘谢氏剑庐」嫡系小公主/);
  assert.equal((catalogOn.match(/姓名: 云清晏/g)??[]).length,1);
@@ -1125,9 +1146,9 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    assert.equal(matchesWorldbookKey('[DLC]世家_魔都苏氏水府','去魔都逛街看外滩'),false);
    assert.equal(matchesWorldbookKey('[DLC]世家_西溪葛氏丹霞','去杭城西溪湿地散步'),false);
    assert.equal(cardEntries.some(e=>e.comment==='时间线_校园作息'),false);
-   assert.equal(worldbookByName.get('许念安_基础信息').extensions.scan_depth,4);
-   assert.equal(worldbookByName.get('虞淑婉_NSFW指导').extensions.scan_depth,6);
-   assert.equal(worldbookByName.get('万风地库').extensions.scan_depth,2);
+   assert.equal(worldbookByName.get('[暨阳]许念安_基础信息').extensions.scan_depth,4);
+   assert.equal(worldbookByName.get('[暨阳]虞淑婉_NSFW指导').extensions.scan_depth,6);
+   assert.equal(worldbookByName.get('[暨阳]万风地库').extensions.scan_depth,2);
    const xieNsfwEntry=dlcEntries.get('谢昭宁_NSFW指导');
    assert.equal(xieNsfwEntry.constant,false);
    assert.ok(xieNsfwEntry.keys.includes('剑庐小公主'));
@@ -1135,11 +1156,14 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  }
  assert.ok(!cardEntries.some(e=>e.comment.includes('古武与隐秘异闻') || e.comment==='[mvu_update]修仙变量契约' || e.comment==='[DLC]红尘灵根与渡凡引途'));
  const initRaw=read('世界书/变量/initvar.yaml');
- assert.doesNotMatch(initRaw,/云清晏|谢昭宁|灵气复苏|修行/);
+ assert.match(initRaw,/当前校区:/);
+ assert.doesNotMatch(initRaw,/苏晚棠|温书语|沈若微|慕佳芊|陈芷汀|虞淑婉|许念安|云清晏|谢昭宁|灵气复苏|修行/);
 
  const updateRulesTpl=read('世界书/变量/变量更新规则.yaml');
- const rulesOff=render(updateRulesTpl);
- const rulesOn=render(updateRulesTpl,enabled);
+ const rulesOff=render(updateRulesTpl,{'stat_data.世界.当前校区':'暨阳中学'});
+ const rulesHku=render(updateRulesTpl,{'stat_data.世界.当前校区':'香港大学'});
+ assert.doesNotMatch(rulesHku,/苏晚棠\.好感度|许念安\.控制欲/);
+ const rulesOn=render(updateRulesTpl,{...enabled,'stat_data.世界.当前校区':'暨阳中学'});
  assert.doesNotMatch(rulesOff,/云清晏|谢昭宁|灵气复苏|主角\.修行|观澜|道侣|观风|执剑/);
  assert.match(rulesOn,/云清晏\.好感度[\s\S]*观澜[\s\S]*问道[\s\S]*动念[\s\S]*同参[\s\S]*道侣/);
  assert.match(rulesOn,/谢昭宁\.好感度[\s\S]*观风[\s\S]*试锋[\s\S]*折腰[\s\S]*同袍[\s\S]*执剑/);
@@ -1222,8 +1246,9 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    assert.equal(pacedSave.剧情.灵气复苏.阶段,expectedStage,`${pace} ${originDate} -> ${curDate}`);
  }
  const shurabaTpl=read('世界书/扮演准则/修罗场冲突.yaml');
- assert.doesNotMatch(render(shurabaTpl,{}),/云清晏|谢昭宁/);
- assert.match(render(shurabaTpl,enabled),/云清晏:[\s\S]*谢昭宁:/);
+ assert.doesNotMatch(render(shurabaTpl,{}),/苏晚棠|云清晏|谢昭宁/);
+ assert.doesNotMatch(render(shurabaTpl,{'stat_data.世界.当前校区':'香港大学'}),/苏晚棠|云清晏|谢昭宁/);
+ assert.match(render(shurabaTpl,{...enabled,'stat_data.世界.当前校区':'暨阳中学'}),/云清晏:[\s\S]*谢昭宁:/);
 
  const dlcMaster=dlcEntries.get(dlcNames[0]).content;
  const origin={'stat_data.剧情.灵气复苏.开启日期':'2020-09-03'};
@@ -1246,7 +1271,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.match(timeline('2021-01-01'),/特种气象与非典型样本调查组/);
  assert.match(timeline('2021-05-01'),/学业与毕业去向随校历及剧情推进[\s\S]*特调单线暗控/);
  assert.doesNotMatch(timeline('2020-09-03'),/今日尚在途中|第2天起|初次入班/);
- const suTpl=worldbookByName.get('苏晚棠_基础信息').content;
+ const suTpl=worldbookByName.get('[暨阳]苏晚棠_基础信息').content;
  for (const offState of [{},{'stat_data.剧情.灵气复苏.已开启':false},{'stat_data.剧情.灵气复苏.已开启':false,'stat_data.苏晚棠.当前境界':'炼气一层'}]) {
    const offOut=render(suTpl,offState);
    assert.match(offOut,/开局身份:[\s\S]*继承压力:/);
@@ -1272,7 +1297,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    ['慕佳芊',/当前身份:[\s\S]*衍生三_大人防线下的暗护/],
    ['虞淑婉',/当前身份:[\s\S]*处境与蜕变:[\s\S]*修行后的权衡与护校之责/],
  ]) {
-   const tpl=worldbookByName.get(`${name}_基础信息`).content;
+   const tpl=worldbookByName.get(`[暨阳]${name}_基础信息`).content;
    const baseline=render(tpl,{});
    assert.match(baseline,/开局身份:/);
    assert.doesNotMatch(baseline,/踏入修行后设定|资财与生计重塑|修行后的权衡与护校之责|衍生三_大人防线下的暗护|秘密仙班/);
@@ -1351,7 +1376,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  const gradPresentText=yun(yunBase,{'stat_data.剧情.学期':'已毕业','stat_data.世界.日期':'2022-08-10',...present});
  assert.match(gradPresentText,/独行访客或旅人掩护/);
  assert.doesNotMatch(gradPresentText,/体弱外省借读生为公开身份|校服洗得规整平挺/);
- assert.match(render(catalog.content,{...enabled,'stat_data.剧情.学期':'已毕业','stat_data.世界.日期':'2022-08-10'}),/姓名: 云清晏[\s\S]*表面身份:/);
+ assert.match(render(catalog.content,{...enabled,'stat_data.世界.当前校区':'暨阳中学','stat_data.剧情.学期':'已毕业','stat_data.世界.日期':'2022-08-10'}),/姓名: 云清晏[\s\S]*表面身份:/);
  assert.match(render(dlcMaster,{...enabled,'stat_data.世界.起始年份':'2020','stat_data.剧情.灵气复苏.开启日期':'2021-09-01','stat_data.世界.日期':'2022-06-06'}),/高三自适应 278 日线[\s\S]*第五阶段·百宗出山期（第279天起）/);
  const lateSeniorTimeline = date => render(dlcMaster,{...enabled,'stat_data.世界.起始年份':'2020','stat_data.剧情.灵气复苏.开启日期':'2022-06-30','stat_data.世界.日期':date});
  assert.match(lateSeniorTimeline('2022-07-01'),/第 2 日（微兆潜龙期）[\s\S]*本档前四期共 120 日/);
@@ -1748,6 +1773,25 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  restoredPlayer.querySelector('[data-role="drag-handle"]').click();
  assert.equal(restoredPlayer.dataset.collapsed,'false');
  assert.equal(restoredPlayer.style.right,'8px');
+
+ restorer_check: {
+  const hkuDom=new JSDOM('<!doctype html><body><div id="hku-mount"></div></body>',{runScripts:'dangerously',url:'http://localhost:18971'});
+  const hw=hkuDom.window,hd=hw.document;
+  try {
+    hd.getElementById('hku-mount').innerHTML=html;
+    hd.querySelector('[data-campus-source]').textContent='香港大学';
+    hd.querySelector('[data-dlc-source]').textContent='{"已开启":false}';
+    hw.eval(engineCode);
+    assert.match(hd.querySelector('[data-campus-badge]').innerHTML,/港.*大/);
+    assert.match(hd.querySelector('[data-campus-kicker]').textContent,/香港大学 HKU v3\.0/);
+    assert.match(hd.querySelector('[data-idcard-cn]').textContent,/香港大學/);
+    assert.equal(hd.querySelectorAll('.jy-person:not([hidden])').length,0,'香港大学模式下应隐藏全部暨阳人物卡');
+    assert.equal(hd.querySelector('[data-people-all-btn]').textContent,'全部角色 (0)');
+  } finally {
+    hw.__jyStatusEngineV1?.destroy?.();
+    hw.close();
+  }
+ }
 
  mw.__jiyangFloatingMusicPlayerV2.destroy();
  mw.__jyStatusEngineV1.destroy();

@@ -13,12 +13,12 @@
 </style>
 <body>
 <div class="jy-status" data-intimate-scene="{{format_message_variable::stat_data.剧情.当前nsfw}}">
-  <div class="jy-shell" aria-label="暨阳中学状态栏">
+  <div class="jy-shell" aria-label="青春校园物语状态栏">
     <header class="jy-head">
-      <div class="jy-badge" aria-hidden="true">暨<br>阳</div>
+      <div class="jy-badge" data-campus-badge aria-hidden="true">暨<br>阳</div>
       <div class="jy-title">
         <div class="jy-kicker-row">
-          <span class="jy-kicker">暨阳中学 v2.4 · 当前坐标</span>
+          <span class="jy-kicker" data-campus-kicker>青春校园物语 v3.0 · 当前坐标</span>
           <span class="jy-loc-pill" data-scene-value>{{format_message_variable::stat_data.世界.所在区域}}</span>
           <span class="jy-loc-pill" data-scene-value>{{format_message_variable::stat_data.世界.私密程度}}</span>
         </div>
@@ -43,6 +43,7 @@
       <span class="jy-weather" data-weather><b>天气</b> <span data-scene-value>{{format_message_variable::stat_data.世界.天气}}</span></span>
       <span><b>在场</b> <span data-present-names>待确定</span></span>
       <span data-scene-event hidden><b>本段</b> <span data-event-name>{{format_message_variable::stat_data.剧情.当前事件}}</span></span>
+      <span hidden data-campus-source>{{format_message_variable::stat_data.世界.当前校区}}</span>
       <pre hidden data-dlc-source>{{format_message_variable::stat_data.剧情.灵气复苏}}</pre>
       <pre hidden data-cultivation-source>{{format_message_variable::stat_data.主角.修行}}</pre>
     </div>
@@ -66,7 +67,7 @@
         <div class="jy-people" data-view="present">
           <div class="jy-people-empty" data-people-empty hidden>当前场景暂无主要角色在场，可切换「全部角色 (7)」查看各自位置与好感。</div>
 
-          <div class="jy-person" data-tone="warm" data-present="{{format_message_variable::stat_data.苏晚棠.是否在场}}" data-intimacy-unlocked="{{format_message_variable::stat_data.苏晚棠.NSFW}}">
+          <div class="jy-person" data-campus-heroine="暨阳中学" data-tone="warm" data-present="{{format_message_variable::stat_data.苏晚棠.是否在场}}" data-intimacy-unlocked="{{format_message_variable::stat_data.苏晚棠.NSFW}}">
             <div class="jy-person-head">
               <img class="jy-avatar" alt="苏晚棠" data-avatar-key="苏晚棠" src="https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/v2/avatars/xiaoqiang.png" data-fallback-src="https://raw.githubusercontent.com/YangChen-cn/jiyang-school-assets/main/statusbar/v2/avatars/xiaoqiang.png">
               <div class="jy-name-wrap">
@@ -81,7 +82,7 @@
             <div class="jy-thought" data-scene-value>{{format_message_variable::stat_data.苏晚棠.内心独白}}</div>
           </div>
 
-          <div class="jy-person" data-tone="quiet" data-present="{{format_message_variable::stat_data.温书语.是否在场}}" data-intimacy-unlocked="{{format_message_variable::stat_data.温书语.NSFW}}">
+          <div class="jy-person" data-campus-heroine="暨阳中学" data-tone="quiet" data-present="{{format_message_variable::stat_data.温书语.是否在场}}" data-intimacy-unlocked="{{format_message_variable::stat_data.温书语.NSFW}}">
             <div class="jy-person-head">
               <img class="jy-avatar" alt="温书语" data-avatar-key="温书语" src="https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/v2/avatars/shuyu.png" data-fallback-src="https://raw.githubusercontent.com/YangChen-cn/jiyang-school-assets/main/statusbar/v2/avatars/shuyu.png">
               <div class="jy-name-wrap">
@@ -96,7 +97,7 @@
             <div class="jy-thought" data-scene-value>{{format_message_variable::stat_data.温书语.内心独白}}</div>
           </div>
 
-          <div class="jy-person" data-tone="guard" data-present="{{format_message_variable::stat_data.沈若微.是否在场}}" data-intimacy-unlocked="{{format_message_variable::stat_data.沈若微.NSFW}}">
+          <div class="jy-person" data-campus-heroine="暨阳中学" data-tone="guard" data-present="{{format_message_variable::stat_data.沈若微.是否在场}}" data-intimacy-unlocked="{{format_message_variable::stat_data.沈若微.NSFW}}">
             <div class="jy-person-head">
               <img class="jy-avatar" alt="沈若微" data-avatar-key="沈若微" src="https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/v2/avatars/youchu.png" data-fallback-src="https://raw.githubusercontent.com/YangChen-cn/jiyang-school-assets/main/statusbar/v2/avatars/youchu.png">
               <div class="jy-name-wrap">
@@ -112,7 +113,7 @@
             <div class="jy-thought" data-scene-value>{{format_message_variable::stat_data.沈若微.内心独白}}</div>
           </div>
 
-          <div class="jy-person" data-tone="perfect" data-present="{{format_message_variable::stat_data.许念安.是否在场}}" data-intimacy-unlocked="{{format_message_variable::stat_data.许念安.NSFW}}">
+          <div class="jy-person" data-campus-heroine="暨阳中学" data-tone="perfect" data-present="{{format_message_variable::stat_data.许念安.是否在场}}" data-intimacy-unlocked="{{format_message_variable::stat_data.许念安.NSFW}}">
             <div class="jy-person-head">
               <img class="jy-avatar" alt="许念安" data-avatar-key="许念安" src="https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/v2/avatars/nianan.png" data-fallback-src="https://raw.githubusercontent.com/YangChen-cn/jiyang-school-assets/main/statusbar/v2/avatars/nianan.png">
               <div class="jy-name-wrap">
@@ -128,7 +129,7 @@
             <div class="jy-thought" data-scene-value>{{format_message_variable::stat_data.许念安.内心独白}}</div>
           </div>
 
-          <div class="jy-person" data-tone="bright" data-present="{{format_message_variable::stat_data.慕佳芊.是否在场}}" data-intimacy-unlocked="{{format_message_variable::stat_data.慕佳芊.NSFW}}">
+          <div class="jy-person" data-campus-heroine="暨阳中学" data-tone="bright" data-present="{{format_message_variable::stat_data.慕佳芊.是否在场}}" data-intimacy-unlocked="{{format_message_variable::stat_data.慕佳芊.NSFW}}">
             <div class="jy-person-head">
               <img class="jy-avatar" alt="慕佳芊" data-avatar-key="慕佳芊" src="https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/v2/avatars/jiaqian.png" data-fallback-src="https://raw.githubusercontent.com/YangChen-cn/jiyang-school-assets/main/statusbar/v2/avatars/jiaqian.png">
               <div class="jy-name-wrap">
@@ -143,7 +144,7 @@
             <div class="jy-thought" data-scene-value>{{format_message_variable::stat_data.慕佳芊.内心独白}}</div>
           </div>
 
-          <div class="jy-person" data-tone="silk" data-present="{{format_message_variable::stat_data.陈芷汀.是否在场}}" data-intimacy-unlocked="{{format_message_variable::stat_data.陈芷汀.NSFW}}">
+          <div class="jy-person" data-campus-heroine="暨阳中学" data-tone="silk" data-present="{{format_message_variable::stat_data.陈芷汀.是否在场}}" data-intimacy-unlocked="{{format_message_variable::stat_data.陈芷汀.NSFW}}">
             <div class="jy-person-head">
               <img class="jy-avatar" alt="陈芷汀" data-avatar-key="陈芷汀" src="https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/v2/avatars/zhiting.png" data-fallback-src="https://raw.githubusercontent.com/YangChen-cn/jiyang-school-assets/main/statusbar/v2/avatars/zhiting.png">
               <div class="jy-name-wrap">
@@ -158,7 +159,7 @@
             <div class="jy-thought" data-scene-value>{{format_message_variable::stat_data.陈芷汀.内心独白}}</div>
           </div>
 
-          <div class="jy-person" data-tone="principal" data-present="{{format_message_variable::stat_data.虞淑婉.是否在场}}" data-intimacy-unlocked="{{format_message_variable::stat_data.虞淑婉.NSFW}}">
+          <div class="jy-person" data-campus-heroine="暨阳中学" data-tone="principal" data-present="{{format_message_variable::stat_data.虞淑婉.是否在场}}" data-intimacy-unlocked="{{format_message_variable::stat_data.虞淑婉.NSFW}}">
             <div class="jy-person-head">
               <img class="jy-avatar" alt="虞淑婉" data-avatar-key="虞淑婉" src="https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/v1/avatars/shuwan.png" data-fallback-src="https://raw.githubusercontent.com/YangChen-cn/jiyang-school-assets/main/statusbar/v1/avatars/shuwan.png">
               <div class="jy-name-wrap">
@@ -173,7 +174,7 @@
             <div class="jy-thought" data-scene-value>{{format_message_variable::stat_data.虞淑婉.内心独白}}</div>
           </div>
 
-          <div class="jy-person" data-tone="immortal" data-dlc-heroine="云清晏" hidden data-present="{{format_message_variable::stat_data.云清晏.是否在场}}" data-intimacy-unlocked="{{format_message_variable::stat_data.云清晏.NSFW}}">
+          <div class="jy-person" data-tone="immortal" data-dlc-heroine="云清晏" data-dlc-campus="暨阳中学" hidden data-present="{{format_message_variable::stat_data.云清晏.是否在场}}" data-intimacy-unlocked="{{format_message_variable::stat_data.云清晏.NSFW}}">
             <div class="jy-person-head">
               <img class="jy-avatar" alt="云清晏" data-avatar-key="云清晏" loading="lazy" src="https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/albums/v1/yunqingyan/campus.webp" data-fallback-src="https://raw.githubusercontent.com/YangChen-cn/jiyang-school-assets/main/albums/v1/yunqingyan/campus.webp">
               <div class="jy-name-wrap">
@@ -188,7 +189,7 @@
             <div class="jy-thought" data-scene-value>{{format_message_variable::stat_data.云清晏.内心独白}}</div>
           </div>
 
-          <div class="jy-person" data-tone="azure-sword" data-dlc-heroine="谢昭宁" hidden data-present="{{format_message_variable::stat_data.谢昭宁.是否在场}}" data-intimacy-unlocked="{{format_message_variable::stat_data.谢昭宁.NSFW}}">
+          <div class="jy-person" data-tone="azure-sword" data-dlc-heroine="谢昭宁" data-dlc-campus="暨阳中学" hidden data-present="{{format_message_variable::stat_data.谢昭宁.是否在场}}" data-intimacy-unlocked="{{format_message_variable::stat_data.谢昭宁.NSFW}}">
             <div class="jy-person-head">
               <img class="jy-avatar" alt="谢昭宁" data-avatar-key="谢昭宁" loading="lazy" src="https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/albums/v1/xiezhaoning/campus.webp" data-fallback-src="https://raw.githubusercontent.com/YangChen-cn/jiyang-school-assets/main/albums/v1/xiezhaoning/campus.webp">
               <div class="jy-name-wrap">
@@ -209,8 +210,8 @@
         <div class="jy-student-card jy-me">
           <div class="jy-card-top-decor">
             <div class="jy-card-school">
-              <span class="jy-card-school-cn">浙江省暨阳高级中学 · 学生证</span>
-              <span class="jy-card-school-en">ZHEJIANG JIYANG SENIOR HIGH SCHOOL · CAMPUS PASS</span>
+              <span class="jy-card-school-cn" data-idcard-cn>浙江省暨阳高级中学 · 学生证</span>
+              <span class="jy-card-school-en" data-idcard-en>ZHEJIANG JIYANG SENIOR HIGH SCHOOL · CAMPUS PASS</span>
             </div>
             <div class="jy-card-barcode" aria-hidden="true"></div>
           </div>
@@ -239,7 +240,7 @@
                 <div><b>擅长与学业</b><span data-scene-value>{{format_message_variable::stat_data.主角.擅长与学业}}</span></div>
                 <div><b>家庭背景</b><span data-scene-value>{{format_message_variable::stat_data.主角.家庭背景}}</span></div>
               </div>
-              <div class="jy-card-seal" aria-hidden="true"><span>浙江省暨阳高级中学</span><span class="jy-card-seal-star">★</span><span>教务处学籍专用章</span></div>
+              <div class="jy-card-seal" data-idcard-seal aria-hidden="true"><span>浙江省暨阳高级中学</span><span class="jy-card-seal-star">★</span><span>教务处学籍专用章</span></div>
             </details>
             <div class="jy-cultivation-panel" data-cultivation-panel hidden>
               <div class="jy-cultivation-head">
@@ -300,8 +301,8 @@
     </div>
 
     <div class="jy-foot">
-      <span>浣江边的风还在走廊尽头</span>
-      <span>CAMPUS LIFE · Jiyang High</span>
+      <span data-campus-foot-left>浣江边的风还在走廊尽头</span>
+      <span data-campus-foot-right>CAMPUS LIFE · Jiyang High</span>
     </div>
   </div>
 </div>

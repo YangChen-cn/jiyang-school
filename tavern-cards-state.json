@@ -1,11 +1,11 @@
 {
-  "projectName": "暨阳中学v2.4",
-  "worldbookName": "暨阳中学v2.4",
+  "projectName": "青春校园物语v3.0",
+  "worldbookName": "青春校园物语v3.0",
   "form": "charactercard",
   "mvu": true,
   "entryManifest": {
     "世界观": {
-      "世界设定": {
+      "[暨阳]世界设定": {
         "path": "世界书/世界观/世界设定.yaml",
         "keywords": [
           "暨阳市",
@@ -14,7 +14,7 @@
         ],
         "abstract": "暨阳市与暨阳中学的世界观概览：对标2026年浙江诸暨的强县级市、百年老城名校、城东万风新天地商业核心、御江湾别墅区、老鹰山传说和高二重点班群像日常",
         "uid": 0,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "constant"
         },
@@ -730,7 +730,7 @@
       }
     },
     "地理": {
-      "学校详情": {
+      "[暨阳]学校详情": {
         "scope": "specific",
         "part": "region",
         "keywords": [
@@ -750,7 +750,7 @@
           }
         ],
         "uid": 2,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "constant"
         },
@@ -759,7 +759,7 @@
           "order": 40
         }
       },
-      "周边街区": {
+      "[暨阳]周边街区": {
         "scope": "specific",
         "part": "region",
         "keywords": [
@@ -788,7 +788,7 @@
           }
         ],
         "uid": 3,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "constant"
         },
@@ -797,7 +797,7 @@
           "order": 50
         }
       },
-      "地点_高二重点班教室": {
+      "[暨阳]地点_高二重点班教室": {
         "path": "世界书/地理/地点/高二重点班教室.yaml",
         "keywords": [
           "高二重点班教室",
@@ -811,7 +811,7 @@
         ],
         "abstract": "四楼东侧，楼梯通往英语办公室，出楼可去食堂。",
         "uid": 60,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -837,7 +837,7 @@
           "delay_until": null
         }
       },
-      "地点_高二教师办公室（英语组）": {
+      "[暨阳]地点_高二教师办公室（英语组）": {
         "path": "世界书/地理/地点/高二教师办公室（英语组）.yaml",
         "keywords": [
           "高二教师办公室（英语组）",
@@ -847,7 +847,7 @@
         ],
         "abstract": "教学楼三楼西侧，从八班下楼。",
         "uid": 61,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -869,7 +869,7 @@
           "delay_until": null
         }
       },
-      "地点_操场": {
+      "[暨阳]地点_操场": {
         "path": "世界书/地理/地点/操场.yaml",
         "keywords": [
           "操场",
@@ -878,7 +878,7 @@
         ],
         "abstract": "教学区外侧，从食堂与教学楼之间可绕过去。",
         "uid": 62,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -899,7 +899,7 @@
           "delay_until": null
         }
       },
-      "地点_图书馆": {
+      "[暨阳]地点_图书馆": {
         "path": "世界书/地理/地点/图书馆.yaml",
         "keywords": [
           "图书馆",
@@ -909,7 +909,7 @@
         ],
         "abstract": "校园东南角，从教学楼沿连廊过去。",
         "uid": 63,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -931,7 +931,7 @@
           "delay_until": null
         }
       },
-      "地点_天台": {
+      "[暨阳]地点_天台": {
         "path": "世界书/地理/地点/天台.yaml",
         "keywords": [
           "天台",
@@ -940,7 +940,7 @@
         ],
         "abstract": "教学楼楼梯尽头。",
         "uid": 64,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -961,7 +961,7 @@
           "delay_until": null
         }
       },
-      "地点_食堂": {
+      "[暨阳]地点_食堂": {
         "path": "世界书/地理/地点/食堂.yaml",
         "keywords": [
           "食堂",
@@ -970,7 +970,7 @@
         ],
         "abstract": "教学楼与实验楼之间，后侧连廊可往实验楼。",
         "uid": 65,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -991,7 +991,7 @@
           "delay_until": null
         }
       },
-      "地点_小花园": {
+      "[暨阳]地点_小花园": {
         "path": "世界书/地理/地点/小花园.yaml",
         "keywords": [
           "小花园",
@@ -1000,7 +1000,7 @@
         ],
         "abstract": "教学楼与实验楼之间的小路。",
         "uid": 66,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1021,7 +1021,7 @@
           "delay_until": null
         }
       },
-      "地点_实验楼": {
+      "[暨阳]地点_实验楼": {
         "path": "世界书/地理/地点/实验楼.yaml",
         "keywords": [
           "实验楼",
@@ -1031,7 +1031,7 @@
         ],
         "abstract": "食堂后侧连廊可到，三楼有竞赛自习室。",
         "uid": 67,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1053,7 +1053,7 @@
           "delay_until": null
         }
       },
-      "地点_行政楼": {
+      "[暨阳]地点_行政楼": {
         "path": "世界书/地理/地点/行政楼.yaml",
         "keywords": [
           "行政楼",
@@ -1065,7 +1065,7 @@
         ],
         "abstract": "从教学区往行政楼入口，校长室在一楼。",
         "uid": 68,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1089,7 +1089,7 @@
           "delay_until": null
         }
       },
-      "地点_暨阳路校门口": {
+      "[暨阳]地点_暨阳路校门口": {
         "path": "世界书/地理/地点/暨阳路校门口.yaml",
         "keywords": [
           "暨阳路校门口",
@@ -1100,7 +1100,7 @@
         ],
         "abstract": "出门接暨阳路，沿临街店铺可走到老雄风或青悦城方向。",
         "uid": 69,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1123,7 +1123,7 @@
           "delay_until": null
         }
       },
-      "地点_雄风老商场": {
+      "[暨阳]地点_雄风老商场": {
         "path": "世界书/地理/地点/雄风老商场.yaml",
         "keywords": [
           "雄风老商场",
@@ -1133,7 +1133,7 @@
         ],
         "abstract": "从校门沿街可步行到达，街侧有快餐店。",
         "uid": 70,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1155,7 +1155,7 @@
           "delay_until": null
         }
       },
-      "地点_KFC与正新鸡排": {
+      "[暨阳]地点_KFC与正新鸡排": {
         "path": "世界书/地理/地点/KFC与正新鸡排.yaml",
         "keywords": [
           "KFC与正新鸡排",
@@ -1165,7 +1165,7 @@
         ],
         "abstract": "雄风外侧临街，回校门沿同一条街走。",
         "uid": 71,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1187,7 +1187,7 @@
           "delay_until": null
         }
       },
-      "地点_青悦城": {
+      "[暨阳]地点_青悦城": {
         "path": "世界书/地理/地点/青悦城.yaml",
         "keywords": [
           "青悦城",
@@ -1196,7 +1196,7 @@
         ],
         "abstract": "由校门沿主路步行可达，继续向城区可换乘。",
         "uid": 72,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1217,7 +1217,7 @@
           "delay_until": null
         }
       },
-      "地点_遇见奶茶店": {
+      "[暨阳]地点_遇见奶茶店": {
         "path": "世界书/地理/地点/遇见奶茶店.yaml",
         "keywords": [
           "遇见奶茶店",
@@ -1226,7 +1226,7 @@
         ],
         "abstract": "在放学步行圈内，从校门沿临街铺面找。",
         "uid": 73,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1247,7 +1247,7 @@
           "delay_until": null
         }
       },
-      "地点_晨光文具复印店": {
+      "[暨阳]地点_晨光文具复印店": {
         "path": "世界书/地理/地点/晨光文具复印店.yaml",
         "keywords": [
           "晨光文具复印店",
@@ -1257,7 +1257,7 @@
         ],
         "abstract": "校门对面临街店铺之一。",
         "uid": 74,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1279,7 +1279,7 @@
           "delay_until": null
         }
       },
-      "地点_浣江步道": {
+      "[暨阳]地点_浣江步道": {
         "path": "世界书/地理/地点/浣江步道.yaml",
         "keywords": [
           "浣江步道",
@@ -1291,7 +1291,7 @@
         ],
         "abstract": "从老城临江街口下到步道，沿江可往西施故里方向。",
         "uid": 75,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1315,7 +1315,7 @@
           "delay_until": null
         }
       },
-      "地点_老城生活圈": {
+      "[暨阳]地点_老城生活圈": {
         "path": "世界书/地理/地点/老城生活圈.yaml",
         "keywords": [
           "老城生活圈",
@@ -1326,7 +1326,7 @@
         ],
         "abstract": "由暨阳路往旧街和临江巷口走。",
         "uid": 76,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1349,7 +1349,7 @@
           "delay_until": null
         }
       },
-      "地点_西施故里与御江湾": {
+      "[暨阳]地点_西施故里与御江湾": {
         "path": "世界书/地理/地点/西施故里与御江湾.yaml",
         "keywords": [
           "西施故里与御江湾",
@@ -1358,7 +1358,7 @@
         ],
         "abstract": "从临江步道接景区入口；住宅区有独立门岗。",
         "uid": 77,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1379,7 +1379,7 @@
           "delay_until": null
         }
       },
-      "地点_城东万风新天地": {
+      "[暨阳]地点_城东万风新天地": {
         "path": "世界书/地理/地点/城东万风新天地.yaml",
         "keywords": [
           "城东万风新天地",
@@ -1388,7 +1388,7 @@
         ],
         "abstract": "由老城向东，可坐公交或由接送车辆前往。",
         "uid": 78,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1409,7 +1409,7 @@
           "delay_until": null
         }
       },
-      "地点_万达宝龙商圈": {
+      "[暨阳]地点_万达宝龙商圈": {
         "path": "世界书/地理/地点/万达宝龙商圈.yaml",
         "keywords": [
           "万达宝龙商圈",
@@ -1420,7 +1420,7 @@
         ],
         "abstract": "两处在不同商业板块，查清目的地再换乘。",
         "uid": 79,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1443,7 +1443,7 @@
           "delay_until": null
         }
       },
-      "地点_老鹰山": {
+      "[暨阳]地点_老鹰山": {
         "path": "世界书/地理/地点/老鹰山.yaml",
         "keywords": [
           "老鹰山",
@@ -1455,7 +1455,7 @@
         ],
         "abstract": "从城区先到山脚入口，再沿步道上山。",
         "uid": 80,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1479,7 +1479,7 @@
           "delay_until": null
         }
       },
-      "地点_暨阳站": {
+      "[暨阳]地点_暨阳站": {
         "path": "世界书/地理/地点/暨阳站.yaml",
         "keywords": [
           "暨阳站",
@@ -1488,7 +1488,7 @@
         ],
         "abstract": "在城西，从校门或老城坐公交或打车。",
         "uid": 81,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1509,14 +1509,14 @@
           "delay_until": null
         }
       },
-      "地点_操场器材室": {
+      "[暨阳]地点_操场器材室": {
         "path": "世界书/地理/地点/操场器材室.yaml",
         "keywords": [
           "操场器材室"
         ],
         "abstract": "体育课与班赛按体育组值班开放，登记领还球、背心与记分牌。平时归还后锁门。",
         "uid": 87,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1535,14 +1535,14 @@
           "delay_until": null
         }
       },
-      "地点_音乐教室": {
+      "[暨阳]地点_音乐教室": {
         "path": "世界书/地理/地点/音乐教室.yaml",
         "keywords": [
           "音乐教室"
         ],
         "abstract": "上课优先，课外排练需预约并经值班老师同意。平时用于音乐课、练琴和合唱。",
         "uid": 88,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1561,14 +1561,14 @@
           "delay_until": null
         }
       },
-      "地点_礼堂后台": {
+      "[暨阳]地点_礼堂后台": {
         "path": "世界书/地理/地点/礼堂后台.yaml",
         "keywords": [
           "礼堂后台"
         ],
         "abstract": "节目工作人员与获准演出者从侧门通行。演出后清点道具、断电锁门，平时不开放。",
         "uid": 89,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1589,7 +1589,7 @@
       }
     },
     "角色": {
-      "角色速览": {
+      "[暨阳]角色速览": {
         "path": "世界书/角色/角色速览.yaml",
         "scope": "catalog",
         "part": "basic",
@@ -1609,7 +1609,7 @@
         ],
         "abstract": "角色快速索引：七位可攻略角色（苏晚棠、温书语、沈若微、许念安、慕佳芊、陈芷汀、虞淑婉）与三名 NPC（凌知夏、吴臻臻、俞嘉豪）的基本识别信息；修仙 DLC 开启时加入云清晏、谢昭宁",
         "uid": 4,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "constant"
         },
@@ -1618,7 +1618,7 @@
           "order": 60
         }
       },
-      "苏晚棠_基础信息": {
+      "[暨阳]苏晚棠_基础信息": {
         "scope": "specific",
         "part": "basic",
         "keywords": [
@@ -1638,7 +1638,7 @@
           }
         ],
         "uid": 5,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1657,7 +1657,7 @@
           "delay_until": null
         }
       },
-      "苏晚棠_性格调色盘": {
+      "[暨阳]苏晚棠_性格调色盘": {
         "scope": "specific",
         "part": "personality",
         "keywords": [
@@ -1678,7 +1678,7 @@
           }
         ],
         "uid": 6,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1698,7 +1698,7 @@
           "delay_until": null
         }
       },
-      "温书语_基础信息": {
+      "[暨阳]温书语_基础信息": {
         "scope": "specific",
         "part": "basic",
         "keywords": [
@@ -1718,7 +1718,7 @@
           }
         ],
         "uid": 7,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1737,7 +1737,7 @@
           "delay_until": null
         }
       },
-      "温书语_性格调色盘": {
+      "[暨阳]温书语_性格调色盘": {
         "scope": "specific",
         "part": "personality",
         "keywords": [
@@ -1757,7 +1757,7 @@
           }
         ],
         "uid": 8,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1776,7 +1776,7 @@
           "delay_until": null
         }
       },
-      "沈若微_基础信息": {
+      "[暨阳]沈若微_基础信息": {
         "scope": "specific",
         "part": "basic",
         "keywords": [
@@ -1796,7 +1796,7 @@
           }
         ],
         "uid": 9,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1815,7 +1815,7 @@
           "delay_until": null
         }
       },
-      "沈若微_性格调色盘": {
+      "[暨阳]沈若微_性格调色盘": {
         "scope": "specific",
         "part": "personality",
         "keywords": [
@@ -1835,7 +1835,7 @@
           }
         ],
         "uid": 10,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1854,7 +1854,7 @@
           "delay_until": null
         }
       },
-      "沈若微_三面性": {
+      "[暨阳]沈若微_三面性": {
         "scope": "specific",
         "part": "tri_faceted",
         "keywords": [
@@ -1874,7 +1874,7 @@
           }
         ],
         "uid": 11,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1893,7 +1893,7 @@
           "delay_until": null
         }
       },
-      "慕佳芊_基础信息": {
+      "[暨阳]慕佳芊_基础信息": {
         "scope": "specific",
         "part": "basic",
         "keywords": [
@@ -1915,7 +1915,7 @@
           }
         ],
         "uid": 14,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1936,7 +1936,7 @@
           "delay_until": null
         }
       },
-      "慕佳芊_性格调色盘": {
+      "[暨阳]慕佳芊_性格调色盘": {
         "scope": "specific",
         "part": "personality",
         "keywords": [
@@ -1957,7 +1957,7 @@
           }
         ],
         "uid": 15,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -1977,7 +1977,7 @@
           "delay_until": null
         }
       },
-      "陈芷汀_基础信息": {
+      "[暨阳]陈芷汀_基础信息": {
         "scope": "specific",
         "part": "basic",
         "keywords": [
@@ -1997,7 +1997,7 @@
           }
         ],
         "uid": 28,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -2016,7 +2016,7 @@
           "delay_until": null
         }
       },
-      "陈芷汀_性格调色盘": {
+      "[暨阳]陈芷汀_性格调色盘": {
         "scope": "specific",
         "part": "personality",
         "keywords": [
@@ -2036,7 +2036,7 @@
           }
         ],
         "uid": 29,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -2055,7 +2055,7 @@
           "delay_until": null
         }
       },
-      "虞淑婉_基础信息": {
+      "[暨阳]虞淑婉_基础信息": {
         "scope": "specific",
         "part": "basic",
         "keywords": [
@@ -2075,7 +2075,7 @@
           }
         ],
         "uid": 43,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -2094,7 +2094,7 @@
           "delay_until": null
         }
       },
-      "虞淑婉_性格调色盘": {
+      "[暨阳]虞淑婉_性格调色盘": {
         "scope": "specific",
         "part": "personality",
         "keywords": [
@@ -2115,7 +2115,7 @@
           }
         ],
         "uid": 44,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -2135,7 +2135,7 @@
           "delay_until": null
         }
       },
-      "虞淑婉_NSFW指导": {
+      "[暨阳]虞淑婉_NSFW指导": {
         "scope": "specific",
         "keywords": [
           "虞淑婉",
@@ -2148,7 +2148,7 @@
           }
         ],
         "uid": 45,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -2167,7 +2167,7 @@
           "delay_until": null
         }
       },
-      "虞淑婉_日常接触": {
+      "[暨阳]虞淑婉_日常接触": {
         "path": "世界书/角色/虞淑婉/日常接触.yaml",
         "keywords": [
           "虞淑婉",
@@ -2178,7 +2178,7 @@
         ],
         "abstract": "虞淑婉的日常接触入口：校长室/行政楼/年级组会议室/升旗与年级大会等合理出现场所，公务由头、走廊偶遇、办公室约谈，以及师生/动摇/越界/托付各阶段的接触边界",
         "uid": 47,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -2202,7 +2202,7 @@
           "delay_until": null
         }
       },
-      "许念安_基础信息": {
+      "[暨阳]许念安_基础信息": {
         "scope": "specific",
         "part": "basic",
         "keywords": [
@@ -2225,7 +2225,7 @@
           }
         ],
         "uid": 94,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -2247,7 +2247,7 @@
           "delay_until": null
         }
       },
-      "许念安_性格调色盘": {
+      "[暨阳]许念安_性格调色盘": {
         "scope": "specific",
         "part": "personality",
         "keywords": [
@@ -2270,7 +2270,7 @@
           }
         ],
         "uid": 95,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -2403,7 +2403,7 @@
       }
     },
     "NPC": {
-      "吴臻臻_基础信息": {
+      "[暨阳]吴臻臻_基础信息": {
         "keywords": [
           "吴臻臻",
           "班长"
@@ -2415,7 +2415,7 @@
           }
         ],
         "uid": 16,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -2434,7 +2434,7 @@
           "delay_until": null
         }
       },
-      "凌知夏_基础信息": {
+      "[暨阳]凌知夏_基础信息": {
         "keywords": [
           "凌知夏",
           "知夏"
@@ -2446,7 +2446,7 @@
           }
         ],
         "uid": 12,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -2465,7 +2465,7 @@
           "delay_until": null
         }
       },
-      "俞嘉豪_基础信息": {
+      "[暨阳]俞嘉豪_基础信息": {
         "keywords": [
           "俞嘉豪",
           "嘉豪",
@@ -2480,7 +2480,7 @@
           }
         ],
         "uid": 97,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -2504,7 +2504,7 @@
       }
     },
     "NSFW指导": {
-      "苏晚棠_NSFW指导": {
+      "[暨阳]苏晚棠_NSFW指导": {
         "scope": "specific",
         "keywords": [
           "苏晚棠",
@@ -2518,7 +2518,7 @@
           }
         ],
         "uid": 23,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -2538,7 +2538,7 @@
           "delay_until": null
         }
       },
-      "温书语_NSFW指导": {
+      "[暨阳]温书语_NSFW指导": {
         "scope": "specific",
         "keywords": [
           "温书语",
@@ -2551,7 +2551,7 @@
           }
         ],
         "uid": 24,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -2570,7 +2570,7 @@
           "delay_until": null
         }
       },
-      "沈若微_NSFW指导": {
+      "[暨阳]沈若微_NSFW指导": {
         "scope": "specific",
         "keywords": [
           "沈若微",
@@ -2583,7 +2583,7 @@
           }
         ],
         "uid": 25,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -2602,7 +2602,7 @@
           "delay_until": null
         }
       },
-      "慕佳芊_NSFW指导": {
+      "[暨阳]慕佳芊_NSFW指导": {
         "scope": "specific",
         "keywords": [
           "慕佳芊",
@@ -2615,7 +2615,7 @@
           }
         ],
         "uid": 27,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -2634,7 +2634,7 @@
           "delay_until": null
         }
       },
-      "陈芷汀_NSFW指导": {
+      "[暨阳]陈芷汀_NSFW指导": {
         "scope": "specific",
         "keywords": [
           "陈芷汀",
@@ -2647,7 +2647,7 @@
           }
         ],
         "uid": 30,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -2666,7 +2666,7 @@
           "delay_until": null
         }
       },
-      "许念安_NSFW指导": {
+      "[暨阳]许念安_NSFW指导": {
         "scope": "specific",
         "keywords": [
           "许念安",
@@ -2680,7 +2680,7 @@
           }
         ],
         "uid": 96,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -2808,7 +2808,7 @@
           "order": 112
         }
       },
-      "国庆假期": {
+      "[暨阳]国庆假期": {
         "path": "世界书/事件/国庆假期.yaml",
         "keywords": [
           "国庆假期",
@@ -2817,7 +2817,7 @@
         ],
         "abstract": "国庆假期的筹备、参与与已发生的余波",
         "uid": 36,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -2839,7 +2839,7 @@
           "delay_until": null
         }
       },
-      "体育周": {
+      "[暨阳]体育周": {
         "path": "世界书/事件/体育周.yaml",
         "keywords": [
           "体育周",
@@ -2849,7 +2849,7 @@
         ],
         "abstract": "体育周的筹备、参与与已发生的余波",
         "uid": 37,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -2872,7 +2872,7 @@
           "delay_until": null
         }
       },
-      "期中考试": {
+      "[暨阳]期中考试": {
         "path": "世界书/事件/期中考试.yaml",
         "keywords": [
           "期中考试",
@@ -2881,7 +2881,7 @@
         ],
         "abstract": "期中考试的筹备、参与与已发生的余波",
         "uid": 38,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -2903,7 +2903,7 @@
           "delay_until": null
         }
       },
-      "远足": {
+      "[暨阳]远足": {
         "path": "世界书/事件/远足.yaml",
         "keywords": [
           "学校远足",
@@ -2912,7 +2912,7 @@
         ],
         "abstract": "远足的筹备、参与与已发生的余波",
         "uid": 39,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -2938,7 +2938,7 @@
           "delay_until": null
         }
       },
-      "艺术周": {
+      "[暨阳]艺术周": {
         "path": "世界书/事件/艺术周.yaml",
         "keywords": [
           "艺术周",
@@ -2948,7 +2948,7 @@
         ],
         "abstract": "艺术周的筹备、参与与已发生的余波",
         "uid": 40,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -2971,7 +2971,7 @@
           "delay_until": null
         }
       },
-      "寒假": {
+      "[暨阳]寒假": {
         "path": "世界书/事件/寒假.yaml",
         "keywords": [
           "寒假",
@@ -2981,7 +2981,7 @@
         ],
         "abstract": "寒假的筹备、参与与已发生的余波",
         "uid": 41,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -3003,7 +3003,7 @@
           "delay_until": null
         }
       },
-      "事件_元旦": {
+      "[暨阳]事件_元旦": {
         "path": "世界书/事件/元旦.yaml",
         "keywords": [
           "元旦",
@@ -3011,7 +3011,7 @@
         ],
         "abstract": "事件_元旦的筹备、参与与已发生的余波",
         "uid": 48,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -3033,7 +3033,7 @@
           "delay_until": null
         }
       },
-      "事件_开学周": {
+      "[暨阳]事件_开学周": {
         "path": "世界书/事件/开学周.yaml",
         "keywords": [
           "开学周",
@@ -3042,7 +3042,7 @@
         ],
         "abstract": "事件_开学周的筹备、参与与已发生的余波",
         "uid": 49,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -3065,7 +3065,7 @@
           "delay_until": null
         }
       },
-      "老鹰山仙人": {
+      "[暨阳]老鹰山仙人": {
         "path": "世界书/事件/老鹰山仙人.yaml",
         "keywords": [
           "老鹰山仙人",
@@ -3081,7 +3081,7 @@
         ],
         "abstract": "老鹰山仙人",
         "uid": 84,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -3108,7 +3108,7 @@
           "delay_until": null
         }
       },
-      "万风地库": {
+      "[暨阳]万风地库": {
         "path": "世界书/事件/万风地库.yaml",
         "keywords": [
           "万风",
@@ -3124,7 +3124,7 @@
         ],
         "abstract": "万风新天地地下空间暗线：可直接撞破陈芷汀与俞嘉豪在B2暗角车内找刺激，听见呻吟、看见车震；两人反应随与主角的现有关系而定，可退开、旁观、点破或替她遮掩。",
         "uid": 98,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -3151,7 +3151,7 @@
           "delay_until": null
         }
       },
-      "珍珠局": {
+      "[暨阳]珍珠局": {
         "path": "世界书/事件/珍珠局.yaml",
         "keywords": [
           "珍珠局",
@@ -3166,7 +3166,7 @@
         ],
         "abstract": "山下湖珍珠产业见闻与商务茶叙支线，多身份兼容可自由切入",
         "uid": 99,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -3192,7 +3192,7 @@
           "delay_until": null
         }
       },
-      "高校研学实践": {
+      "[暨阳]高校研学实践": {
         "path": "世界书/事件/高校研学实践.yaml",
         "keywords": [
           "高校研学实践",
@@ -3203,7 +3203,7 @@
         ],
         "abstract": "高校研学实践的筹备、参访路线与现场互动素材",
         "uid": 90,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -3229,7 +3229,7 @@
           "delay_until": null
         }
       },
-      "暑期工读与家教实践": {
+      "[暨阳]暑期工读与家教实践": {
         "path": "世界书/事件/暑期工读与家教实践.yaml",
         "keywords": [
           "暑期工读与家教实践",
@@ -3240,7 +3240,7 @@
         ],
         "abstract": "暑期工读与家教实践的日常分流与场景素材",
         "uid": 91,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -3269,7 +3269,7 @@
           "delay_until": null
         }
       },
-      "高三成人礼与首考誓师": {
+      "[暨阳]高三成人礼与首考誓师": {
         "path": "世界书/事件/高三成人礼与首考誓师.yaml",
         "keywords": [
           "高三成人礼与首考誓师",
@@ -3280,7 +3280,7 @@
         ],
         "abstract": "高三成人礼与首考誓师的仪式流程与场景素材",
         "uid": 92,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -3304,7 +3304,7 @@
           "delay_until": null
         }
       },
-      "最后一课与毕业散伙狂欢夜": {
+      "[暨阳]最后一课与毕业散伙狂欢夜": {
         "path": "世界书/事件/最后一课与毕业散伙狂欢夜.yaml",
         "keywords": [
           "最后一课与毕业散伙狂欢夜",
@@ -3316,7 +3316,7 @@
         ],
         "abstract": "最后一课与毕业散伙狂欢夜的告别与聚会素材",
         "uid": 93,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "selective",
           "keys": [
@@ -3462,7 +3462,7 @@
       }
     },
     "时间线": {
-      "时间线_校历": {
+      "[暨阳]时间线_校历": {
         "path": "世界书/时间线/校历.yaml",
         "keywords": [
           "几月",
@@ -3481,7 +3481,7 @@
         ],
         "abstract": "2020—2021 校历与活动背景规则，玩家自主决定是否参与",
         "uid": 46,
-        "enabled": true,
+        "enabled": false,
         "strategy": {
           "type": "constant"
         },
@@ -3620,14 +3620,14 @@
     "role": "system",
     "depth": 0
   },
-  "avatar": "暨阳中学v2.4.png",
+  "avatar": "青春校园物语v3.0.png",
   "description": "",
   "first_messages": [
     "开场白/0.txt"
   ],
   "creator": "",
   "creator_notes": "",
-  "version": "v2.4",
+  "version": "v3.0",
   "create_date": "2026-06-24T15:20:28.960Z",
   "extensions": {
     "tavern_helper": {

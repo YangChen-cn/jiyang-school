@@ -1,8 +1,8 @@
 {
     "projects": {
-        "暨阳中学": {
+        "青春校园物语": {
             "state_file": "tavern-cards-state.json",
-            "artifact": "暨阳中学v2.4.png"
+            "artifact": "青春校园物语v3.0.png"
         }
     },
     "default_part_order": {

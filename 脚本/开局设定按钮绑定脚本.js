@@ -10,7 +10,29 @@
   var CHARACTER_NAMES = ['苏晚棠', '温书语', '沈若微', '许念安', '慕佳芊', '陈芷汀', '虞淑婉'];
   /* JY_DLC_NAMES_BEGIN */
   var DLC_ENTRY_NAMES = ["[DLC]灵气复苏总纲与异象日程","[DLC]境界描述","[DLC]破境判定","[DLC]华夏修行界与三教总览","[DLC]世家_钱塘谢氏剑庐","[DLC]世家_西溪葛氏丹霞","[DLC]世家_魔都苏氏水府","[DLC]世家_申城天星钟氏","[DLC]仙宗_南屏法华禅院","[DLC]仙宗_天台赤城洞天","[DLC]仙宗_四明赤水剑宗","[DLC]仙宗_天目灵虚宫","[DLC]仙宗_茅山上清宗","[DLC]仙宗_龙虎山天师府","[DLC]仙宗_终南山楼观台","[DLC]仙宗_青城山丈人洞天","[DLC]仙宗_武当山紫霄宫","[DLC]仙宗_东海蓬莱与崇明归墟","[DLC]仙宗_西域昆仑祖脉","[DLC]老鹰山灵脉与古宗秘藏","云清晏_基础信息","云清晏_性格调色盘","云清晏_NSFW指导","谢昭宁_基础信息","谢昭宁_性格调色盘","谢昭宁_NSFW指导"];
+  var CAMPUS_ENTRY_NAMES = {"jiyang":["[暨阳]世界设定","[暨阳]学校详情","[暨阳]周边街区","[暨阳]地点_高二重点班教室","[暨阳]地点_高二教师办公室（英语组）","[暨阳]地点_操场","[暨阳]地点_图书馆","[暨阳]地点_天台","[暨阳]地点_食堂","[暨阳]地点_小花园","[暨阳]地点_实验楼","[暨阳]地点_行政楼","[暨阳]地点_暨阳路校门口","[暨阳]地点_雄风老商场","[暨阳]地点_KFC与正新鸡排","[暨阳]地点_青悦城","[暨阳]地点_遇见奶茶店","[暨阳]地点_晨光文具复印店","[暨阳]地点_浣江步道","[暨阳]地点_老城生活圈","[暨阳]地点_西施故里与御江湾","[暨阳]地点_城东万风新天地","[暨阳]地点_万达宝龙商圈","[暨阳]地点_老鹰山","[暨阳]地点_暨阳站","[暨阳]地点_操场器材室","[暨阳]地点_音乐教室","[暨阳]地点_礼堂后台","[暨阳]角色速览","[暨阳]苏晚棠_基础信息","[暨阳]苏晚棠_性格调色盘","[暨阳]温书语_基础信息","[暨阳]温书语_性格调色盘","[暨阳]沈若微_基础信息","[暨阳]沈若微_性格调色盘","[暨阳]沈若微_三面性","[暨阳]慕佳芊_基础信息","[暨阳]慕佳芊_性格调色盘","[暨阳]陈芷汀_基础信息","[暨阳]陈芷汀_性格调色盘","[暨阳]虞淑婉_基础信息","[暨阳]虞淑婉_性格调色盘","[暨阳]虞淑婉_NSFW指导","[暨阳]虞淑婉_日常接触","[暨阳]许念安_基础信息","[暨阳]许念安_性格调色盘","[暨阳]吴臻臻_基础信息","[暨阳]凌知夏_基础信息","[暨阳]俞嘉豪_基础信息","[暨阳]苏晚棠_NSFW指导","[暨阳]温书语_NSFW指导","[暨阳]沈若微_NSFW指导","[暨阳]慕佳芊_NSFW指导","[暨阳]陈芷汀_NSFW指导","[暨阳]许念安_NSFW指导","[暨阳]国庆假期","[暨阳]体育周","[暨阳]期中考试","[暨阳]远足","[暨阳]艺术周","[暨阳]寒假","[暨阳]事件_元旦","[暨阳]事件_开学周","[暨阳]老鹰山仙人","[暨阳]万风地库","[暨阳]珍珠局","[暨阳]高校研学实践","[暨阳]暑期工读与家教实践","[暨阳]高三成人礼与首考誓师","[暨阳]最后一课与毕业散伙狂欢夜","[暨阳]时间线_校历"],"hku":[]};
   /* JY_DLC_NAMES_END */
+  var DEFAULT_CAMPUS = '暨阳中学';
+  var CAMPUS_META = {
+    '暨阳中学': {
+      crest: '暨阳<br>中学',
+      kicker: '青春校园物语 · 暨阳中学 DLC',
+      idSchool: '暨阳中学 · 学生证',
+      yearHint: '高二入学的年份，用来推算校历。',
+      defaultClass: '暨阳中学高二重点班学生',
+      defaultYear: '2020',
+      ready: true
+    },
+    '香港大学': {
+      crest: '香港<br>大学',
+      kicker: '青春校园物语 · 香港大学 HKU DLC',
+      idSchool: '香港大学 · 學生證',
+      yearHint: '本科入学年份，用来推算港大学期。',
+      defaultClass: '香港大学一年级本科生（内地高考生）',
+      defaultYear: '2024',
+      ready: false
+    }
+  };
   var DEFAULT_FIELDS = {
     '开始年份': '2020',
     '年龄': '18岁',
@@ -146,13 +168,63 @@
     return '';
   }
 
+  function getCampus(root) {
+    var val = root && root.getAttribute('data-campus');
+    return CAMPUS_META[val] ? val : DEFAULT_CAMPUS;
+  }
+
+  function setCampus(root, campus, opts) {
+    if (!root) return;
+    var next = CAMPUS_META[campus] ? campus : DEFAULT_CAMPUS;
+    var prev = getCampus(root);
+    var meta = CAMPUS_META[next];
+    root.setAttribute('data-campus', next);
+    root.querySelectorAll('[data-action="select-campus"]').forEach(function (btn) {
+      var selected = btn.getAttribute('data-campus-choice') === next;
+      btn.setAttribute('data-selected', selected ? 'true' : 'false');
+      btn.setAttribute('aria-checked', selected ? 'true' : 'false');
+    });
+    var crest = root.querySelector('[data-opening-crest]');
+    if (crest) crest.innerHTML = meta.crest;
+    var kicker = root.querySelector('[data-opening-kicker]');
+    if (kicker) kicker.textContent = meta.kicker;
+    var idSchool = root.querySelector('[data-opening-id-school]');
+    if (idSchool) idSchool.textContent = meta.idSchool;
+    var yearHint = root.querySelector('[data-opening-year-hint]');
+    if (yearHint) yearHint.textContent = meta.yearHint;
+    root.querySelectorAll('[data-campus-only]').forEach(function (el) {
+      el.hidden = el.getAttribute('data-campus-only') !== next;
+    });
+    var notice = root.querySelector('[data-campus-notice]');
+    if (notice) {
+      if (!meta.ready) {
+        notice.textContent = '「香港大学（HKU）DLC」5位核心女主、薄扶林/港岛场景与港大学期包将于下一阶段合入；当前界面可预览港大档案配置，实际提交请切回「暨阳中学」。';
+        notice.hidden = false;
+      } else {
+        notice.textContent = '';
+        notice.hidden = true;
+      }
+    }
+    if (!opts || !opts.keepFields) {
+      var prevMeta = CAMPUS_META[prev] || CAMPUS_META[DEFAULT_CAMPUS];
+      var clsEl = root.querySelector('[data-field="班级或身份"]');
+      if (clsEl && (!elementValue(clsEl) || elementValue(clsEl) === prevMeta.defaultClass)) clsEl.value = meta.defaultClass;
+      var yearEl = root.querySelector('[data-field="开始年份"]');
+      if (yearEl && (!elementValue(yearEl) || elementValue(yearEl) === prevMeta.defaultYear)) yearEl.value = meta.defaultYear;
+    }
+    if (next !== '暨阳中学') setDlcEnabled(root, false);
+    updateIdPreview(root);
+    updateDlcHint(root);
+  }
+
   function updateIdPreview(root) {
     if (!root) return;
+    var meta = CAMPUS_META[getCampus(root)] || CAMPUS_META[DEFAULT_CAMPUS];
     var name = readField(root, '姓名') || '未署名新生';
     var age = readField(root, '年龄') || '18岁';
     var gender = readField(root, '性别或称谓');
-    var cls = readField(root, '班级或身份') || '暨阳中学高二重点班学生';
-    var year = String(campusYear(readField(root, '开始年份') || '2020'));
+    var cls = readField(root, '班级或身份') || meta.defaultClass;
+    var year = String(campusYear(readField(root, '开始年份') || meta.defaultYear));
     var setText = function (sel, val) {
       var el = root.querySelector(sel);
       if (el) el.textContent = val;
@@ -606,6 +678,7 @@
         var savedAt = Date.now();
         var record = {
           name: name.slice(0, 60), savedAt: savedAt, fields: fields,
+          campus: getCampus(root),
           mode: getMode(root), greeting: getGreetingIndex(root),
           dlc: isDlcEnabled(root),
           story: root.querySelector('[data-custom-opening]').value,
@@ -627,11 +700,13 @@
             var value = selected.fields[field.dataset.field];
             field.value = typeof value === 'string' ? value : (DEFAULT_FIELDS[field.dataset.field] || '');
           });
+          var loadedCampus = CAMPUS_META[selected.campus] ? selected.campus : DEFAULT_CAMPUS;
+          setCampus(root, loadedCampus, { keepFields: true });
           setMode(root, selected.mode === 'custom' ? 'custom' : 'preset');
           var greeting = selected.greeting;
           var validGreeting = Number.isInteger(greeting) && greeting >= 1 && greeting < GREETING_NAMES.length ? greeting : 1;
           setGreetingIndex(root, validGreeting);
-          setDlcEnabled(root, Boolean(selected.dlc) || (selected.mode !== 'custom' && validGreeting === 9));
+          setDlcEnabled(root, loadedCampus === '暨阳中学' && (Boolean(selected.dlc) || (selected.mode !== 'custom' && validGreeting === 9)));
           root.querySelector('[data-custom-opening]').value = typeof selected.story === 'string' ? selected.story : '';
           root.querySelector('[data-opening-action]').value = typeof selected.action === 'string' ? selected.action : '';
           updateIdPreview(root);
@@ -761,8 +836,8 @@
   }
 
   function parseLetter(text) {
-    var data = { 灵根资质: '', 体质: '', 灵潮节奏: '慢热' };
-    var labels = ['姓名', '年龄', '性别或称谓', '班级或身份', '外貌', '性格', '擅长与学业', '家庭背景', '重要物品', '开局心事', '当前开场', '开始年份', '修仙DLC', '灵潮节奏', '开场日期', '开场地点', '开场时段', '自定义开局', '开局行动'].concat(Object.keys(OPENING_CULTIVATION_DEFAULTS));
+    var data = { 当前舞台: DEFAULT_CAMPUS, 灵根资质: '', 体质: '', 灵潮节奏: '慢热' };
+    var labels = ['姓名', '年龄', '性别或称谓', '班级或身份', '外貌', '性格', '擅长与学业', '家庭背景', '重要物品', '开局心事', '当前舞台', '当前开场', '开始年份', '修仙DLC', '灵潮节奏', '开场日期', '开场地点', '开场时段', '自定义开局', '开局行动'].concat(Object.keys(OPENING_CULTIVATION_DEFAULTS));
     var stop = labels.concat(['连续性优先级']).join('|');
     var source = String(text || '');
     labels.forEach(function (label) {
@@ -844,17 +919,21 @@
     return [scene.date, scene.time, scene.location].filter(Boolean).join(' · ');
   }
 
-  function buildMvuPatches(formData, mode, scene) {
+  function buildMvuPatches(formData, mode, scene, options) {
+    var opts = options || {};
+    var campus = CAMPUS_META[opts.campus] ? opts.campus : (CAMPUS_META[formData['当前舞台']] ? formData['当前舞台'] : DEFAULT_CAMPUS);
     var patches = [];
     var startYear = parseInt(formData['开始年份'], 10);
-    if (!(startYear >= 1900 && startYear <= 2100)) startYear = 2020;
+    if (!(startYear >= 1900 && startYear <= 2100)) startYear = Number(CAMPUS_META[campus].defaultYear) || 2020;
+    patches.push(['世界.当前校区', campus]);
     patches.push(['世界.起始年份', String(startYear)]);
     var custom = mode === 'custom';
     scene = custom ? customScene(formData) : scene;
+    var semester = '';
     if (scene) {
       var sceneDate = custom ? scene.date : scene.date.replace(/^\d{4}/, String(startYear));
       var date = campusDate(sceneDate);
-      var semester = campusPeriod(openingPeriods, date, startYear)?.id || '';
+      semester = campus === '暨阳中学' ? (campusPeriod(openingPeriods, date, startYear)?.id || '') : '';
       patches.push(['世界.日期', date.replaceAll('-', '/')]);
       patches.push(['世界.星期', date ? '星期' + '日一二三四五六'[new Date(date + 'T12:00:00Z').getUTCDay()] : '']);
       patches.push(['世界.时间段', scene.time]);
@@ -872,14 +951,15 @@
     patches.push(['主角.姓名', formData['姓名'] === '未设定' ? '' : formData['姓名']]);
     patches.push(['主角.年龄', formData['年龄'] === '未设定' ? '' : formData['年龄']]);
     patches.push(['主角.性别', formData['性别或称谓'] === '未设定' ? '' : formData['性别或称谓']]);
-    patches.push(['主角.班级', campusPlayerClass(formData['班级或身份'] === '未设定' ? '' : formData['班级或身份'], semester)]);
+    var rawIdentity = formData['班级或身份'] === '未设定' ? '' : formData['班级或身份'];
+    patches.push(['主角.班级', campus === '暨阳中学' ? campusPlayerClass(rawIdentity, semester) : rawIdentity]);
     patches.push(['主角.外貌', formData['外貌'] === '未设定' ? '' : formData['外貌']]);
     patches.push(['主角.性格', formData['性格'] === '未设定' ? '' : formData['性格']]);
     patches.push(['主角.擅长与学业', formData['擅长与学业'] === '未设定' ? '' : formData['擅长与学业']]);
     patches.push(['主角.家庭背景', formData['家庭背景'] === '未设定' ? '' : formData['家庭背景']]);
     patches.push(['主角.重要物品', parseOpeningItems(formData['重要物品'])]);
 
-    if (scene) {
+    if (scene && campus === '暨阳中学') {
       CHARACTER_NAMES.forEach(function (name) {
         var present = scene.present ? scene.present[name] : null;
         patches.push([name + '.是否在场', !!present]);
@@ -923,31 +1003,40 @@
     }
   }
 
-  async function syncOpeningWorldbookDlc(bookName, enableDlc) {
-    if (!enableDlc) return;
+  async function syncOpeningWorldbookDlc(bookName, enableDlc, campus) {
+    var activeCampus = CAMPUS_META[campus] ? campus : DEFAULT_CAMPUS;
+    var jiyangSet = new Set(CAMPUS_ENTRY_NAMES.jiyang || []);
+    var hkuSet = new Set(CAMPUS_ENTRY_NAMES.hku || []);
+    var dlcSet = new Set(DLC_ENTRY_NAMES || []);
     var bridge = findFloatingBridge();
-    if (bridge && typeof bridge.ensureDlcEntries === 'function') {
+    if (enableDlc && bridge && typeof bridge.ensureDlcEntries === 'function') {
       await bridge.ensureDlcEntries(bookName, true);
-      return;
     }
     var readWb = th('getWorldbook');
     var updateWb = th('updateWorldbookWith');
     if (!bookName || !readWb || !updateWb) throw new Error('请先导入绑定世界书并加载酒馆助手。');
-    var dlcSet = new Set(DLC_ENTRY_NAMES);
     var entries = await readWb(bookName);
-    var installed = new Set(entries.map(function (entry) { return entry.name || entry.comment; }));
-    if (DLC_ENTRY_NAMES.some(function (name) { return !installed.has(name); })) {
-      throw new Error('当前世界书缺少修仙条目。请启用「多功能悬浮球」脚本后重试，或重新导入本卡世界书。');
+    if (enableDlc) {
+      var installed = new Set(entries.map(function (entry) { return entry.name || entry.comment; }));
+      if (DLC_ENTRY_NAMES.some(function (name) { return !installed.has(name); })) {
+        throw new Error('当前世界书缺少修仙条目。请启用「多功能悬浮球」脚本后重试，或重新导入本卡世界书。');
+      }
     }
+    var targetState = function (name) {
+      if (jiyangSet.has(name)) return activeCampus === '暨阳中学';
+      if (hkuSet.has(name)) return activeCampus === '香港大学';
+      if (dlcSet.has(name)) return Boolean(enableDlc) && activeCampus === '暨阳中学';
+      return null;
+    };
     var needsSync = entries.some(function (entry) {
-      var name = entry.name || entry.comment;
-      return dlcSet.has(name) && !entry.enabled;
+      var desired = targetState(entry.name || entry.comment);
+      return desired !== null && Boolean(entry.enabled) !== desired;
     });
     if (!needsSync) return;
     await updateWb(bookName, function (current) {
       return current.map(function (entry) {
-        var name = entry.name || entry.comment;
-        return dlcSet.has(name) ? Object.assign({}, entry, { enabled: true }) : entry;
+        var desired = targetState(entry.name || entry.comment);
+        return desired === null ? entry : Object.assign({}, entry, { enabled: desired });
       });
     }, { render: 'immediate' });
   }
@@ -1035,12 +1124,23 @@
     if (!next.stat_data || !Object.keys(next.stat_data).length) {
       throw new Error('首楼 MVU 变量尚未初始化。请确认卡内世界书已绑定，重新读取初始变量后重试。');
     }
-    for (var pair of buildMvuPatches(formData, mode, scene)) {
+    var opts = options || {};
+    var campus = CAMPUS_META[opts.campus] ? opts.campus : DEFAULT_CAMPUS;
+    if (campus === '暨阳中学') {
+      CHARACTER_NAMES.forEach(function (name) {
+        next.stat_data[name] = next.stat_data[name] || {};
+      });
+    } else {
+      CHARACTER_NAMES.forEach(function (name) {
+        delete next.stat_data[name];
+      });
+    }
+    for (var pair of buildMvuPatches(formData, mode, scene, { campus: campus })) {
       if (await api.setMvuVariable(next, pair[0], pair[1], { reason: '玩家开局设定' }) === false) {
         throw new Error('初始变量缺少「' + pair[0] + '」。请重新读取本卡初始变量后重试。');
       }
     }
-    applyDlcToStatData(next.stat_data, formData, options);
+    applyDlcToStatData(next.stat_data, formData, opts);
     return { original: original || {}, next: next };
   }
 
@@ -1158,7 +1258,8 @@
     }, { render: 'immediate' }).then(function () { return bookName; });
   }
 
-  function openingMessage(data, action, customOpening, selectedGreeting, enableDlc) {
+  function openingMessage(data, action, customOpening, selectedGreeting, enableDlc, campus) {
+    var activeCampus = CAMPUS_META[campus] ? campus : DEFAULT_CAMPUS;
     var lines = ['<initial_setup>', '以下是本次新角色的完整初始设定。请在本次开局中接住它，不要遗漏或替 <user> 自动补全未设定内容。', ''];
     lines.push('姓名: ' + data['姓名']);
     lines.push('年龄: ' + data['年龄']);
@@ -1171,6 +1272,7 @@
     lines.push('重要物品: ' + data['重要物品']);
     lines.push('开局心事: ' + data['开局心事']);
     lines.push('');
+    lines.push('当前舞台: ' + activeCampus);
     lines.push('当前开场: ' + selectedGreeting);
     lines.push('开始年份: ' + data['开始年份']);
     lines.push('修仙DLC: ' + (enableDlc ? '开启（已于开局启封灵气复苏）' : '关闭（纯校园日常）'));
@@ -1225,10 +1327,11 @@
     preview.setAttribute('aria-hidden', 'true');
   }
 
-  function summaryText(data, mode, index, action, enableDlc) {
+  function summaryText(data, mode, index, action, enableDlc, campus) {
+    var activeCampus = CAMPUS_META[campus] ? campus : DEFAULT_CAMPUS;
     var year = parseInt(data['开始年份'], 10);
-    if (!(year >= 1900 && year <= 2100)) year = 2020;
-    var dlcLine = '\n都市修仙 DLC：' + (enableDlc ? '已开启' : '未开启');
+    if (!(year >= 1900 && year <= 2100)) year = Number(CAMPUS_META[activeCampus].defaultYear) || 2020;
+    var dlcLine = '\n主舞台：' + activeCampus + '\n都市修仙 DLC：' + (enableDlc ? '已开启' : '未开启');
     if (enableDlc) {
       dlcLine += '\n' + Object.entries(OPENING_CULTIVATION_DEFAULTS).map(function ([key, fallback]) {
         return key + '：' + (optionalOpeningField(data, key) || fallback);
@@ -1241,9 +1344,9 @@
     return '姓名：' + data['姓名'] + '\n开局：' + GREETING_NAMES[index] + '（' + (scene ? scene.location : '') + '）\n开始年份：' + year + ' 年' + dlcLine + '\n开局行动：' + action;
   }
 
-  function renderSummary(root, data, mode, index, action, enableDlc) {
+  function renderSummary(root, data, mode, index, action, enableDlc, campus) {
     var node = root.querySelector('[data-opening-summary-text]');
-    if (node) node.textContent = summaryText(data, mode, index, action, enableDlc);
+    if (node) node.textContent = summaryText(data, mode, index, action, enableDlc, campus);
   }
 
   // ---------- 同步状态 ----------
@@ -1268,6 +1371,8 @@
     root.__jySyncedLetter = letterText;
     if (index) setGreetingIndex(root, index);
     if (letter) {
+      var parsedCampus = CAMPUS_META[parsed['当前舞台']] ? parsed['当前舞台'] : DEFAULT_CAMPUS;
+      setCampus(root, parsedCampus, { keepFields: true });
       fillForm(root, parsed);
       if (parsed['当前开场'] !== '自定义开局' && index) setMode(root, 'preset');
       else {
@@ -1278,12 +1383,12 @@
         if (heading && (story === heading || story.startsWith(heading + '\n\n'))) story = story.slice(heading.length).trimStart();
         if (customBox) customBox.value = parsed['自定义开局'] || story;
       }
-      var dlcOn = /^开启/.test(parsed['修仙DLC'] || '') || (parsed['当前开场'] !== '自定义开局' && index === 9);
+      var dlcOn = parsedCampus === '暨阳中学' && (/^开启/.test(parsed['修仙DLC'] || '') || (parsed['当前开场'] !== '自定义开局' && index === 9));
       setDlcEnabled(root, dlcOn);
       var actionBox = root.querySelector('[data-opening-action]');
       if (actionBox) actionBox.value = parsed['开局行动'] || '';
       root.setAttribute('data-opening-state', 'complete');
-      renderSummary(root, parsed, getMode(root), getGreetingIndex(root), parsed['开局行动'] || '', dlcOn);
+      renderSummary(root, parsed, getMode(root), getGreetingIndex(root), parsed['开局行动'] || '', dlcOn, parsedCampus);
       var confirmBtn = root.querySelector('[data-action="confirm"]');
       if (confirmBtn) confirmBtn.disabled = false;
       closePreview(root);
@@ -1300,8 +1405,10 @@
     var letter = findLetterMessage(messages);
     if (letter) {
       var parsed = parseLetter(messageText(letter));
+      var parsedCampus = CAMPUS_META[parsed['当前舞台']] ? parsed['当前舞台'] : DEFAULT_CAMPUS;
+      setCampus(root, parsedCampus, { keepFields: true });
       fillForm(root, parsed);
-      setDlcEnabled(root, /^开启/.test(parsed['修仙DLC'] || '') || parsed['当前开场'] === '云清晏');
+      setDlcEnabled(root, parsedCampus === '暨阳中学' && (/^开启/.test(parsed['修仙DLC'] || '') || parsed['当前开场'] === '云清晏'));
     }
     root.setAttribute('data-opening-state', 'editing');
     root.__jyUserEditing = true;
@@ -1315,10 +1422,11 @@
     if (submitting || root.getAttribute('data-opening-state') === 'submitting') return;
     if (root.getAttribute('data-opening-state') === 'complete') { root.setAttribute('data-opening-state', 'editing'); }
 
+    var campus = getCampus(root);
     var formData = readForm(root);
     var mode = getMode(root);
     var index = getGreetingIndex(root);
-    var dlcOn = isDlcEnabled(root) || (mode === 'preset' && index === 9);
+    var dlcOn = campus === '暨阳中学' && (isDlcEnabled(root) || (mode === 'preset' && index === 9));
     var action = readText(root, '[data-opening-action]');
     var custom = mode === 'custom' ? readText(root, '[data-custom-opening]') : '';
 
@@ -1329,9 +1437,10 @@
       toast(root, message, 'error');
     }
 
+    if (!CAMPUS_META[campus]?.ready) return fail('「' + campus + '」DLC 内容正在制作中，当前请先切回「暨阳中学」开局。');
     if (!formData['姓名'] || formData['姓名'] === '未设定') return fail('请先填写姓名。');
-    if (formData['开始年份'] === '未设定') formData['开始年份'] = DEFAULT_FIELDS['开始年份'];
-    if (!/^\d{4}$/.test(formData['开始年份']) || Number(formData['开始年份']) < 1900 || Number(formData['开始年份']) > 2100) return fail('高二入学年份请填写 1900 至 2100 之间的年份。');
+    if (formData['开始年份'] === '未设定') formData['开始年份'] = CAMPUS_META[campus].defaultYear;
+    if (!/^\d{4}$/.test(formData['开始年份']) || Number(formData['开始年份']) < 1900 || Number(formData['开始年份']) > 2100) return fail('入学年份请填写 1900 至 2100 之间的年份。');
     if (mode === 'preset' && !action) return fail('请先填写「你的开局动作」。');
     if (mode === 'custom' && !custom && !customScene(formData).location) return fail('写下一段第一幕，或填一个开场地点。');
     root.__jyPreviewRequest = (root.__jyPreviewRequest || 0) + 1;
@@ -1377,6 +1486,7 @@
     try {
       try {
         variables = await prepareMvuOpening(formData, mode, mode === 'preset' ? GREETING_SCENES[index] : null, {
+          campus: campus,
           enableDlc: dlcOn,
           mode: mode,
           greetingIndex: index,
@@ -1387,18 +1497,16 @@
       }
       if (!root.isConnected || !stillInChat()) return;
 
-      if (dlcOn) {
-        try {
-          await syncOpeningWorldbookDlc(primaryBook, true);
-        } catch (error) {
-          throw new Error('启用修仙 DLC 世界书条目失败：' + error.message);
-        }
-        if (!root.isConnected || !stillInChat()) return;
+      try {
+        await syncOpeningWorldbookDlc(primaryBook, dlcOn, campus);
+      } catch (error) {
+        throw new Error('同步舞台与 DLC 世界书条目失败：' + error.message);
       }
+      if (!root.isConnected || !stillInChat()) return;
 
       var identity = variables.next.stat_data.主角?.班级;
       var profile = identity ? Object.assign({}, formData, { '班级或身份': identity }) : formData;
-      letter = openingMessage(profile, action, custom, mode === 'custom' ? '自定义开局' : GREETING_NAMES[index], dlcOn);
+      letter = openingMessage(profile, action, custom, mode === 'custom' ? '自定义开局' : GREETING_NAMES[index], dlcOn, campus);
       // 正文和 MVU 数据在同一次首楼更新中提交，完成刷新后再发送。
       staged = true;
       var updates = [{ message_id: 0, message: seedText, data: variables.next }];
@@ -1429,9 +1537,9 @@
       visibleRoot.__jyUserEditing = false;
       setDlcEnabled(visibleRoot, dlcOn);
       setState(visibleRoot, 'complete');
-      renderSummary(visibleRoot, formData, mode, index, action, dlcOn);
+      renderSummary(visibleRoot, formData, mode, index, action, dlcOn, campus);
       closePreview(visibleRoot);
-      toast(visibleRoot, '开场已保存到本次聊天' + (dlcOn ? '（都市修仙 DLC 已同步开启）。' : '。'), 'info');
+      toast(visibleRoot, '开场已保存到本次聊天（已激活「' + campus + '」' + (dlcOn ? ' + 都市修仙 DLC' : '') + '）。', 'info');
     } catch (error) {
       if (!stillInChat()) return;
       var errorMessage = error.message || '开局提交失败，请重试。';
@@ -1448,6 +1556,7 @@
       if (retryRoot?.isConnected) {
         setState(retryRoot, 'editing');
         retryRoot.__jyUserEditing = true;
+        setCampus(retryRoot, campus, { keepFields: true });
         fillForm(retryRoot, formData);
         setMode(retryRoot, mode);
         setGreetingIndex(retryRoot, index);
@@ -1469,7 +1578,12 @@
     if (submitting) { event.preventDefault(); return; }
     var request = (root.__jyPreviewRequest || 0) + 1;
     root.__jyPreviewRequest = request;
-    if (action === 'show-archives') {
+    if (action === 'select-campus') {
+      event.preventDefault();
+      root.__jyUserEditing = true;
+      closePreview(root);
+      setCampus(root, target.getAttribute('data-campus-choice'));
+    } else if (action === 'show-archives') {
       var archives = root.querySelector('[data-opening-archives]');
       archives.open = true;
       archives.querySelector('[data-archive-name]').focus();
@@ -1526,9 +1640,10 @@
     } else if (action === 'clear') {
       event.preventDefault();
       root.__jyUserEditing = true;
+      var activeMeta = CAMPUS_META[getCampus(root)] || CAMPUS_META[DEFAULT_CAMPUS];
       fieldElements(root).forEach(function (el) {
         var key = el.getAttribute('data-field');
-        var next = DEFAULT_FIELDS[key] || '';
+        var next = key === '班级或身份' ? activeMeta.defaultClass : key === '开始年份' ? activeMeta.defaultYear : (DEFAULT_FIELDS[key] || '');
         if ('value' in el) el.value = next; else el.textContent = next;
       });
       var customBox = root.querySelector('[data-custom-opening]');
@@ -1617,8 +1732,7 @@
       root.__jyOpeningBoundV7 = false;
     });
     bindSceneThumbs(root);
-    updateIdPreview(root);
-    updateDlcHint(root);
+    setCampus(root, getCampus(root), { keepFields: true });
     syncRoot(root);
   }
 

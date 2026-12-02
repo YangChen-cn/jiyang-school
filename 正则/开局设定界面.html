@@ -620,7 +620,78 @@
     flex: 1 1 auto;
   }
 
+  .jy-opening-stage-notice {
+    margin-top: 9px;
+    padding: 9px 12px;
+    border: 1px dashed rgba(201, 123, 54, 0.45);
+    border-radius: 9px;
+    background: rgba(201, 123, 54, 0.08);
+    color: #7d4716;
+    font-size: 11.5px;
+    line-height: 1.5;
+  }
+  .jy-opening-stages {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .jy-opening-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 11px 13px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--panel);
+    color: var(--ink);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease, background .15s ease;
+  }
+  .jy-opening-stage:hover {
+    transform: translateY(-1px);
+    border-color: var(--green);
+    box-shadow: 0 6px 14px rgba(24, 42, 37, 0.08);
+  }
+  .jy-opening-stage[data-selected="true"] {
+    border-color: var(--green);
+    background: linear-gradient(155deg, rgba(30, 86, 76, 0.09), #ffffff);
+    box-shadow: 0 0 0 2px rgba(30, 86, 76, 0.18), 0 8px 18px rgba(24, 42, 37, 0.08);
+  }
+  .jy-opening-stage-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .jy-opening-stage-top strong {
+    font-family: ui-serif, "Noto Serif SC", "Songti SC", serif;
+    font-size: 14px;
+    font-weight: 850;
+    color: var(--green-deep);
+  }
+  .jy-opening-stage-tag {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(30, 86, 76, 0.12);
+    color: var(--green);
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .jy-opening-stage-tag.wip {
+    background: rgba(201, 123, 54, 0.14);
+    color: var(--gold);
+  }
+  .jy-opening-stage-desc {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
   @media (max-width: 420px) {
+    .jy-opening-stages { grid-template-columns: 1fr; }
     .jy-opening { margin: 8px 0; border-radius: 10px; }
     .jy-opening-head { padding: 12px 12px 10px; }
     .jy-opening-title { font-size: 20px; }
@@ -636,14 +707,14 @@
   }
 </style>
 
-<section class="jy-opening" data-jy-opening data-opening-state="editing" data-opening-mode="preset" data-greeting-index="1">
+<section class="jy-opening" data-jy-opening data-campus="暨阳中学" data-opening-state="editing" data-opening-mode="preset" data-greeting-index="1">
   <header class="jy-opening-head">
     <div class="jy-opening-head-main">
-      <div class="jy-opening-crest" aria-hidden="true">暨阳<br>中学</div>
+      <div class="jy-opening-crest" data-opening-crest aria-hidden="true">暨阳<br>中学</div>
       <div>
-        <div class="jy-opening-kicker">暨阳中学 · 故事档案</div>
-        <div class="jy-opening-title">先写下你是谁</div>
-        <p class="jy-opening-copy">选一篇序幕，或套用快捷开局，从你自己落笔的那一刻开始。</p>
+        <div class="jy-opening-kicker" data-opening-kicker>青春校园物语 · 暨阳中学 DLC</div>
+        <div class="jy-opening-title">选择舞台并写下你是谁</div>
+        <p class="jy-opening-copy">先选一座校园主舞台（暨阳中学 / 香港大学），再选开场或叠加玩法模块。</p>
       </div>
     </div>
     <span class="jy-opening-stamp" aria-hidden="true">入学建档</span>
@@ -666,6 +737,21 @@
 
   <form class="jy-opening-form" autocomplete="off">
     <div class="jy-opening-section">
+      <div class="jy-opening-section-title">选择主舞台（校园 DLC）</div>
+      <div class="jy-opening-stages" role="radiogroup" aria-label="选择主舞台">
+        <button class="jy-opening-stage" type="button" data-action="select-campus" data-campus-choice="暨阳中学" data-selected="true" aria-checked="true">
+          <div class="jy-opening-stage-top"><strong>浙江 · 暨阳中学</strong><span class="jy-opening-stage-tag">已完整实装</span></div>
+          <span class="jy-opening-stage-desc">浙东强县百年重点高中：高二到高考/毕业群像、7位女主与都市修仙联动。</span>
+        </button>
+        <button class="jy-opening-stage" type="button" data-action="select-campus" data-campus-choice="香港大学" data-selected="false" aria-checked="false">
+          <div class="jy-opening-stage-top"><strong>香港 · 香港大学 HKU</strong><span class="jy-opening-stage-tag wip">框架就绪 · 敬请期待</span></div>
+          <span class="jy-opening-stage-desc">大陆赴港本科求学：薄扶林红砖山城、5位港大核心女主包将于下一阶段合入。</span>
+        </button>
+      </div>
+      <div class="jy-opening-stage-notice" data-campus-notice hidden></div>
+    </div>
+
+    <div class="jy-opening-section">
       <div class="jy-opening-section-title">基本资料</div>
       <div class="jy-opening-basic-layout">
         <div class="jy-opening-grid">
@@ -673,11 +759,11 @@
           <label class="jy-opening-field"><span class="jy-opening-label">年龄</span><input class="jy-opening-input" data-field="年龄" value="18岁" placeholder="例如：18岁"></label>
           <label class="jy-opening-field"><span class="jy-opening-label">性别 / 称谓</span><input class="jy-opening-input" data-field="性别或称谓" placeholder="可留空"></label>
           <label class="jy-opening-field"><span class="jy-opening-label">班级 / 身份</span><input class="jy-opening-input" data-field="班级或身份" value="暨阳中学高二重点班学生" placeholder="例如：转学生、走读生"></label>
-          <label class="jy-opening-field wide"><span class="jy-opening-label">开始年份</span><input class="jy-opening-input" data-field="开始年份" value="2020" inputmode="numeric" placeholder="例如：2020"><small class="jy-opening-hint">高二入学的年份，用来推算校历。</small></label>
+          <label class="jy-opening-field wide"><span class="jy-opening-label">开始年份</span><input class="jy-opening-input" data-field="开始年份" value="2020" inputmode="numeric" placeholder="例如：2020"><small class="jy-opening-hint" data-opening-year-hint>高二入学的年份，用来推算校历。</small></label>
         </div>
         <aside class="jy-opening-idcard" aria-label="学生证实时预览">
           <div class="jy-opening-id-head">
-            <span>暨阳中学 · 学生证</span>
+            <span data-opening-id-school>暨阳中学 · 学生证</span>
             <span class="jy-opening-id-cohort" data-id-preview-num>2020级 · 试读档案</span>
           </div>
           <div class="jy-opening-id-body">
@@ -721,7 +807,7 @@
     </details>
     <div class="jy-opening-section">
       <div class="jy-opening-section-title">选择开场</div>
-      <div class="jy-opening-dlc-box" data-opening-dlc-box data-enabled="false">
+      <div class="jy-opening-dlc-box" data-opening-dlc-box data-campus-only="暨阳中学" data-enabled="false">
         <div class="jy-opening-dlc-info">
           <div class="jy-opening-dlc-title"><span>开局直接开启「都市修仙 DLC」</span><span class="jy-opening-dlc-badge">太虚启封 · 可选</span></div>
           <span class="jy-opening-dlc-hint" data-opening-dlc-hint>未开启（保持 100% 纯校园日常；勾选后按当前开局日期自动匹配 400 日 / 高三自适应 / 毕业后 90 日节奏）</span>
@@ -762,7 +848,8 @@
             <pre class="jy-opening-preview-content" data-preview-content tabindex="0" aria-label="开场白正文"></pre>
           </div>
         </div>
-        <div class="jy-opening-scenes" role="listbox" aria-label="预写开场白">
+        <div class="jy-opening-stage-notice" data-campus-only="香港大学" hidden>「香港大学（HKU）DLC」将在确认 5 位核心女主与港大场景/校历设计后立刻合入，敬请期待；当前可切回「暨阳中学」体验完整游戏内容。</div>
+        <div class="jy-opening-scenes" data-campus-only="暨阳中学" role="listbox" aria-label="预写开场白">
           <button class="jy-opening-scene" style="--tone:#1e564c" type="button" data-action="select-greeting" data-greeting="1" data-selected="true"><span class="jy-opening-scene-top"><span class="jy-opening-scene-thumb"><span aria-hidden="true">开</span><img src="https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/corridor.webp" data-thumb-char="走廊" data-fallback-src="https://cdn.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/corridor.webp" data-fallback-raw="https://raw.githubusercontent.com/YangChen-cn/jiyang-school-assets/e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/corridor.webp" alt="" loading="lazy" decoding="async"></span><span class="jy-opening-scene-tag">9月1日</span></span><span class="jy-opening-scene-main"><span class="jy-opening-scene-number">01</span><span class="jy-opening-scene-name">开学第一天</span><span class="jy-opening-scene-note">走进高二重点班</span></span></button>
           <button class="jy-opening-scene" style="--tone:#c9882c" type="button" data-action="select-greeting" data-greeting="2"><span class="jy-opening-scene-top"><span class="jy-opening-scene-thumb"><span aria-hidden="true">慕</span><img src="https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/v2/avatars/jiaqian.png" data-thumb-char="慕佳芊" data-fallback-src="https://cdn.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/v2/avatars/jiaqian.png" data-fallback-raw="https://raw.githubusercontent.com/YangChen-cn/jiyang-school-assets/main/statusbar/v2/avatars/jiaqian.png" alt="" loading="lazy" decoding="async"></span><span class="jy-opening-scene-tag">英语组</span></span><span class="jy-opening-scene-main"><span class="jy-opening-scene-number">02</span><span class="jy-opening-scene-name">慕佳芊</span><span class="jy-opening-scene-note">高二教师办公室</span></span></button>
           <button class="jy-opening-scene" style="--tone:#c95b42" type="button" data-action="select-greeting" data-greeting="3"><span class="jy-opening-scene-top"><span class="jy-opening-scene-thumb"><span aria-hidden="true">苏</span><img src="https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/v2/avatars/xiaoqiang.png" data-thumb-char="苏晚棠" data-fallback-src="https://cdn.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/v2/avatars/xiaoqiang.png" data-fallback-raw="https://raw.githubusercontent.com/YangChen-cn/jiyang-school-assets/main/statusbar/v2/avatars/xiaoqiang.png" alt="" loading="lazy" decoding="async"></span><span class="jy-opening-scene-tag">傍晚街口</span></span><span class="jy-opening-scene-main"><span class="jy-opening-scene-number">03</span><span class="jy-opening-scene-name">苏晚棠</span><span class="jy-opening-scene-note">车祸之后</span></span></button>
@@ -776,7 +863,7 @@
       </div>
 
       <div class="jy-opening-panel" data-mode-panel="custom">
-        <div class="jy-opening-tpl-bar">
+        <div class="jy-opening-tpl-bar" data-campus-only="暨阳中学">
           <div class="jy-opening-tpl-head">
             <span class="jy-opening-tpl-title">快捷开局模板</span>
             <span class="jy-opening-tpl-sub">覆盖老鹰山、越城商门、旧书库、高三、毕业后与修仙直开，一键填入后可随时改写</span>

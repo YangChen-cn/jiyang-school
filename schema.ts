@@ -43,6 +43,7 @@ export const Schema = z.object({
   // 初始变量一律为空/0/false：不同开场白的时间、地点、在场角色不同，
   // 由第一轮 AI 依据开场白与玩家设定补齐，之后按 变量更新规则 推进。
   世界: z.object({
+    当前校区: z.string().prefault(''),      // '暨阳中学' | '香港大学' | ''（旧档空值兼容视为暨阳中学）
     起始年份: z.string().prefault(''),      // 开局设定写入，如 '2020'；学期/毕业按此推算
     日期: z.string().prefault(''),
     星期: z.string().prefault(''),
@@ -87,7 +88,7 @@ export const Schema = z.object({
     动作: z.string().prefault(''),
     心情: z.string().prefault(''),
     内心独白: z.string().prefault(''),
-  }).prefault({}),
+  }).optional(),
 
   温书语: z.object({
     是否在场: z.coerce.boolean().prefault(false),
@@ -102,7 +103,7 @@ export const Schema = z.object({
     动作: z.string().prefault(''),
     心情: z.string().prefault(''),
     内心独白: z.string().prefault(''),
-  }).prefault({}),
+  }).optional(),
 
   沈若微: z.object({
     是否在场: z.coerce.boolean().prefault(false),
@@ -119,7 +120,7 @@ export const Schema = z.object({
     动作: z.string().prefault(''),
     心情: z.string().prefault(''),
     内心独白: z.string().prefault(''),
-  }).prefault({}),
+  }).optional(),
 
   慕佳芊: z.object({
     是否在场: z.coerce.boolean().prefault(false),
@@ -134,7 +135,7 @@ export const Schema = z.object({
     动作: z.string().prefault(''),
     心情: z.string().prefault(''),
     内心独白: z.string().prefault(''),
-  }).prefault({}),
+  }).optional(),
 
   陈芷汀: z.object({
     是否在场: z.coerce.boolean().prefault(false),
@@ -149,7 +150,7 @@ export const Schema = z.object({
     动作: z.string().prefault(''),
     心情: z.string().prefault(''),
     内心独白: z.string().prefault(''),
-  }).prefault({}),
+  }).optional(),
 
   虞淑婉: z.object({
     是否在场: z.coerce.boolean().prefault(false),
@@ -164,7 +165,7 @@ export const Schema = z.object({
     动作: z.string().prefault(''),
     心情: z.string().prefault(''),
     内心独白: z.string().prefault(''),
-  }).prefault({}),
+  }).optional(),
 
   许念安: z.object({
     是否在场: z.coerce.boolean().prefault(false),
@@ -180,7 +181,7 @@ export const Schema = z.object({
     动作: z.string().prefault(''),
     心情: z.string().prefault(''),
     内心独白: z.string().prefault(''),
-  }).prefault({}),
+  }).optional(),
 
   云清晏: z.object({
     是否在场: z.coerce.boolean().optional(),

@@ -47,6 +47,7 @@ export const Schema = z.object({
   // 初始变量一律为空/0/false：不同开场白的时间、地点、在场角色不同，
   // 由第一轮 AI 依据开场白与玩家设定补齐，之后按 变量更新规则 推进。
   世界: z.object({
+    当前校区: z.string().prefault(''),      // '暨阳中学' | '香港大学' | ''（旧档空值兼容视为暨阳中学）
     起始年份: z.string().prefault(''),      // 开局设定写入，如 '2020'；学期/毕业按此推算
     日期: z.string().prefault(''),
     星期: z.string().prefault(''),
@@ -91,7 +92,7 @@ export const Schema = z.object({
     动作: z.string().prefault(''),
     心情: z.string().prefault(''),
     内心独白: z.string().prefault(''),
-  }).prefault({}),
+  }).optional(),
 
   温书语: z.object({
     是否在场: z.coerce.boolean().prefault(false),
@@ -106,7 +107,7 @@ export const Schema = z.object({
     动作: z.string().prefault(''),
     心情: z.string().prefault(''),
     内心独白: z.string().prefault(''),
-  }).prefault({}),
+  }).optional(),
 
   沈若微: z.object({
     是否在场: z.coerce.boolean().prefault(false),
@@ -123,7 +124,7 @@ export const Schema = z.object({
     动作: z.string().prefault(''),
     心情: z.string().prefault(''),
     内心独白: z.string().prefault(''),
-  }).prefault({}),
+  }).optional(),
 
   慕佳芊: z.object({
     是否在场: z.coerce.boolean().prefault(false),
@@ -138,7 +139,7 @@ export const Schema = z.object({
     动作: z.string().prefault(''),
     心情: z.string().prefault(''),
     内心独白: z.string().prefault(''),
-  }).prefault({}),
+  }).optional(),
 
   陈芷汀: z.object({
     是否在场: z.coerce.boolean().prefault(false),
@@ -153,7 +154,7 @@ export const Schema = z.object({
     动作: z.string().prefault(''),
     心情: z.string().prefault(''),
     内心独白: z.string().prefault(''),
-  }).prefault({}),
+  }).optional(),
 
   虞淑婉: z.object({
     是否在场: z.coerce.boolean().prefault(false),
@@ -168,7 +169,7 @@ export const Schema = z.object({
     动作: z.string().prefault(''),
     心情: z.string().prefault(''),
     内心独白: z.string().prefault(''),
-  }).prefault({}),
+  }).optional(),
 
   许念安: z.object({
     是否在场: z.coerce.boolean().prefault(false),
@@ -184,7 +185,7 @@ export const Schema = z.object({
     动作: z.string().prefault(''),
     心情: z.string().prefault(''),
     内心独白: z.string().prefault(''),
-  }).prefault({}),
+  }).optional(),
 
   云清晏: z.object({
     是否在场: z.coerce.boolean().optional(),
@@ -418,10 +419,14 @@ const activityIds = ["opening","national","sports","midterm","hike","new-year","
 
 $(async () => {
   registerMvuSchema(Schema);
-  const niananSchema = Schema.unwrap().shape.许念安;
+  const niananSchema = Schema.unwrap().shape.许念安.unwrap();
+  const isJiyangState = (st) => {
+    const c = String(st?.世界?.当前校区 || '').trim();
+    return c === '暨阳中学' || (!c && Boolean(st?.苏晚棠 || st?.许念安));
+  };
   await waitGlobalInitialized('Mvu');
   eventOn(Mvu.events.VARIABLE_UPDATE_STARTED, ({ stat_data }) => {
-    if (stat_data) stat_data.许念安 ??= niananSchema.parse({});
+    if (stat_data && isJiyangState(stat_data)) stat_data.许念安 ??= niananSchema.parse({});
   });
   eventOn(Mvu.events.VARIABLE_UPDATE_ENDED, (variables, before) => {
     let settings;
@@ -430,7 +435,8 @@ $(async () => {
   });
   eventOn(Mvu.events.BEFORE_MESSAGE_UPDATE, ({ variables }) => {
     const state = variables?.stat_data;
-    if (state) {
+    const jiyang = isJiyangState(state);
+    if (state && (state.许念安 || jiyang)) {
       const character = niananSchema.safeParse(state.许念安 ?? {});
       if (character.success) state.许念安 = character.data;
     }
@@ -443,8 +449,8 @@ $(async () => {
     delete state?.剧情?.推进节奏;
     delete state?.剧情?.事件冷却;
     delete state?.剧情?.上次焦点角色;
-    const period = campusPeriod(periodDates, state?.世界?.日期, campusYear(state?.世界?.起始年份), state?.剧情?.学期);
-    if (period && state.剧情) state.剧情.学期 = period.id;
+    const period = jiyang ? campusPeriod(periodDates, state?.世界?.日期, campusYear(state?.世界?.起始年份), state?.剧情?.学期) : null;
+    if (period && state?.剧情) state.剧情.学期 = period.id;
     if (state?.剧情?.灵气复苏?.已开启) {
       const toMs = (raw) => {
         const m = String(raw || '').trim().match(/^(\d{4})[-/年.](\d{1,2})[-/月.](\d{1,2})/);
@@ -475,10 +481,10 @@ $(async () => {
     if (state?.主角) {
       const age = campusAgeAt(state.主角.出生日期, state.世界?.日期);
       if (age !== null) state.主角.年龄 = `${age}岁`;
-      state.主角.班级 = campusPlayerClass(state.主角.班级, period?.id);
+      if (jiyang) state.主角.班级 = campusPlayerClass(state.主角.班级, period?.id);
     }
     if (!state?.校园) return;
-    state.校园 = normalizeCampus(state.校园, state.世界?.日期, activityIds);
+    state.校园 = normalizeCampus(state.校园, state.世界?.日期, jiyang ? activityIds : []);
     for (const post of [...state.校园.有效公告, ...state.校园.动态流]) {
       if (Array.isArray(post.点赞) || Array.isArray(post.互动)) {
         Object.assign(post, CampusInteractions.parse(post));

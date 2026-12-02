@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * 将 DLC 世界书源条目（世界书内容与 tavern-cards-state.json 元数据）同步嵌入
- * 脚本/多功能悬浮球.js 的 JY_DLC_MANIFEST_BEGIN/END 区间，保证打包卡与实时注入单源一致。
+ * 将各 DLC 模块元数据同步嵌入：
+ *   1) 脚本/多功能悬浮球.js 的 JY_DLC_MANIFEST_BEGIN/END 与 JY_CAMPUS_MANIFEST_BEGIN/END；
+ *   2) 脚本/开局设定按钮绑定脚本.js 的 JY_DLC_NAMES_BEGIN/END。
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -64,26 +65,41 @@ const manifestEntries = DLC_KEYS.map(([group, comment]) => {
   };
 });
 
-const playerSrc = fs.readFileSync(playerPath, 'utf8');
+const allManifestNames = Object.values(state?.entryManifest || {}).flatMap(group => Object.keys(group || {}));
+const campusModules = {
+  jiyang: allManifestNames.filter(name => name.startsWith('[暨阳]')),
+  hku: allManifestNames.filter(name => name.startsWith('[港大]')),
+};
+
+let playerSrc = fs.readFileSync(playerPath, 'utf8');
 const pattern = /(\/\*\s*JY_DLC_MANIFEST_BEGIN\s*\*\/)\s*[\s\S]*?(\s*\/\*\s*JY_DLC_MANIFEST_END\s*\*\/)/;
-if (!pattern.test(playerSrc)) {
+if (pattern.test(playerSrc)) {
+  const payload = `const DLC_ENTRIES = ${JSON.stringify(manifestEntries)};`;
+  playerSrc = playerSrc.replace(pattern, (_, head, tail) => `${head}\n  ${payload}\n  ${tail.trimStart()}`);
+} else {
   console.warn('[生成DLC] 多功能悬浮球.js 尚未包含 JY_DLC_MANIFEST_BEGIN/END 锚点，跳过写入');
-  process.exit(0);
 }
 
-const payload = `const DLC_ENTRIES = ${JSON.stringify(manifestEntries)};`;
-const nextSrc = playerSrc.replace(pattern, (_, head, tail) => `${head}\n  ${payload}\n  ${tail.trimStart()}`);
-fs.writeFileSync(playerPath, nextSrc, 'utf8');
-console.log(`[生成DLC] 已同步 ${manifestEntries.length} 条 DLC 世界书条目到 脚本/多功能悬浮球.js`);
+const campusPattern = /(\/\*\s*JY_CAMPUS_MANIFEST_BEGIN\s*\*\/)\s*[\s\S]*?(\s*\/\*\s*JY_CAMPUS_MANIFEST_END\s*\*\/)/;
+if (campusPattern.test(playerSrc)) {
+  const campusPayload = `const CAMPUS_ENTRY_NAMES = ${JSON.stringify(campusModules)};`;
+  playerSrc = playerSrc.replace(campusPattern, (_, head, tail) => `${head}\n  ${campusPayload}\n  ${tail.trimStart()}`);
+}
+
+fs.writeFileSync(playerPath, playerSrc, 'utf8');
+console.log(`[生成DLC] 已同步 ${manifestEntries.length} 条修仙 DLC、${campusModules.jiyang.length} 条暨阳 DLC、${campusModules.hku.length} 条港大 DLC 到 脚本/多功能悬浮球.js`);
 
 if (fs.existsSync(openingPath)) {
   const openingSrc = fs.readFileSync(openingPath, 'utf8');
   const namesPattern = /(\/\*\s*JY_DLC_NAMES_BEGIN\s*\*\/)\s*[\s\S]*?(\s*\/\*\s*JY_DLC_NAMES_END\s*\*\/)/;
   if (namesPattern.test(openingSrc)) {
     const namesList = manifestEntries.map(item => item.name);
-    const namesPayload = `var DLC_ENTRY_NAMES = ${JSON.stringify(namesList)};`;
+    const namesPayload = [
+      `var DLC_ENTRY_NAMES = ${JSON.stringify(namesList)};`,
+      `var CAMPUS_ENTRY_NAMES = ${JSON.stringify(campusModules)};`,
+    ].join('\n  ');
     const nextOpening = openingSrc.replace(namesPattern, (_, head, tail) => `${head}\n  ${namesPayload}\n  ${tail.trimStart()}`);
     fs.writeFileSync(openingPath, nextOpening, 'utf8');
-    console.log(`[生成DLC] 已同步 ${namesList.length} 条 DLC 条目名录到 脚本/开局设定按钮绑定脚本.js`);
+    console.log(`[生成DLC] 已同步 DLC/校区名录到 脚本/开局设定按钮绑定脚本.js`);
   }
 }

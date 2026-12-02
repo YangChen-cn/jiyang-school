@@ -56,18 +56,18 @@ def read(p):
 png = None
 try:
     rc = load(REPO / '.cardrc.json')
-    artifact = rc['projects']['暨阳中学']['artifact']
+    artifact = rc['projects']['青春校园物语']['artifact']
     if artifact:
         png = REPO / artifact
 except Exception:
     pass
 if not png or not png.exists():
-    cands = sorted(REPO.glob('暨阳中学v*.png'))
+    cands = sorted(REPO.glob('青春校园物语v*.png'))
     png = cands[-1] if cands else None
 
 card = None
 if not png or not png.exists():
-    err(f'A: PNG 不存在（.cardrc artifact 与 暨阳中学v*.png 均未找到）')
+    err(f'A: PNG 不存在（.cardrc artifact 与 青春校园物语v*.png 均未找到）')
 else:
     raw = png.read_bytes()
     chunks, i = {}, 8
@@ -86,13 +86,13 @@ else:
         card = json.loads(chunks.get('chara', b'{}'))
     except Exception as ex:
         err(f'A: chara 解码失败: {ex}')
-    jf = REPO / '暨阳中学.json'
+    jf = REPO / '青春校园物语.json'
     if card is not None and jf.exists():
         try:
             if json.loads(jf.read_text(encoding='utf-8')) != card:
-                err('A: PNG chara 解码 != 暨阳中学.json（产物未同源，重跑 recompile）')
+                err('A: PNG chara 解码 != 青春校园物语.json（产物未同源，重跑 recompile）')
         except Exception as ex:
-            err(f'A: 暨阳中学.json 读取失败: {ex}')
+            err(f'A: 青春校园物语.json 读取失败: {ex}')
 
 if card is None:
     print('== 校验结果 ==')
@@ -218,7 +218,7 @@ for name, spec in st_reg.items():
 
 # ---------- E. 版本一致 ----------
 try:
-    rc = load(REPO / '.cardrc.json')['projects']['暨阳中学']
+    rc = load(REPO / '.cardrc.json')['projects']['青春校园物语']
 except Exception:
     rc = {}
 vers = {
@@ -237,7 +237,7 @@ vers = {
 def norm(v):
     v = str(v or '')
     v = re.sub(r'\.(png|json)$', '', v)
-    v = re.sub(r'^暨阳中学', '', v)
+    v = re.sub(r'^(?:暨阳中学|青春校园物语)', '', v)
     return v[1:] if re.match(r'^v[0-9]', v) else v
 
 
@@ -248,7 +248,7 @@ if rc.get('artifact') and not (REPO / str(rc.get('artifact'))).exists():
     err(f'E: artifact 文件不存在 {rc.get("artifact")}')
 hp = REPO / '正则/状态栏界面.html'
 if hp.exists():
-    m = re.search(r'暨阳中学 v([0-9.]+) · 当前坐标', hp.read_text(encoding='utf-8'))
+    m = re.search(r'(?:暨阳中学|青春校园物语) v([0-9.]+) · 当前坐标', hp.read_text(encoding='utf-8'))
     if not m:
         warn('E: 状态栏标题缺版本标记（release-version.sh 正则可能静默失败）')
 
@@ -271,6 +271,7 @@ for entry in card_entries:
 # ---------- G. Zod ↔ initvar ----------
 containers = {}
 optional_fields = {}
+optional_containers = set()
 if yaml:
     init = yaml.safe_load((REPO / '世界书/变量/initvar.yaml').read_text(encoding='utf-8')) or {}
     src = (REPO / 'schema.ts').read_text(encoding='utf-8')
@@ -281,7 +282,9 @@ if yaml:
             cur = m.group(1)
             containers[cur] = []
             optional_fields[cur] = set()
-        elif cur and re.match(r'^  \}\),?$', line):
+        elif cur and re.match(r'^  \}\)(?:\.optional\(\))?,?$', line):
+            if line.rstrip(',').endswith('.optional()'):
+                optional_containers.add(cur)
             cur = None
         else:
             m2 = re.match(r'^    (\S+): z\.', line)
@@ -293,26 +296,31 @@ if yaml:
         extra = sorted(set((init.get(c) or {}).keys()) - set(fields))
         if extra:
             err(f'G: initvar 有而 schema 无 {c}: {extra} → 会被 mvu_zod strip')
+        if c not in init and c in optional_containers:
+            continue
         miss = sorted(set(fields) - set((init.get(c) or {}).keys()) - optional_fields[c])
         if miss:
             warn(f'G: schema 有而 initvar 无 {c}: {miss}')
 
 # ---------- H. YAML 合法性 ----------
 def strip_ejs_branches(raw_text, include_dlc=True):
-    """Strip EJS tags cleanly so both DLC-OFF and DLC-ON views validate as strict YAML."""
+    """Strip EJS tags cleanly so both base-only and DLC-ON views validate as strict YAML."""
+    cleaned = re.sub(r'<%_[\s\S]*?_%>', lambda m: m.group(0) if re.search(r'\bif\s*\(|\}\s*_%>', m.group(0)) else '', raw_text)
     out_lines = []
-    skipping = False
-    for ln in raw_text.splitlines():
+    skip_depth = 0
+    for ln in cleaned.splitlines():
         st = ln.strip()
-        if st.startswith('<%_') and '已开启' in st:
-            skipping = not include_dlc
+        if re.match(r'^<%_\s*if\s*\(', st) and st.endswith('_%>'):
+            if not include_dlc or skip_depth > 0:
+                skip_depth += 1
             continue
-        if skipping and st == '<%_ } _%>':
-            skipping = False
+        if st == '<%_ } _%>':
+            if skip_depth > 0:
+                skip_depth -= 1
             continue
         if st.startswith('<%') and st.endswith('%>'):
             continue
-        if not skipping:
+        if skip_depth == 0:
             out_lines.append(ln)
     return '\n'.join(out_lines)
 

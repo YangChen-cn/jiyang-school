@@ -1,5 +1,5 @@
 #!/bin/bash
-# 一键重新编译暨阳中学角色卡
+# 一键重新编译青春校园物语角色卡
 # 输出：读取 .cardrc.json 的 artifact（PNG角色卡，含嵌入式JSON + alternate greetings）
 
 set -e
@@ -9,7 +9,7 @@ FORGE="$HOME/.codex/skills/tavern-cards/scripts/tavern-cards-forge.mjs"
 if [ ! -f "$FORGE" ]; then
   FORGE="$HOME/.claude/skills/tavern-cards/scripts/tavern-cards-forge.mjs"
 fi
-PROJECT="暨阳中学"
+PROJECT="青春校园物语"
 
 eval "$(
 SCRIPT_DIR_ENV="$SCRIPT_DIR" PROJECT_ENV="$PROJECT" python3 - <<'PY'
@@ -69,10 +69,10 @@ while pos < len(png):
         if null_pos > 0 and chunk_data[:null_pos] == b'chara':
             b64 = chunk_data[null_pos+1:]
             j = json.loads(base64.b64decode(b64).decode('utf-8'))
-            tmp = '暨阳中学.json.tmp'
+            tmp = '青春校园物语.json.tmp'
             with open(tmp, 'w') as fw:
                 json.dump(j, fw, ensure_ascii=False, indent=2)
-            os.replace(tmp, '暨阳中学.json')
+            os.replace(tmp, '青春校园物语.json')
             found = True
             break
     pos += 12 + length
@@ -88,7 +88,7 @@ import json, struct, base64, zlib, os, sys
 
 # Use the JSON artifact as the source of truth for metadata. This preserves
 # regex replaceString details that forge may normalize differently in PNG.
-with open('暨阳中学.json', 'r') as fh:
+with open('青春校园物语.json', 'r') as fh:
     json_card = json.load(fh)
 
 with open('tavern-cards-state.json', 'r') as fh:
@@ -223,10 +223,10 @@ for fn in sorted(f for f in os.listdir('开场白') if f.endswith('.txt') and f[
 if greetings:
     json_card['data']['alternate_greetings'] = greetings
 
-json_tmp = '暨阳中学.json.tmp'
+json_tmp = '青春校园物语.json.tmp'
 with open(json_tmp, 'w') as fh:
     json.dump(json_card, fh, ensure_ascii=False, indent=2)
-os.replace(json_tmp, '暨阳中学.json')
+os.replace(json_tmp, '青春校园物语.json')
 
 # Read PNG
 with open('$OUTPUT_PNG', 'rb') as f:

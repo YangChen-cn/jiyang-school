@@ -192,6 +192,7 @@
   const MAP_PLACES = [
     {
       "group": "校园",
+      "campus": "暨阳中学",
       "items": [
         { "place": "高二重点班教室", "aliases": ["八班", "高二（8）班", "高二(8)班", "高三八班", "高三教室", "教学楼", "教室"], "scene": "corridor", "notes": ["四楼东侧，楼梯通往英语办公室，出楼可去食堂。", "上课以本班师生为主；课间看布告栏和当天值日，放学后可能只剩值日生。"] },
         { "place": "高二教师办公室（英语组）", "aliases": ["英语办公室", "英语组", "教师办公室"], "scene": "office", "notes": ["教学楼三楼西侧，从八班下楼。", "课间可敲门询问，开会、上课或下班时桌前可能没人。"] },
@@ -209,6 +210,7 @@
     },
     {
       "group": "校门周边",
+      "campus": "暨阳中学",
       "items": [
         { "place": "暨阳路校门口", "aliases": ["校门口", "校门公交站", "公交站", "暨阳路"], "scene": "bus", "notes": ["出门接暨阳路，沿临街店铺可走到老雄风或青悦城方向。", "上下学接送人多；校内进出看门卫安排，公交以站牌与当班车辆为准。"] },
         { "place": "雄风老商场", "aliases": ["雄风商场", "老雄风", "雄风"], "scene": "mall", "notes": ["从校门沿街可步行到达，街侧有快餐店。", "白天可逛；晚间按各铺营业情况，放学时学生更多在外街停留。"] },
@@ -220,6 +222,7 @@
     },
     {
       "group": "城区",
+      "campus": "暨阳中学",
       "items": [
         { "place": "浣江步道", "aliases": ["浣江边", "浦阳江", "浦阳江边", "河边步道", "浣江路"], "scene": "river", "notes": ["从老城临江街口下到步道，沿江可往西施故里方向。", "傍晚常有散步的人；降雨或水位变化时低处可能封闭。"] },
         { "place": "老城生活圈", "aliases": ["老城窄巷", "老城", "艮塔公园", "次坞打面"], "scene": "oldtown", "notes": ["由暨阳路往旧街和临江巷口走。", "早晚各有营业的食店，窄巷多住户；熟客知道街坊公开消息。"] },
@@ -1560,6 +1563,7 @@
       const section = hostDoc.createElement('section');
       section.className = 'jy-place-group';
       section.dataset.dlcOnly = String(group.dlc === true);
+      section.dataset.campus = group.campus || '';
       section.setAttribute('aria-label', group.group);
       const h3 = hostDoc.createElement('h3');
       h3.textContent = group.group;
@@ -1675,9 +1679,11 @@
   function filterMapPlaces(ov) {
     const query = ov.querySelector('#jy-place-search').value.trim().toLowerCase();
     const active = ov.dataset.mapPhase === 'after';
+    const activeCampus = ov.dataset.mapCampus || '暨阳中学';
     let hasPlace = false;
     for (const group of ov.querySelectorAll('.jy-place-group')) {
-      const permitted = group.dataset.dlcOnly !== 'true' || active;
+      const campusOk = !group.dataset.campus || group.dataset.campus === activeCampus;
+      const permitted = campusOk && (group.dataset.dlcOnly !== 'true' || active);
       const groupName = group.getAttribute('aria-label').toLowerCase();
       for (const place of group.querySelectorAll('.jy-place')) {
         const names = [place.dataset.place, ...place.dataset.aliases.split('|'), groupName];
@@ -1985,8 +1991,63 @@
     return read({ type: 'message', message_id: id });
   }
 
+  const CAMPUS_BRANDS = {
+    '暨阳中学': {
+      badge: '暨<br>阳',
+      kicker: '暨阳中学 v3.0 · 当前坐标',
+      idCn: '浙江省暨阳高级中学 · 学生证',
+      idEn: 'ZHEJIANG JIYANG SENIOR HIGH SCHOOL · CAMPUS PASS',
+      seal: '<span>浙江省暨阳高级中学</span><span class="jy-card-seal-star">★</span><span>教务处学籍专用章</span>',
+      footLeft: '浣江边的风还在走廊尽头',
+      footRight: 'CAMPUS LIFE · Jiyang High'
+    },
+    '香港大学': {
+      badge: '港<br>大',
+      kicker: '香港大学 HKU v3.0 · 当前坐标',
+      idCn: '香港大學 · 學生證',
+      idEn: 'THE UNIVERSITY OF HONG KONG · STUDENT CARD',
+      seal: '<span>香港大學 HKU</span><span class="jy-card-seal-star">★</span><span>教務處學籍專用章</span>',
+      footLeft: '薄扶林山风吹过百周年校园',
+      footRight: 'CAMPUS LIFE · HKU'
+    }
+  };
+
+  function resolveCampus(root, stat) {
+    const raw = String(stat?.世界?.当前校区 ?? sceneValue(root.querySelector('[data-campus-source]')) ?? '').trim();
+    if (CAMPUS_BRANDS[raw]) return raw;
+    return '暨阳中学';
+  }
+
+  function syncCampusBrandInFrame(root, campus) {
+    const brand = CAMPUS_BRANDS[campus] || CAMPUS_BRANDS['暨阳中学'];
+    root.dataset.campus = campus;
+    const badge = root.querySelector('[data-campus-badge]');
+    if (badge) badge.innerHTML = brand.badge;
+    const kicker = root.querySelector('[data-campus-kicker]');
+    if (kicker) kicker.textContent = brand.kicker;
+    const idCn = root.querySelector('[data-idcard-cn]');
+    if (idCn) idCn.textContent = brand.idCn;
+    const idEn = root.querySelector('[data-idcard-en]');
+    if (idEn) idEn.textContent = brand.idEn;
+    const seal = root.querySelector('[data-idcard-seal]');
+    if (seal) seal.innerHTML = brand.seal;
+    const footLeft = root.querySelector('[data-campus-foot-left]');
+    if (footLeft) footLeft.textContent = brand.footLeft;
+    const footRight = root.querySelector('[data-campus-foot-right]');
+    if (footRight) footRight.textContent = brand.footRight;
+    if (overlayRoot) {
+      overlayRoot.dataset.mapCampus = campus;
+      filterMapPlaces(overlayRoot);
+    }
+  }
+
   function syncDlcUiInFrame(root, stat) {
     const doc = root.ownerDocument;
+    const campus = resolveCampus(root, stat);
+    syncCampusBrandInFrame(root, campus);
+    root.querySelectorAll('.jy-person[data-campus-heroine]').forEach(card => {
+      card.hidden = card.dataset.campusHeroine !== campus;
+    });
     const dlc = stat ? stat.剧情?.灵气复苏 : parseJsonVar(root.querySelector('[data-dlc-source]'));
     const cult = stat ? stat.主角?.修行 : parseJsonVar(root.querySelector('[data-cultivation-source]'));
     const active = dlc?.已开启 === true;
@@ -2008,12 +2069,10 @@
     if (badge) badge.hidden = !active;
     if (badgeText) badgeText.textContent = `第${dayNum}日 · ${stageText}${realmText && realmText !== '未引气（凡躯）' ? ' · ' + realmText : ''}`;
 
-    const allBtn = root.querySelector('[data-people-all-btn]');
-    if (allBtn) allBtn.textContent = active ? '全部角色 (9)' : '全部角色 (7)';
-
     const dlcRealmDefaults = { '云清晏': '炼气大圆满·重修', '谢昭宁': '筑基中期' };
     root.querySelectorAll('.jy-person[data-dlc-heroine]').forEach(card => {
-      card.hidden = !active;
+      const matchCampus = !card.dataset.dlcCampus || card.dataset.dlcCampus === campus;
+      card.hidden = !(active && matchCampus);
       const roleName = card.dataset.dlcHeroine || '';
       const roleStat = roleName ? stat?.[roleName] : null;
       const realmPill = card.querySelector('[data-yun-realm], [data-dlc-realm]');
@@ -2024,10 +2083,16 @@
       }
       if (roleStat && typeof roleStat.是否在场 === 'boolean') {
         card.dataset.present = String(roleStat.是否在场);
-      } else if (active && !/^(?:true|false|1|0|是|否|在场|不在场)$/i.test((card.dataset.present || '').trim())) {
+      } else if (active && matchCampus && !/^(?:true|false|1|0|是|否|在场|不在场)$/i.test((card.dataset.present || '').trim())) {
         card.dataset.present = 'false';
       }
     });
+
+    const visibleTotal = [...root.querySelectorAll('.jy-person')].filter(p => !p.hidden).length;
+    const allBtn = root.querySelector('[data-people-all-btn]');
+    if (allBtn) allBtn.textContent = `全部角色 (${visibleTotal})`;
+    const emptyNotice = root.querySelector('[data-people-empty]');
+    if (emptyNotice) emptyNotice.textContent = `当前场景暂无主要角色在场，可切换「全部角色 (${visibleTotal})」查看各自位置与好感。`;
 
     root.querySelectorAll('.jy-person:not([data-dlc-heroine])').forEach(card => {
       const roleName = (card.querySelector('.jy-name')?.textContent || '').trim();
@@ -2227,14 +2292,18 @@
     if (overlayRoot?.querySelector('.jy-map-modal')?.dataset.open !== 'true') syncMapLocation(currentLocation);
 
     // 校历、学籍、论坛数据
+    const activeCampus = resolveCampus(root);
+    const isJiyangCampus = activeCampus === '暨阳中学';
+    const campusPeriods = isJiyangCampus ? JY_PERIODS : [];
     const date = sceneValue(root.querySelector('.jy-date')).replaceAll('/', '-');
     const year = campusYear(sceneValue(root.querySelector('[data-start-year]')));
-    const currentPeriod = campusPeriod(JY_PERIODS, date, year, sceneValue(root.querySelector('[data-academic]')));
+    const academicRaw = sceneValue(root.querySelector('[data-academic]'));
+    const currentPeriod = isJiyangCampus ? campusPeriod(JY_PERIODS, date, year, academicRaw) : null;
     const stageDisplay = root.querySelector('[data-stage-display]');
-    if (stageDisplay) stageDisplay.textContent = currentPeriod?.id || '待确定';
+    if (stageDisplay) stageDisplay.textContent = (isJiyangCampus ? currentPeriod?.id : academicRaw) || '待确定';
 
     const identity = root.querySelector('[data-player-class]');
-    if (identity) identity.textContent = campusPlayerClass(sceneValue(identity), currentPeriod?.id) || '待确定';
+    if (identity) identity.textContent = (isJiyangCampus ? campusPlayerClass(sceneValue(identity), currentPeriod?.id) : sceneValue(identity)) || '待确定';
     const ageNode = root.querySelector('[data-player-age]');
     const currentAge = campusAgeAt(sceneValue(root.querySelector('[data-player-birthday]')), date);
     if (ageNode && currentAge !== null) ageNode.textContent = currentAge + '岁';
@@ -2242,16 +2311,16 @@
 
     const select = root.querySelector('[data-period-select]');
     if (select && !select.options.length) {
-      for (const period of JY_PERIODS) {
+      for (const period of campusPeriods) {
         const option = doc.createElement('option');
         option.value = period.id;
         option.textContent = period.id;
         select.append(option);
       }
     }
-    if (select) select.value = currentPeriod?.id || '高二上';
+    if (select && campusPeriods.length) select.value = currentPeriod?.id || campusPeriods[0].id;
 
-    const activityIds = JY_PERIODS.flatMap(period => (period.activities || []).map(a => a.id));
+    const activityIds = campusPeriods.flatMap(period => (period.activities || []).map(a => a.id));
     let campus = normalizeCampus(null, date, activityIds);
 
     const renderCalendar = () => {

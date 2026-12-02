@@ -10,7 +10,7 @@ assert len({p['id'] for p in periods}) == len(periods)
 manifest = json.loads((ROOT / 'tavern-cards-state.json').read_text())['entryManifest']['事件']
 entry_for = {
     entry['path']: name for name, entry in manifest.items()
-    if entry['enabled'] and entry['strategy']['type'] == 'selective'
+    if entry.get('path') and entry.get('strategy', {}).get('type') == 'selective'
 }
 activities = [event for period in periods for event in period.get('activities', [])]
 assert len({event['id'] for event in activities}) == len(activities)
@@ -39,7 +39,8 @@ timeline = js_source('校园时间.js', '校园消息.js')
 routes = js_source('活动路由.js')
 prompt_periods = compact(period_data({'source', 'window', 'places'}))
 ui_data = compact(period_data({'entry', 'routePlaces', 'aliases'}))
-calendar = '''<%_ const _Y = Number(getvar('stat_data.世界.起始年份', { defaults: '2020' })) || 2020; _%>
+calendar = '''<%_ if ((String(getvar('stat_data.世界.当前校区', { defaults: '' }) || '').trim() || (getvar('stat_data.苏晚棠', { defaults: null }) ? '暨阳中学' : '')) === '暨阳中学') { _%>
+<%_ const _Y = Number(getvar('stat_data.世界.起始年份', { defaults: '2020' })) || 2020; _%>
 校历:
   依据: 校园.日程中正式确认、撤销与结束的记录优先；以下为预计窗口，不据此自动参与、转场、跳时或赴约。
   假期与毕业: 寒假暂按1月下旬至2月20日前后、春季开学暂按2月21日起；正式通知可调整。春节按当年农历正月初一，不固定公历月日。起始年8月为报到前；毕业日以正式通知为准，未明确时7月起进入已毕业。
@@ -52,6 +53,7 @@ for period in periods:
         if start and end:
             window = f"<%= _Y + {start[0]} %>/{start[1]} 至 <%= _Y + {end[0]} %>/{end[1]}（{window}）"
         calendar += f"  {event['name']}（{event['id']}）: {period['id']}，{window}；{event['places']}。\n"
+calendar += '<%_ } _%>\n'
 (ROOT / '世界书/时间线/校历.yaml').write_text(calendar)
 
 # Native keys still match speech. This hook supplies a fresh date gate and
@@ -64,10 +66,11 @@ if (typeof charLoreBook === 'string' && charLoreBook === world_info.world) {
 
 const jyPeriods = '''+prompt_periods+''';
 const jyState = getvar('stat_data', { defaults: {} }) || {};
-const jyRoute = campusRoutes(jyPeriods, jyState);
+const jyCampus = String(jyState.世界?.当前校区 || '').trim() || (jyState.苏晚棠 ? '暨阳中学' : '');
+const jyRoute = jyCampus === '暨阳中学' ? campusRoutes(jyPeriods, jyState) : { phases: {}, activate: '', period: null };
 define('jyCampusEvents', jyRoute.phases);
 if (jyRoute.activate) await activewi(charLoreBook, jyRoute.activate, true);
-if (jyRoute.period) {
+if (jyCampus === '暨阳中学' && jyRoute.period) {
 _%>
 当前生活阶段：<%= jyRoute.period.id %>。<%= jyRoute.period.notice %>
 人物档案中的年龄、年级和教职是开局资料。后续称谓按实际年级、升学、教职变动和毕业经历；生日未知时沿用已确认年龄或使用阶段称呼。亲友到场和年龄均不能从成年仪式本身推定。
