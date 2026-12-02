@@ -146,16 +146,25 @@ async function checkOpeningArchives() {
        }
      }
    };
+   const initStatTemplate = () => ({
+     世界: { 当前校区:'', 起始年份:'', 日期:'', 星期:'', 时间段:'', 天气:'', 当前位置:'', 所在区域:'', 私密程度:'' },
+     剧情: { 当前事件:'', 当前nsfw:false, 校园活动:'', 学期:'' },
+     校园: { 有效公告:[], 动态流:[], 日程:{} },
+     主角: { 姓名:'', 年龄:'', 出生日期:'', 性别:'', 班级:'', 当前位置:'', 外貌:'', 性格:'', 擅长与学业:'', 家庭背景:'', 重要物品:[] }
+   });
    w.Mvu = {
-     getMvuData: async () => savedFloorZero || ({ stat_data: { 世界:{ 当前校区:'' }, 剧情:{}, 主角:{ 重要物品:[] } } }),
+     getMvuData: async () => savedFloorZero || ({ stat_data: initStatTemplate() }),
      setMvuVariable: async (data, keyPath, value) => {
+       // 与真酒馆 MagVarUpdate _.has(e, t) 行为对齐：目标末级键未先建立时返回 false
        const parts = keyPath.split('.');
        let cur = data.stat_data;
        for (let i = 0; i < parts.length - 1; i++) {
          if (!cur || typeof cur[parts[i]] !== 'object' || cur[parts[i]] === null) return false;
          cur = cur[parts[i]];
        }
-       cur[parts[parts.length - 1]] = value;
+       const leaf = parts[parts.length - 1];
+       if (!cur || typeof cur !== 'object' || !Object.hasOwn(cur, leaf)) return false;
+       cur[leaf] = value;
        return true;
      }
    };
@@ -382,7 +391,7 @@ async function checkOpeningArchives() {
    assert.ok(w.localStorage.getItem(second));
 
    // 切换至香港大学舞台、选中 12-周嘉欣 预设开场并提交：应互斥切换世界书并仅写入港大变量
-   savedFloorZero = { stat_data: { 世界:{ 当前校区:'' }, 剧情:{}, 主角:{ 重要物品:[] } } };
+   savedFloorZero = { stat_data: initStatTemplate() };
    click('reset-opening');
    get('[data-mode="preset"]').click();
    get('[data-action="select-campus"][data-campus-choice="香港大学"]').click();

@@ -1299,6 +1299,30 @@
     return progress;
   }
 
+  function buildCharacterDefaults(name, campus) {
+    var stages = campus === '香港大学' ? HKU_INITIAL_STAGES : INITIAL_STAGES;
+    var defaults = {
+      是否在场: false,
+      好感度: 0,
+      关系阶段: stages[name] || '',
+      NSFW: false,
+      当前上装: '',
+      当前下装: '',
+      所在位置: '',
+      动作: '',
+      心情: '',
+      内心独白: ''
+    };
+    if (campus === '暨阳中学' && name === '沈若微') {
+      defaults.信任度 = 0;
+      defaults.触发家庭话题 = false;
+    }
+    if (campus === '暨阳中学' && name === '许念安') {
+      defaults.控制欲 = 0;
+    }
+    return defaults;
+  }
+
   async function prepareMvuOpening(formData, mode, scene, options) {
     var api = mvuApi();
     if (!api || typeof api.getMvuData !== 'function' || typeof api.setMvuVariable !== 'function') {
@@ -1316,13 +1340,29 @@
     }
     var opts = options || {};
     var campus = CAMPUS_META[opts.campus] ? opts.campus : DEFAULT_CAMPUS;
-    if (campus === '暨阳中学') {
-      CHARACTER_NAMES.forEach(function (name) { next.stat_data[name] = next.stat_data[name] || {}; });
-      HKU_CHARACTER_NAMES.forEach(function (name) { delete next.stat_data[name]; });
-    } else if (campus === '香港大学') {
-      HKU_CHARACTER_NAMES.forEach(function (name) { next.stat_data[name] = next.stat_data[name] || {}; });
-      CHARACTER_NAMES.forEach(function (name) { delete next.stat_data[name]; });
-    }
+    // 补齐已解耦校区人物与兼容字段的完整键值，使真酒馆 MVU.setMvuVariable (_.has) 校验通过
+    next.stat_data.世界 = Object.assign({
+      当前校区: '', 起始年份: '', 日期: '', 星期: '', 时间段: '', 天气: '', 当前位置: '', 所在区域: '', 私密程度: ''
+    }, next.stat_data.世界 || {});
+    next.stat_data.剧情 = Object.assign({
+      当前事件: '', 当前nsfw: false, 校园活动: '', 学期: ''
+    }, next.stat_data.剧情 || {});
+    next.stat_data.主角 = Object.assign({
+      姓名: '', 年龄: '', 出生日期: '', 性别: '', 班级: '', 当前位置: '', 外貌: '', 性格: '', 擅长与学业: '', 家庭背景: '', 重要物品: []
+    }, next.stat_data.主角 || {});
+    var ensureCampusChars = function (activeNames, inactiveNames) {
+      activeNames.forEach(function (name) {
+        var existing = next.stat_data[name] && typeof next.stat_data[name] === 'object' ? next.stat_data[name] : {};
+        next.stat_data[name] = Object.assign(buildCharacterDefaults(name, campus), existing);
+      });
+      inactiveNames.forEach(function (name) {
+        delete next.stat_data[name];
+        if (next.display_data && typeof next.display_data === 'object') delete next.display_data[name];
+        if (next.delta_data && typeof next.delta_data === 'object') delete next.delta_data[name];
+      });
+    };
+    if (campus === '暨阳中学') ensureCampusChars(CHARACTER_NAMES, HKU_CHARACTER_NAMES);
+    else if (campus === '香港大学') ensureCampusChars(HKU_CHARACTER_NAMES, CHARACTER_NAMES.concat(['云清晏', '谢昭宁']));
     for (var pair of buildMvuPatches(formData, mode, scene, { campus: campus })) {
       if (await api.setMvuVariable(next, pair[0], pair[1], { reason: '玩家开局设定' }) === false) {
         throw new Error('初始变量缺少「' + pair[0] + '」。请重新读取本卡初始变量后重试。');

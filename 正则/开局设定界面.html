@@ -194,7 +194,7 @@
   .jy-opening-form { padding: 16px 22px 20px; }
   .jy-opening-section { padding: 15px 0 2px; border-top: 1px solid var(--line); }
   .jy-opening-section:first-child { padding-top: 0; border-top: 0; }
-  .jy-opening-hint { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+  .jy-opening .jy-opening-hint { display: block; margin-top: 4px; color: var(--muted) !important; font-size: 11px; line-height: 1.45; }
   .jy-opening-section-title {
     display: flex;
     align-items: center;
@@ -314,6 +314,7 @@
   .jy-opening-field { min-width: 0; display: block; }
   .jy-opening-field.wide { grid-column: 1 / -1; }
   .jy-opening .jy-opening-label { display: block; margin-bottom: 4px; color: var(--muted) !important; font-size: 11.5px; font-weight: 750; }
+  .jy-opening .jy-opening-label small { color: inherit !important; opacity: 0.9; }
   .jy-opening .jy-opening-input,
   .jy-opening .jy-opening-textarea {
     width: 100%;
@@ -603,7 +604,7 @@
     padding-top: 14px;
     border-top: 1px solid var(--line);
   }
-  .jy-opening-note { flex: 1 1 260px; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+  .jy-opening .jy-opening-note { flex: 1 1 260px; color: var(--muted) !important; font-size: 11.5px; line-height: 1.5; }
   .jy-opening-button {
     min-height: 36px;
     border: 1px solid var(--line);
