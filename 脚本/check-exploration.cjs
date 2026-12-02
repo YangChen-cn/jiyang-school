@@ -176,6 +176,7 @@ async function checkOpeningArchives() {
    assert.equal(cultivationFields.disabled, true);
    assert.equal(get('[data-jy-opening]').dataset.openingStep, 'portal', '初次打开应先停在双校择校门户');
    assert.equal(get('[data-opening-title]').textContent, '青衿暨阳 · 紫荆未眠');
+   assert.notEqual(get('[data-preview-content]').tagName, 'PRE', '开场白预览不使用 pre 标签，避免酒馆全局 pre 背景盖白字');
 
    messages[0].message = greetingTexts[8];
    w.__jiyangOpeningSetupControllerV7.bind();

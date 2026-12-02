@@ -14,6 +14,7 @@
     --green-deep: #16423a;
     --gold: #c97b36;
     --crimson: #b83c4c;
+    --tone-fg: var(--tone);
     --focus-ring: rgba(30, 86, 76, 0.14);
     --shadow-card: rgba(24, 42, 37, 0.1);
     --head-bg: linear-gradient(120deg, rgba(235, 243, 238, 0.94), rgba(250, 245, 235, 0.96));
@@ -31,6 +32,7 @@
     --primary-btn-fg: #ffffff;
     --dlc-bg: linear-gradient(145deg, rgba(30, 86, 76, 0.06), rgba(201, 123, 54, 0.06)), var(--panel-soft);
     --dlc-on-bg: linear-gradient(145deg, rgba(24, 94, 84, 0.12), rgba(199, 150, 61, 0.12)), #fcfaf2;
+    color-scheme: light;
     position: relative;
     max-width: 840px;
     margin: 14px auto;
@@ -61,15 +63,16 @@
     --panel-soft: #202446;
     --panel-glass: rgba(25, 28, 54, 0.72);
     --wash: #222647;
-    --ruled-line: rgba(180, 146, 255, 0.14);
+    --ruled-line: rgba(180, 146, 255, 0.16);
     --ink: #eef0fb;
-    --muted: #a8afda;
-    --soft: #7d85b0;
-    --line: rgba(180, 146, 255, 0.25);
+    --muted: #b7bee3;
+    --soft: #8d96c2;
+    --line: rgba(180, 146, 255, 0.28);
     --green: #b492ff;
     --green-deep: #f4efff;
     --gold: #f5b461;
     --crimson: #eb7391;
+    --tone-fg: color-mix(in srgb, var(--tone) 46%, #f4f2ff);
     --focus-ring: rgba(180, 146, 255, 0.24);
     --shadow-card: rgba(6, 7, 20, 0.52);
     --head-bg: linear-gradient(125deg, rgba(26, 23, 56, 0.96), rgba(52, 24, 54, 0.94));
@@ -87,6 +90,7 @@
     --primary-btn-fg: #ffffff;
     --dlc-bg: linear-gradient(145deg, rgba(180, 146, 255, 0.08), rgba(245, 180, 97, 0.08)), var(--panel-soft);
     --dlc-on-bg: linear-gradient(145deg, rgba(180, 146, 255, 0.14), rgba(245, 180, 97, 0.14)), #222647;
+    color-scheme: dark;
     background:
       radial-gradient(circle at 12% 0%, rgba(180, 146, 255, 0.16), transparent 40%),
       radial-gradient(circle at 92% 4%, rgba(245, 180, 97, 0.13), transparent 36%),
@@ -150,7 +154,7 @@
     line-height: 1.2;
     color: var(--green-deep);
   }
-  .jy-opening-copy { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+  .jy-opening-copy { margin: 4px 0 0; color: var(--muted) !important; font-size: 12.5px; line-height: 1.5; }
   .jy-opening-stamp {
     flex: 0 0 auto;
     border: 1.5px solid var(--crimson);
@@ -180,7 +184,7 @@
     border-radius: 10px;
   }
   .jy-opening[data-opening-state="complete"] .jy-opening-archives { display: none; }
-  .jy-opening-archives summary { padding: 3px 0; color: var(--green); cursor: pointer; font-size: 13px; font-weight: 800; }
+  .jy-opening-archives summary { padding: 3px 0; color: var(--green) !important; cursor: pointer; font-size: 13px; font-weight: 800; }
   .jy-opening-archive-row { display: flex; flex-wrap: wrap; align-items: end; gap: 7px; margin-top: 8px; }
   .jy-opening-archive-row label { flex: 1 1 215px; min-width: 0; }
   .jy-opening-archive-status { margin: 6px 0 0; color: var(--green); font-size: 12px; overflow-wrap: anywhere; }
@@ -271,11 +275,11 @@
     object-fit: cover;
   }
   .jy-opening-id-info { min-width: 0; flex: 1 1 auto; display: grid; gap: 3px; }
-  .jy-opening-id-name {
+  .jy-opening .jy-opening-id-name {
     font-family: ui-serif, "Noto Serif SC", "Songti SC", serif;
     font-size: 15px;
     font-weight: 850;
-    color: var(--ink);
+    color: var(--ink) !important;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -309,24 +313,36 @@
   .jy-opening-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
   .jy-opening-field { min-width: 0; display: block; }
   .jy-opening-field.wide { grid-column: 1 / -1; }
-  .jy-opening-label { display: block; margin-bottom: 4px; color: var(--muted); font-size: 11.5px; font-weight: 750; }
-  .jy-opening-input, .jy-opening-textarea {
+  .jy-opening .jy-opening-label { display: block; margin-bottom: 4px; color: var(--muted) !important; font-size: 11.5px; font-weight: 750; }
+  .jy-opening .jy-opening-input,
+  .jy-opening .jy-opening-textarea {
     width: 100%;
     min-width: 0;
-    border: 1px solid var(--line);
+    border: 1px solid var(--line) !important;
     border-radius: 8px;
     padding: 8px 10px;
-    color: var(--ink);
-    background: var(--panel);
+    color: var(--ink) !important;
+    background: var(--panel) !important;
     font: inherit;
     font-size: 13px;
     line-height: 1.45;
+    box-shadow: none;
     transition: border-color .15s ease, box-shadow .15s ease;
   }
-  .jy-opening-input:focus, .jy-opening-textarea:focus {
+  .jy-opening .jy-opening-input::placeholder,
+  .jy-opening .jy-opening-textarea::placeholder {
+    color: var(--soft);
+    opacity: 0.92;
+  }
+  .jy-opening select.jy-opening-input option {
+    background: var(--panel);
+    color: var(--ink);
+  }
+  .jy-opening .jy-opening-input:focus,
+  .jy-opening .jy-opening-textarea:focus {
     outline: none;
-    border-color: var(--green);
-    box-shadow: 0 0 0 3px var(--focus-ring);
+    border-color: var(--green) !important;
+    box-shadow: 0 0 0 3px var(--focus-ring) !important;
   }
   .jy-opening-textarea { min-height: 68px; resize: vertical; }
   .jy-opening-textarea.tall { min-height: 82px; }
@@ -369,7 +385,7 @@
     border-radius: 8px;
     padding-inline: 10px;
   }
-  .jy-opening-profile summary { padding: 10px 2px; cursor: pointer; font-size: 12.5px; font-weight: 800; color: var(--green); }
+  .jy-opening-profile summary { padding: 10px 2px; cursor: pointer; font-size: 12.5px; font-weight: 800; color: var(--green) !important; }
   .jy-opening-profile[open] { padding-bottom: 12px; }
 
   /* Preset theater greeting cards */
@@ -431,9 +447,9 @@
     width: 34px;
     height: 34px;
     border-radius: 9px;
-    border: 1px solid color-mix(in srgb, var(--tone) 42%, transparent);
+    border: 1px solid color-mix(in srgb, var(--tone-fg) 42%, transparent);
     background: color-mix(in srgb, var(--tone) 18%, var(--panel-soft));
-    color: var(--tone);
+    color: var(--tone-fg);
     font-family: ui-serif, "Noto Serif SC", "Songti SC", serif;
     font-size: 13px;
     font-weight: 850;
@@ -449,8 +465,8 @@
   .jy-opening-scene-tag {
     padding: 1px 6px;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--tone) 12%, transparent);
-    color: var(--tone);
+    background: color-mix(in srgb, var(--tone-fg) 14%, transparent);
+    color: var(--tone-fg);
     font-size: 10px;
     font-weight: 800;
     white-space: nowrap;
@@ -459,7 +475,7 @@
   .jy-opening-scene-number {
     display: inline-block;
     margin-right: 4px;
-    color: var(--tone);
+    color: var(--tone-fg);
     font-size: 10px;
     font-weight: 800;
   }
@@ -525,11 +541,12 @@
   .jy-opening-tpl-chip strong { font-size: 12px; font-weight: 800; color: var(--green); }
   .jy-opening-tpl-chip span { font-size: 10px; color: var(--muted); }
 
-  .jy-opening-panel [data-custom-opening] {
+  .jy-opening .jy-opening-panel [data-custom-opening] {
     min-height: 9em;
     line-height: 1.85;
-    background: repeating-linear-gradient(var(--panel-soft) 0 calc(1.85em - 1px), var(--ruled-line) calc(1.85em - 1px) 1.85em);
-    background-origin: content-box;
+    background: repeating-linear-gradient(var(--panel-soft) 0 calc(1.85em - 1px), var(--ruled-line) calc(1.85em - 1px) 1.85em) !important;
+    background-origin: content-box !important;
+    color: var(--ink) !important;
   }
   .jy-opening [data-custom-action-note] { display: none; }
   .jy-opening[data-opening-mode="custom"] [data-custom-action-note] { display: inline; }
@@ -542,7 +559,7 @@
     width: 100%;
     border: 1px solid var(--line);
     border-radius: 12px;
-    background: var(--panel-soft);
+    background: var(--panel);
     box-shadow: 0 8px 22px var(--shadow-card);
     overflow: hidden;
   }
@@ -557,17 +574,22 @@
   }
   .jy-opening-preview-title { font-family: ui-serif, "Noto Serif SC", "Songti SC", serif; font-size: 14.5px; font-weight: 850; color: var(--green-deep); }
   .jy-opening-preview-close { width: 30px; height: 30px; border: 0; color: var(--muted); background: transparent; font-size: 22px; line-height: 1; cursor: pointer; }
-  .jy-opening-preview-content {
+  .jy-opening .jy-opening-preview-content {
     min-height: 0;
-    margin: 0;
-    padding: 16px 18px;
+    margin: 0 !important;
+    padding: 16px 18px !important;
     max-height: min(44vh, 380px);
     overflow: auto;
     overscroll-behavior: contain;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    color: var(--ink);
-    font: 13.5px/1.78 ui-serif, "Noto Serif SC", "Songti SC", serif;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: var(--panel) !important;
+    color: var(--ink) !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    font: 13.5px/1.78 ui-serif, "Noto Serif SC", "Songti SC", serif !important;
   }
   .jy-opening-preview-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-left: auto; }
   .jy-opening-preview-actions .jy-opening-button { min-height: 31px; padding: 6px 10px; font-size: 12px; }
@@ -616,9 +638,9 @@
   .jy-opening[data-opening-state="complete"] .jy-opening-form { display: none; }
   .jy-opening-summary { display: none; padding: 18px 22px 20px; }
   .jy-opening[data-opening-state="complete"] .jy-opening-summary { display: block; }
-  .jy-opening-summary-title { color: var(--green); font-family: ui-serif, "Noto Serif SC", "Songti SC", serif; font-size: 15px; font-weight: 850; letter-spacing: 0.04em; }
-  .jy-opening-summary-text { margin: 8px 0 0; color: var(--ink); font-size: 13px; line-height: 1.6; white-space: pre-wrap; }
-  .jy-opening-summary-hint { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+  .jy-opening-summary-title { color: var(--green) !important; font-family: ui-serif, "Noto Serif SC", "Songti SC", serif; font-size: 15px; font-weight: 850; letter-spacing: 0.04em; }
+  .jy-opening-summary-text { margin: 8px 0 0; color: var(--ink) !important; font-size: 13px; line-height: 1.6; white-space: pre-wrap; }
+  .jy-opening-summary-hint { margin: 4px 0 0; color: var(--muted) !important; font-size: 12px; line-height: 1.5; }
   .jy-opening-summary-actions { display: flex; gap: 8px; margin-top: 12px; }
 
   @media (max-width: 720px) {
@@ -771,38 +793,38 @@
   }
 
   /* 青衿暨阳：宣纸墨绿 + 夏风日光 */
-  .jy-portal-card.is-jiyang {
-    border: 1px solid rgba(30, 86, 76, 0.28);
-    color: #1c2925;
+  .jy-opening .jy-portal-card.is-jiyang {
+    border: 1px solid rgba(30, 86, 76, 0.28) !important;
+    color: #1c2925 !important;
     background:
       radial-gradient(circle at 96% 8%, rgba(201, 123, 54, 0.16), transparent 46%),
       radial-gradient(circle at 8% 92%, rgba(30, 86, 76, 0.11), transparent 48%),
-      linear-gradient(155deg, #fffdf7, #f1ece0);
+      linear-gradient(155deg, #fffdf7, #f1ece0) !important;
     box-shadow: 0 10px 22px rgba(24, 48, 41, 0.09);
   }
   .jy-portal-card.is-jiyang::after {
     background: linear-gradient(118deg, transparent 22%, rgba(255, 255, 255, 0.45) 48%, rgba(201, 123, 54, 0.12) 60%, transparent 78%);
   }
-  .jy-portal-card.is-jiyang:hover {
-    border-color: #1e564c;
+  .jy-opening .jy-portal-card.is-jiyang:hover {
+    border-color: #1e564c !important;
     box-shadow: 0 16px 30px rgba(30, 86, 76, 0.17);
   }
 
   /* 紫荆未眠：深海靛紫 + 维港微霓虹 */
-  .jy-portal-card.is-hku {
-    border: 1px solid rgba(180, 146, 255, 0.34);
-    color: #eef0fb;
+  .jy-opening .jy-portal-card.is-hku {
+    border: 1px solid rgba(180, 146, 255, 0.34) !important;
+    color: #eef0fb !important;
     background:
       radial-gradient(circle at 88% 12%, rgba(245, 180, 97, 0.2), transparent 44%),
       radial-gradient(circle at 12% 88%, rgba(164, 114, 255, 0.24), transparent 50%),
-      linear-gradient(155deg, #161830, #251938 62%, #13152a);
+      linear-gradient(155deg, #161830, #251938 62%, #13152a) !important;
     box-shadow: 0 12px 26px rgba(13, 14, 34, 0.34);
   }
   .jy-portal-card.is-hku::after {
     background: linear-gradient(110deg, transparent 20%, rgba(180, 146, 255, 0.16) 46%, rgba(245, 180, 97, 0.18) 58%, transparent 78%);
   }
-  .jy-portal-card.is-hku:hover {
-    border-color: #b492ff;
+  .jy-opening .jy-portal-card.is-hku:hover {
+    border-color: #b492ff !important;
     box-shadow: 0 18px 34px rgba(35, 20, 68, 0.46), 0 0 0 1px rgba(180, 146, 255, 0.35);
   }
 
@@ -846,17 +868,19 @@
   }
 
   .jy-portal-body { position: relative; z-index: 1; }
-  .jy-portal-chapter {
-    margin: 0;
+  .jy-opening .jy-portal-chapter {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
     font-family: ui-serif, "Noto Serif SC", "Songti SC", serif;
     font-size: 25px;
     font-weight: 850;
     line-height: 1.15;
     letter-spacing: 0.05em;
   }
-  .is-jiyang .jy-portal-chapter { color: #16423a; }
-  .is-hku .jy-portal-chapter {
-    color: #f8f5ff;
+  .jy-opening .is-jiyang .jy-portal-chapter { color: #16423a !important; }
+  .jy-opening .is-hku .jy-portal-chapter {
+    color: #f8f5ff !important;
     text-shadow: 0 2px 14px rgba(180, 146, 255, 0.35);
   }
   .jy-portal-en {
@@ -864,14 +888,15 @@
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.16em;
-    opacity: 0.65;
+    opacity: 0.72;
   }
-  .jy-portal-verse {
-    margin: 10px 0 0;
+  .jy-opening .jy-portal-verse {
+    margin: 10px 0 0 !important;
+    color: inherit !important;
     font-family: ui-serif, "Noto Serif SC", "Songti SC", serif;
     font-size: 12.5px;
     line-height: 1.65;
-    opacity: 0.9;
+    opacity: 0.92;
   }
 
   .jy-portal-foot {
@@ -976,11 +1001,12 @@
     transition: background .18s ease, color .18s ease, box-shadow .18s ease;
   }
   .jy-opening-stage:hover { color: var(--ink); }
-  .jy-opening-stage[data-selected="true"] {
-    color: var(--primary-btn-fg);
+  .jy-opening .jy-opening-stage[data-selected="true"] {
+    color: var(--primary-btn-fg) !important;
     background: var(--primary-btn);
     box-shadow: 0 2px 8px var(--shadow-card);
   }
+  .jy-opening .jy-opening-stage strong { color: inherit !important; }
   .jy-opening-stage-sub {
     font-size: 10.5px;
     font-weight: 600;
@@ -1256,14 +1282,14 @@
               </div>
               <button class="jy-opening-preview-close" type="button" data-action="close-preview" aria-label="关闭预览">×</button>
             </div>
-            <pre class="jy-opening-preview-content" data-preview-content tabindex="0" aria-label="开场白正文"></pre>
+            <div class="jy-opening-preview-content" data-preview-content tabindex="0" aria-label="开场白正文"></div>
           </div>
         </div>
         <div class="jy-opening-scenes" data-campus-only="香港大学" hidden role="listbox" aria-label="香港大学预写开场白">
-          <button class="jy-opening-scene" style="--tone:#1a5c4e" type="button" data-action="select-greeting" data-greeting="10"><span class="jy-opening-scene-top"><span class="jy-opening-scene-thumb"><span aria-hidden="true">港</span></span><span class="jy-opening-scene-tag">百周年广场</span></span><span class="jy-opening-scene-main"><span class="jy-opening-scene-number">10</span><span class="jy-opening-scene-name">港大报到</span><span class="jy-opening-scene-note">初上薄扶林山城</span></span></button>
-          <button class="jy-opening-scene" style="--tone:#3c5778" type="button" data-action="select-greeting" data-greeting="11"><span class="jy-opening-scene-top"><span class="jy-opening-scene-thumb"><span aria-hidden="true">梁</span></span><span class="jy-opening-scene-tag">陆佑堂走廊</span></span><span class="jy-opening-scene-main"><span class="jy-opening-scene-number">11</span><span class="jy-opening-scene-name">梁芷澄</span><span class="jy-opening-scene-note">模拟法庭散场</span></span></button>
-          <button class="jy-opening-scene" style="--tone:#d16d3b" type="button" data-action="select-greeting" data-greeting="12"><span class="jy-opening-scene-top"><span class="jy-opening-scene-thumb"><span aria-hidden="true">周</span></span><span class="jy-opening-scene-tag">石塘咀大排档</span></span><span class="jy-opening-scene-main"><span class="jy-opening-scene-number">12</span><span class="jy-opening-scene-name">周嘉欣</span><span class="jy-opening-scene-note">宵夜点单解围</span></span></button>
-          <button class="jy-opening-scene" style="--tone:#6c4f8c" type="button" data-action="select-greeting" data-greeting="13"><span class="jy-opening-scene-top"><span class="jy-opening-scene-thumb"><span aria-hidden="true">顾</span></span><span class="jy-opening-scene-tag">坚尼地城雨夜</span></span><span class="jy-opening-scene-main"><span class="jy-opening-scene-number">13</span><span class="jy-opening-scene-name">顾以宁</span><span class="jy-opening-scene-note">旧唐楼天台房</span></span></button>
+          <button class="jy-opening-scene" style="--tone:#34c49f" type="button" data-action="select-greeting" data-greeting="10"><span class="jy-opening-scene-top"><span class="jy-opening-scene-thumb"><span aria-hidden="true">港</span></span><span class="jy-opening-scene-tag">百周年广场</span></span><span class="jy-opening-scene-main"><span class="jy-opening-scene-number">10</span><span class="jy-opening-scene-name">港大报到</span><span class="jy-opening-scene-note">初上薄扶林山城</span></span></button>
+          <button class="jy-opening-scene" style="--tone:#84a9ff" type="button" data-action="select-greeting" data-greeting="11"><span class="jy-opening-scene-top"><span class="jy-opening-scene-thumb"><span aria-hidden="true">梁</span></span><span class="jy-opening-scene-tag">陆佑堂走廊</span></span><span class="jy-opening-scene-main"><span class="jy-opening-scene-number">11</span><span class="jy-opening-scene-name">梁芷澄</span><span class="jy-opening-scene-note">模拟法庭散场</span></span></button>
+          <button class="jy-opening-scene" style="--tone:#f3965f" type="button" data-action="select-greeting" data-greeting="12"><span class="jy-opening-scene-top"><span class="jy-opening-scene-thumb"><span aria-hidden="true">周</span></span><span class="jy-opening-scene-tag">石塘咀大排档</span></span><span class="jy-opening-scene-main"><span class="jy-opening-scene-number">12</span><span class="jy-opening-scene-name">周嘉欣</span><span class="jy-opening-scene-note">宵夜点单解围</span></span></button>
+          <button class="jy-opening-scene" style="--tone:#c59bff" type="button" data-action="select-greeting" data-greeting="13"><span class="jy-opening-scene-top"><span class="jy-opening-scene-thumb"><span aria-hidden="true">顾</span></span><span class="jy-opening-scene-tag">坚尼地城雨夜</span></span><span class="jy-opening-scene-main"><span class="jy-opening-scene-number">13</span><span class="jy-opening-scene-name">顾以宁</span><span class="jy-opening-scene-note">旧唐楼天台房</span></span></button>
         </div>
         <div class="jy-opening-scenes" data-campus-only="暨阳中学" role="listbox" aria-label="预写开场白">
           <button class="jy-opening-scene" style="--tone:#1e564c" type="button" data-action="select-greeting" data-greeting="1" data-selected="true"><span class="jy-opening-scene-top"><span class="jy-opening-scene-thumb"><span aria-hidden="true">开</span><img src="https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/corridor.webp" data-thumb-char="走廊" data-fallback-src="https://cdn.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/corridor.webp" data-fallback-raw="https://raw.githubusercontent.com/YangChen-cn/jiyang-school-assets/e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/corridor.webp" alt="" loading="lazy" decoding="async"></span><span class="jy-opening-scene-tag">9月1日</span></span><span class="jy-opening-scene-main"><span class="jy-opening-scene-number">01</span><span class="jy-opening-scene-name">开学第一天</span><span class="jy-opening-scene-note">走进高二重点班</span></span></button>
