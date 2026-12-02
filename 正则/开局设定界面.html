@@ -2,7 +2,10 @@
   .jy-opening {
     --paper: #faf7f0;
     --panel: #ffffff;
+    --panel-soft: #fffdf8;
+    --panel-glass: rgba(255, 255, 255, 0.42);
     --wash: #f2ede1;
+    --ruled-line: #e8e3d6;
     --ink: #1e2a27;
     --muted: #5d6e68;
     --soft: #85948e;
@@ -11,6 +14,24 @@
     --green-deep: #16423a;
     --gold: #c97b36;
     --crimson: #b83c4c;
+    --focus-ring: rgba(30, 86, 76, 0.14);
+    --shadow-card: rgba(24, 42, 37, 0.1);
+    --head-bg: linear-gradient(120deg, rgba(235, 243, 238, 0.94), rgba(250, 245, 235, 0.96));
+    --crest-bg: linear-gradient(145deg, #1e564c, #2f7d72);
+    --crest-fg: #fdfaf2;
+    --crest-shadow: rgba(30, 86, 76, 0.24);
+    --id-bg: linear-gradient(155deg, #fffdf8, #f2ede0);
+    --id-head-bg: linear-gradient(125deg, #1a4a41, #266a5d);
+    --id-head-fg: #f6f2e7;
+    --id-foot-bg: rgba(255, 255, 255, 0.56);
+    --barcode-ink: #1e2a27;
+    --custom-bg: rgba(242, 237, 225, 0.58);
+    --primary-btn: linear-gradient(135deg, #1e564c, #276e61);
+    --primary-btn-hover: #16443c;
+    --primary-btn-fg: #ffffff;
+    --dlc-bg: linear-gradient(145deg, rgba(30, 86, 76, 0.06), rgba(201, 123, 54, 0.06)), var(--panel-soft);
+    --dlc-on-bg: linear-gradient(145deg, rgba(24, 94, 84, 0.12), rgba(199, 150, 61, 0.12)), #fcfaf2;
+    position: relative;
     max-width: 840px;
     margin: 14px auto;
     border: 1px solid var(--line);
@@ -20,13 +41,70 @@
       radial-gradient(circle at 100% 0%, rgba(201, 123, 54, 0.08), transparent 36%),
       radial-gradient(circle at 0% 0%, rgba(30, 86, 76, 0.08), transparent 32%),
       var(--paper);
-    box-shadow: 0 12px 28px rgba(24, 42, 37, 0.1), 0 2px 6px rgba(24, 42, 37, 0.05);
+    box-shadow: 0 12px 28px var(--shadow-card), 0 2px 6px rgba(24, 42, 37, 0.05);
     font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
     overflow: hidden;
+    transition: background .45s ease, border-color .35s ease, color .35s ease, box-shadow .45s ease;
+  }
+
+  .jy-opening[data-opening-step="portal"] {
+    --head-bg: linear-gradient(125deg, rgba(235, 243, 238, 0.72), rgba(240, 236, 252, 0.78));
+    background:
+      radial-gradient(circle at 10% 0%, rgba(30, 86, 76, 0.09), transparent 38%),
+      radial-gradient(circle at 92% 0%, rgba(124, 82, 230, 0.09), transparent 38%),
+      #f8f6f0;
+  }
+
+  .jy-opening[data-opening-step="form"][data-campus="香港大学"] {
+    --paper: #111326;
+    --panel: #191c36;
+    --panel-soft: #202446;
+    --panel-glass: rgba(25, 28, 54, 0.72);
+    --wash: #222647;
+    --ruled-line: rgba(180, 146, 255, 0.14);
+    --ink: #eef0fb;
+    --muted: #a8afda;
+    --soft: #7d85b0;
+    --line: rgba(180, 146, 255, 0.25);
+    --green: #b492ff;
+    --green-deep: #f4efff;
+    --gold: #f5b461;
+    --crimson: #eb7391;
+    --focus-ring: rgba(180, 146, 255, 0.24);
+    --shadow-card: rgba(6, 7, 20, 0.52);
+    --head-bg: linear-gradient(125deg, rgba(26, 23, 56, 0.96), rgba(52, 24, 54, 0.94));
+    --crest-bg: linear-gradient(145deg, #732349, #3c2c7a);
+    --crest-fg: #fdf7ff;
+    --crest-shadow: rgba(180, 146, 255, 0.3);
+    --id-bg: linear-gradient(155deg, #1b1f3c, #14172b);
+    --id-head-bg: linear-gradient(125deg, #642142, #392c72);
+    --id-head-fg: #fdf7ff;
+    --id-foot-bg: rgba(14, 16, 34, 0.68);
+    --barcode-ink: rgba(238, 240, 251, 0.76);
+    --custom-bg: rgba(26, 30, 56, 0.76);
+    --primary-btn: linear-gradient(135deg, #7c52e6, #a85598);
+    --primary-btn-hover: #6941d1;
+    --primary-btn-fg: #ffffff;
+    --dlc-bg: linear-gradient(145deg, rgba(180, 146, 255, 0.08), rgba(245, 180, 97, 0.08)), var(--panel-soft);
+    --dlc-on-bg: linear-gradient(145deg, rgba(180, 146, 255, 0.14), rgba(245, 180, 97, 0.14)), #222647;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(180, 146, 255, 0.16), transparent 40%),
+      radial-gradient(circle at 92% 4%, rgba(245, 180, 97, 0.13), transparent 36%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 240px),
+      var(--paper);
+    box-shadow: 0 18px 38px rgba(6, 8, 22, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   }
 
   .jy-opening *, .jy-opening *::before, .jy-opening *::after { box-sizing: border-box; }
   .jy-opening [hidden] { display: none !important; }
+
+  .jy-opening-curtain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 6;
+    opacity: 0;
+  }
 
   .jy-opening-head {
     display: flex;
@@ -36,7 +114,8 @@
     gap: 12px 16px;
     padding: 18px 22px 15px;
     border-bottom: 1px solid var(--line);
-    background: linear-gradient(120deg, rgba(235, 243, 238, 0.92), rgba(250, 245, 235, 0.95));
+    background: var(--head-bg);
+    transition: background .4s ease, border-color .35s ease;
   }
   .jy-opening-head-main {
     display: flex;
@@ -52,14 +131,15 @@
     height: 46px;
     border: 1px solid rgba(255, 255, 255, 0.28);
     border-radius: 11px;
-    background: linear-gradient(145deg, #1e564c, #2f7d72);
-    color: #fdfaf2;
+    background: var(--crest-bg);
+    color: var(--crest-fg);
     font-family: ui-serif, "Noto Serif SC", "Songti SC", serif;
     font-size: 12.5px;
     font-weight: 850;
     line-height: 1.08;
     text-align: center;
-    box-shadow: 0 6px 14px rgba(30, 86, 76, 0.22);
+    box-shadow: 0 6px 14px var(--crest-shadow);
+    transition: background .35s ease, box-shadow .35s ease, transform .35s ease;
   }
   .jy-opening-kicker { color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: 0.04em; }
   .jy-opening-title {
@@ -83,12 +163,19 @@
     letter-spacing: 0.14em;
     padding: 5px 10px;
     transform: rotate(-2.5deg);
+    transition: border-color .35s ease, color .35s ease, background .35s ease, box-shadow .35s ease;
+  }
+  .jy-opening[data-opening-step="form"][data-campus="香港大学"] .jy-opening-stamp {
+    border-color: rgba(245, 180, 97, 0.78);
+    background: rgba(245, 180, 97, 0.12);
+    color: #ffd799;
+    box-shadow: 0 0 14px rgba(245, 180, 97, 0.18);
   }
 
   .jy-opening-archives {
     margin: 14px 22px 0;
     padding: 9px 13px;
-    background: rgba(242, 237, 225, 0.72);
+    background: var(--wash);
     border: 1px solid var(--line);
     border-radius: 10px;
   }
@@ -129,11 +216,12 @@
     align-items: start;
   }
   .jy-opening-idcard {
-    border: 1px solid rgba(30, 86, 76, 0.22);
+    border: 1px solid var(--line);
     border-radius: 12px;
-    background: linear-gradient(155deg, #fffdf8, #f2ede0);
-    box-shadow: 0 8px 18px rgba(24, 42, 37, 0.08);
+    background: var(--id-bg);
+    box-shadow: 0 8px 18px rgba(10, 14, 24, 0.12);
     overflow: hidden;
+    transition: background .35s ease, border-color .35s ease;
   }
   .jy-opening-id-head {
     display: flex;
@@ -141,8 +229,8 @@
     justify-content: space-between;
     gap: 6px;
     padding: 7px 11px;
-    background: linear-gradient(125deg, #1a4a41, #266a5d);
-    color: #f6f2e7;
+    background: var(--id-head-bg);
+    color: var(--id-head-fg);
     font-size: 10.5px;
     font-weight: 750;
   }
@@ -166,9 +254,9 @@
     flex: 0 0 auto;
     width: 50px;
     height: 62px;
-    border: 1px solid rgba(30, 86, 76, 0.24);
+    border: 1px solid var(--line);
     border-radius: 7px;
-    background: linear-gradient(160deg, rgba(30, 86, 76, 0.12), rgba(201, 123, 54, 0.12));
+    background: linear-gradient(160deg, color-mix(in srgb, var(--green) 14%, transparent), color-mix(in srgb, var(--gold) 14%, transparent));
     color: var(--green);
     font-family: ui-serif, "Noto Serif SC", "Songti SC", serif;
     font-size: 19px;
@@ -200,8 +288,8 @@
     justify-content: space-between;
     gap: 8px;
     padding: 7px 11px 8px;
-    border-top: 1px dashed rgba(30, 86, 76, 0.16);
-    background: rgba(255, 255, 255, 0.52);
+    border-top: 1px dashed var(--line);
+    background: var(--id-foot-bg);
     font-size: 10px;
     color: var(--muted);
   }
@@ -211,9 +299,9 @@
     opacity: 0.72;
     background: repeating-linear-gradient(
       90deg,
-      #1e2a27 0 2px, transparent 2px 4px,
-      #1e2a27 4px 5px, transparent 5px 8px,
-      #1e2a27 8px 11px, transparent 11px 13px
+      var(--barcode-ink) 0 2px, transparent 2px 4px,
+      var(--barcode-ink) 4px 5px, transparent 5px 8px,
+      var(--barcode-ink) 8px 11px, transparent 11px 13px
     );
   }
   .jy-opening-id-foot b { color: var(--green); font-variant-numeric: tabular-nums; }
@@ -238,7 +326,7 @@
   .jy-opening-input:focus, .jy-opening-textarea:focus {
     outline: none;
     border-color: var(--green);
-    box-shadow: 0 0 0 3px rgba(30, 86, 76, 0.14);
+    box-shadow: 0 0 0 3px var(--focus-ring);
   }
   .jy-opening-textarea { min-height: 68px; resize: vertical; }
   .jy-opening-textarea.tall { min-height: 82px; }
@@ -265,9 +353,9 @@
   }
   .jy-opening[data-opening-mode="preset"] .jy-opening-mode[data-mode="preset"],
   .jy-opening[data-opening-mode="custom"] .jy-opening-mode[data-mode="custom"] {
-    color: #fff;
-    background: var(--green);
-    box-shadow: 0 2px 6px rgba(30, 86, 76, 0.22);
+    color: var(--primary-btn-fg);
+    background: var(--primary-btn);
+    box-shadow: 0 2px 6px rgba(10, 16, 28, 0.22);
   }
 
   .jy-opening-panel { display: none; margin-top: 12px; }
@@ -277,7 +365,7 @@
   .jy-opening-profile {
     margin: 13px 0;
     border-block: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.35);
+    background: var(--panel-glass);
     border-radius: 8px;
     padding-inline: 10px;
   }
@@ -325,8 +413,8 @@
   }
   .jy-opening .jy-opening-scene[data-selected="true"] {
     border-color: var(--tone) !important;
-    background: linear-gradient(160deg, color-mix(in srgb, var(--tone) 9%, #ffffff), #ffffff) !important;
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--tone) 22%, transparent), 0 8px 18px rgba(24, 42, 37, 0.1) !important;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--tone) 16%, var(--panel)), var(--panel-soft)) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--tone) 26%, transparent), 0 8px 18px var(--shadow-card) !important;
   }
   .jy-opening-scene-top {
     display: flex;
@@ -343,8 +431,8 @@
     width: 34px;
     height: 34px;
     border-radius: 9px;
-    border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent);
-    background: color-mix(in srgb, var(--tone) 14%, #ffffff);
+    border: 1px solid color-mix(in srgb, var(--tone) 42%, transparent);
+    background: color-mix(in srgb, var(--tone) 18%, var(--panel-soft));
     color: var(--tone);
     font-family: ui-serif, "Noto Serif SC", "Songti SC", serif;
     font-size: 13px;
@@ -396,7 +484,7 @@
     border: 1px solid var(--line);
     border-left: 3px solid var(--green);
     border-radius: 11px;
-    background: rgba(242, 237, 225, 0.55);
+    background: var(--custom-bg);
   }
   .jy-opening-tpl-bar {
     margin-bottom: 12px;
@@ -420,7 +508,7 @@
     align-items: flex-start;
     gap: 1px;
     padding: 7px 10px;
-    border: 1px solid rgba(30, 86, 76, 0.22);
+    border: 1px solid var(--line);
     border-radius: 9px;
     background: var(--panel);
     color: var(--ink);
@@ -432,7 +520,7 @@
   .jy-opening-tpl-chip:hover {
     transform: translateY(-1px);
     border-color: var(--gold);
-    background: #fffdf8;
+    background: var(--panel-soft);
   }
   .jy-opening-tpl-chip strong { font-size: 12px; font-weight: 800; color: var(--green); }
   .jy-opening-tpl-chip span { font-size: 10px; color: var(--muted); }
@@ -440,7 +528,7 @@
   .jy-opening-panel [data-custom-opening] {
     min-height: 9em;
     line-height: 1.85;
-    background: repeating-linear-gradient(#fffdf8 0 calc(1.85em - 1px), #e8e3d6 calc(1.85em - 1px) 1.85em);
+    background: repeating-linear-gradient(var(--panel-soft) 0 calc(1.85em - 1px), var(--ruled-line) calc(1.85em - 1px) 1.85em);
     background-origin: content-box;
   }
   .jy-opening [data-custom-action-note] { display: none; }
@@ -454,8 +542,8 @@
     width: 100%;
     border: 1px solid var(--line);
     border-radius: 12px;
-    background: #fffdf8;
-    box-shadow: 0 8px 22px rgba(24, 42, 37, 0.1);
+    background: var(--panel-soft);
+    box-shadow: 0 8px 22px var(--shadow-card);
     overflow: hidden;
   }
   .jy-opening-preview-head {
@@ -465,7 +553,7 @@
     align-items: center;
     padding: 10px 12px 10px 15px;
     border-bottom: 1px solid var(--line);
-    background: linear-gradient(120deg, rgba(235, 243, 238, 0.9), rgba(250, 245, 235, 0.94));
+    background: var(--head-bg);
   }
   .jy-opening-preview-title { font-family: ui-serif, "Noto Serif SC", "Songti SC", serif; font-size: 14.5px; font-weight: 850; color: var(--green-deep); }
   .jy-opening-preview-close { width: 30px; height: 30px; border: 0; color: var(--muted); background: transparent; font-size: 22px; line-height: 1; cursor: pointer; }
@@ -509,11 +597,11 @@
   }
   .jy-opening-button:hover { border-color: var(--green); color: var(--green); }
   .jy-opening-button.primary {
-    border-color: var(--green);
-    color: #fff;
-    background: linear-gradient(135deg, #1e564c, #276e61);
+    border-color: transparent;
+    color: var(--primary-btn-fg);
+    background: var(--primary-btn);
   }
-  .jy-opening-button.primary:hover { color: #fff; background: #16443c; }
+  .jy-opening-button.primary:hover { color: var(--primary-btn-fg); background: var(--primary-btn-hover); }
   .jy-opening-button[disabled] { opacity: 0.6; cursor: wait; }
   .jy-opening[data-opening-state="submitting"] .jy-opening-button[data-action="confirm"] { opacity: 0.6; pointer-events: none; }
 
@@ -521,6 +609,10 @@
   .jy-opening-toast[data-show="true"] { display: block; }
   .jy-opening-toast[data-type="error"] { color: var(--crimson); }
 
+  .jy-opening[data-opening-state="portal"] .jy-opening-form,
+  .jy-opening[data-opening-step="portal"] .jy-opening-form,
+  .jy-opening[data-opening-step="form"] .jy-opening-portal,
+  .jy-opening[data-opening-state="complete"] .jy-opening-portal,
   .jy-opening[data-opening-state="complete"] .jy-opening-form { display: none; }
   .jy-opening-summary { display: none; padding: 18px 22px 20px; }
   .jy-opening[data-opening-state="complete"] .jy-opening-summary { display: block; }
@@ -552,14 +644,14 @@
     gap: 12px;
     margin-bottom: 12px;
     padding: 10px 13px;
-    border: 1px solid rgba(30, 86, 76, 0.25);
+    border: 1px solid var(--line);
     border-radius: 11px;
-    background: linear-gradient(145deg, rgba(30, 86, 76, 0.06), rgba(201, 123, 54, 0.06)), #fffdf8;
+    background: var(--dlc-bg);
   }
   .jy-opening-dlc-box[data-enabled="true"] {
     border-color: rgba(199, 150, 61, 0.72);
-    background: linear-gradient(145deg, rgba(24, 94, 84, 0.12), rgba(199, 150, 61, 0.12)), #fcfaf2;
-    box-shadow: 0 4px 14px rgba(24, 94, 84, 0.08);
+    background: var(--dlc-on-bg);
+    box-shadow: 0 4px 14px var(--shadow-card);
   }
   .jy-opening-dlc-info { min-width: 0; flex: 1 1 auto; }
   .jy-opening-dlc-title {
@@ -573,9 +665,9 @@
   }
   .jy-opening-dlc-badge {
     padding: 1px 6px;
-    border: 1px solid rgba(201, 123, 54, 0.45);
+    border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent);
     border-radius: 999px;
-    background: rgba(201, 123, 54, 0.1);
+    background: color-mix(in srgb, var(--gold) 12%, transparent);
     color: var(--gold);
     font-family: "Noto Sans SC", sans-serif;
     font-size: 10px;
@@ -608,7 +700,7 @@
     padding: 10px 12px;
     border-style: dashed;
     border-color: color-mix(in srgb, var(--tone) 46%, transparent);
-    background: linear-gradient(135deg, rgba(24, 94, 84, 0.05), rgba(199, 150, 61, 0.06)), var(--panel);
+    background: var(--dlc-bg);
   }
   .jy-opening-scene.dlc-featured .jy-opening-scene-top {
     width: auto;
@@ -620,78 +712,350 @@
     flex: 1 1 auto;
   }
 
-  .jy-opening-stage-notice {
-    margin-top: 9px;
-    padding: 9px 12px;
-    border: 1px dashed rgba(201, 123, 54, 0.45);
-    border-radius: 9px;
-    background: rgba(201, 123, 54, 0.08);
-    color: #7d4716;
-    font-size: 11.5px;
-    line-height: 1.5;
+  /* Step 1: Twin-Campus Portal */
+  .jy-opening-portal {
+    padding: 18px 22px 22px;
   }
-  .jy-opening-stages {
+  .jy-portal-intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin-bottom: 14px;
+  }
+  .jy-portal-intro-title {
+    font-family: ui-serif, "Noto Serif SC", "Songti SC", serif;
+    font-size: 15px;
+    font-weight: 850;
+    color: var(--green-deep);
+    letter-spacing: 0.03em;
+  }
+  .jy-portal-intro-sub {
+    color: var(--muted);
+    font-size: 11.5px;
+  }
+  .jy-portal-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 14px;
   }
-  .jy-opening-stage {
+  .jy-portal-card {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    padding: 11px 13px;
-    border: 1px solid var(--line);
-    border-radius: 11px;
-    background: var(--panel);
-    color: var(--ink);
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 224px;
+    padding: 18px 18px 16px;
+    border-radius: 14px;
     text-align: left;
     font: inherit;
     cursor: pointer;
-    transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease, background .15s ease;
+    overflow: hidden;
+    transition: transform .24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .24s ease, border-color .24s ease;
   }
-  .jy-opening-stage:hover {
-    transform: translateY(-1px);
-    border-color: var(--green);
-    box-shadow: 0 6px 14px rgba(24, 42, 37, 0.08);
+  .jy-portal-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .28s ease;
   }
-  .jy-opening-stage[data-selected="true"] {
-    border-color: var(--green);
-    background: linear-gradient(155deg, rgba(30, 86, 76, 0.09), #ffffff);
-    box-shadow: 0 0 0 2px rgba(30, 86, 76, 0.18), 0 8px 18px rgba(24, 42, 37, 0.08);
+  .jy-portal-card:hover {
+    transform: translateY(-4px);
   }
-  .jy-opening-stage-top {
+  .jy-portal-card:hover::after {
+    opacity: 1;
+  }
+
+  /* 青衿暨阳：宣纸墨绿 + 夏风日光 */
+  .jy-portal-card.is-jiyang {
+    border: 1px solid rgba(30, 86, 76, 0.28);
+    color: #1c2925;
+    background:
+      radial-gradient(circle at 96% 8%, rgba(201, 123, 54, 0.16), transparent 46%),
+      radial-gradient(circle at 8% 92%, rgba(30, 86, 76, 0.11), transparent 48%),
+      linear-gradient(155deg, #fffdf7, #f1ece0);
+    box-shadow: 0 10px 22px rgba(24, 48, 41, 0.09);
+  }
+  .jy-portal-card.is-jiyang::after {
+    background: linear-gradient(118deg, transparent 22%, rgba(255, 255, 255, 0.45) 48%, rgba(201, 123, 54, 0.12) 60%, transparent 78%);
+  }
+  .jy-portal-card.is-jiyang:hover {
+    border-color: #1e564c;
+    box-shadow: 0 16px 30px rgba(30, 86, 76, 0.17);
+  }
+
+  /* 紫荆未眠：深海靛紫 + 维港微霓虹 */
+  .jy-portal-card.is-hku {
+    border: 1px solid rgba(180, 146, 255, 0.34);
+    color: #eef0fb;
+    background:
+      radial-gradient(circle at 88% 12%, rgba(245, 180, 97, 0.2), transparent 44%),
+      radial-gradient(circle at 12% 88%, rgba(164, 114, 255, 0.24), transparent 50%),
+      linear-gradient(155deg, #161830, #251938 62%, #13152a);
+    box-shadow: 0 12px 26px rgba(13, 14, 34, 0.34);
+  }
+  .jy-portal-card.is-hku::after {
+    background: linear-gradient(110deg, transparent 20%, rgba(180, 146, 255, 0.16) 46%, rgba(245, 180, 97, 0.18) 58%, transparent 78%);
+  }
+  .jy-portal-card.is-hku:hover {
+    border-color: #b492ff;
+    box-shadow: 0 18px 34px rgba(35, 20, 68, 0.46), 0 0 0 1px rgba(180, 146, 255, 0.35);
+  }
+
+  .jy-portal-top {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
   }
-  .jy-opening-stage-top strong {
-    font-family: ui-serif, "Noto Serif SC", "Songti SC", serif;
-    font-size: 14px;
-    font-weight: 850;
-    color: var(--green-deep);
-  }
-  .jy-opening-stage-tag {
-    padding: 1px 7px;
-    border-radius: 999px;
-    background: rgba(30, 86, 76, 0.12);
-    color: var(--green);
-    font-size: 10px;
-    font-weight: 800;
-    white-space: nowrap;
-  }
-  .jy-opening-stage-tag.wip {
-    background: rgba(201, 123, 54, 0.14);
-    color: var(--gold);
-  }
-  .jy-opening-stage-desc {
-    color: var(--muted);
+  .jy-portal-region {
     font-size: 11px;
-    line-height: 1.45;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    opacity: 0.85;
+  }
+  .is-jiyang .jy-portal-region { color: #1e564c; }
+  .is-hku .jy-portal-region { color: #f5b461; }
+
+  .jy-portal-seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-family: ui-serif, "Noto Serif SC", "Songti SC", serif;
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: 0.1em;
+  }
+  .is-jiyang .jy-portal-seal {
+    border: 1px solid rgba(184, 60, 76, 0.55);
+    background: rgba(184, 60, 76, 0.08);
+    color: #b83c4c;
+  }
+  .is-hku .jy-portal-seal {
+    border: 1px solid rgba(180, 146, 255, 0.55);
+    background: rgba(180, 146, 255, 0.14);
+    color: #e4d4ff;
+  }
+
+  .jy-portal-body { position: relative; z-index: 1; }
+  .jy-portal-chapter {
+    margin: 0;
+    font-family: ui-serif, "Noto Serif SC", "Songti SC", serif;
+    font-size: 25px;
+    font-weight: 850;
+    line-height: 1.15;
+    letter-spacing: 0.05em;
+  }
+  .is-jiyang .jy-portal-chapter { color: #16423a; }
+  .is-hku .jy-portal-chapter {
+    color: #f8f5ff;
+    text-shadow: 0 2px 14px rgba(180, 146, 255, 0.35);
+  }
+  .jy-portal-en {
+    margin-top: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    opacity: 0.65;
+  }
+  .jy-portal-verse {
+    margin: 10px 0 0;
+    font-family: ui-serif, "Noto Serif SC", "Songti SC", serif;
+    font-size: 12.5px;
+    line-height: 1.65;
+    opacity: 0.9;
+  }
+
+  .jy-portal-foot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 11px;
+  }
+  .is-jiyang .jy-portal-foot { border-top: 1px dashed rgba(30, 86, 76, 0.22); }
+  .is-hku .jy-portal-foot { border-top: 1px dashed rgba(180, 146, 255, 0.26); }
+
+  .jy-portal-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .jy-portal-tags span {
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .is-jiyang .jy-portal-tags span { background: rgba(30, 86, 76, 0.1); color: #1e564c; }
+  .is-hku .jy-portal-tags span { background: rgba(255, 255, 255, 0.1); color: #d8ceff; }
+
+  .jy-portal-cta {
+    font-size: 12px;
+    font-weight: 850;
+    letter-spacing: 0.04em;
+    transition: transform .2s ease;
+  }
+  .jy-portal-card:hover .jy-portal-cta { transform: translateX(3px); }
+  .is-jiyang .jy-portal-cta { color: #1e564c; }
+  .is-hku .jy-portal-cta { color: #f5b461; }
+
+  /* Step 2: Form Top Stage Bar */
+  .jy-opening-stage-notice {
+    margin-top: 9px;
+    padding: 9px 12px;
+    border: 1px dashed color-mix(in srgb, var(--gold) 50%, transparent);
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--gold) 10%, transparent);
+    color: var(--ink);
+    font-size: 11.5px;
+    line-height: 1.5;
+  }
+  .jy-opening-stagebar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin-bottom: 14px;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--wash);
+  }
+  .jy-opening-back-portal {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 11px;
+    background: var(--panel);
+    color: var(--ink);
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: border-color .15s ease, color .15s ease, transform .15s ease;
+  }
+  .jy-opening-back-portal:hover {
+    border-color: var(--green);
+    color: var(--green);
+    transform: translateX(-1px);
+  }
+  .jy-opening-stages {
+    display: inline-flex;
+    flex-wrap: wrap;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+    gap: 4px;
+  }
+  .jy-opening-stage {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+  }
+  .jy-opening-stage:hover { color: var(--ink); }
+  .jy-opening-stage[data-selected="true"] {
+    color: var(--primary-btn-fg);
+    background: var(--primary-btn);
+    box-shadow: 0 2px 8px var(--shadow-card);
+  }
+  .jy-opening-stage-sub {
+    font-size: 10.5px;
+    font-weight: 600;
+    opacity: 0.85;
+  }
+
+  /* Campus Transition Animations */
+  @keyframes jyFormUnfurl {
+    0% { opacity: 0; transform: translateY(10px) scale(0.988); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes jyInkBreeze {
+    0% { opacity: 0; transform: translateX(-110%) skewX(-14deg); }
+    35% { opacity: 1; }
+    100% { opacity: 0; transform: translateX(135%) skewX(-14deg); }
+  }
+  @keyframes jySealPress {
+    0% { transform: scale(1.12) rotate(-5deg); opacity: 0.72; }
+    100% { transform: scale(1) rotate(-2.5deg); opacity: 1; }
+  }
+
+  @keyframes hkuGlassReveal {
+    0% { opacity: 0; clip-path: inset(0 0 10% 0); filter: brightness(1.16) contrast(1.06); transform: translateY(-6px); }
+    100% { opacity: 1; clip-path: inset(0 0 0 0); filter: brightness(1) contrast(1); transform: translateY(0); }
+  }
+  @keyframes hkuHarbourBeam {
+    0% { opacity: 0; transform: translateX(-115%) skewX(12deg); }
+    30% { opacity: 1; }
+    100% { opacity: 0; transform: translateX(130%) skewX(12deg); }
+  }
+  @keyframes hkuNeonPulse {
+    0% { box-shadow: 0 0 0 rgba(180, 146, 255, 0); transform: scale(0.94); }
+    45% { box-shadow: 0 0 22px rgba(180, 146, 255, 0.52), 0 0 10px rgba(245, 180, 97, 0.36); transform: scale(1.04); }
+    100% { box-shadow: 0 6px 14px var(--crest-shadow); transform: scale(1); }
+  }
+
+  .jy-opening[data-campus-anim="jiyang"] .jy-opening-form {
+    animation: jyFormUnfurl .54s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .jy-opening[data-campus-anim="jiyang"] .jy-opening-curtain {
+    background: linear-gradient(112deg, transparent 0%, rgba(30, 86, 76, 0.14) 38%, rgba(201, 123, 54, 0.16) 56%, transparent 100%);
+    animation: jyInkBreeze .68s ease-out;
+  }
+  .jy-opening[data-campus-anim="jiyang"] .jy-opening-stamp {
+    animation: jySealPress .45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .jy-opening[data-campus-anim="hku"] .jy-opening-form {
+    animation: hkuGlassReveal .52s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .jy-opening[data-campus-anim="hku"] .jy-opening-curtain {
+    background: linear-gradient(102deg, transparent 0%, rgba(180, 146, 255, 0.24) 40%, rgba(245, 180, 97, 0.22) 58%, transparent 100%);
+    animation: hkuHarbourBeam .64s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .jy-opening[data-campus-anim="hku"] .jy-opening-crest {
+    animation: hkuNeonPulse .65s ease-out;
+  }
+
+  @media (max-width: 680px) {
+    .jy-portal-grid { grid-template-columns: 1fr; }
+    .jy-portal-card { min-height: 176px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .jy-opening, .jy-opening *, .jy-opening-curtain {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 
   @media (max-width: 420px) {
-    .jy-opening-stages { grid-template-columns: 1fr; }
+    .jy-opening-portal { padding: 14px 12px 16px; }
+    .jy-opening-stagebar { flex-direction: column; align-items: stretch; }
+    .jy-opening-stages { justify-content: space-between; }
+    .jy-opening-stage { flex: 1 1 auto; justify-content: center; }
     .jy-opening { margin: 8px 0; border-radius: 10px; }
     .jy-opening-head { padding: 12px 12px 10px; }
     .jy-opening-title { font-size: 20px; }
@@ -707,22 +1071,23 @@
   }
 </style>
 
-<section class="jy-opening" data-jy-opening data-campus="暨阳中学" data-opening-state="editing" data-opening-mode="preset" data-greeting-index="1">
+<section class="jy-opening" data-jy-opening data-campus="暨阳中学" data-opening-step="portal" data-opening-state="editing" data-opening-mode="preset" data-greeting-index="1">
+  <div class="jy-opening-curtain" data-opening-curtain aria-hidden="true"></div>
   <header class="jy-opening-head">
     <div class="jy-opening-head-main">
-      <div class="jy-opening-crest" data-opening-crest aria-hidden="true">暨阳<br>中学</div>
+      <div class="jy-opening-crest" data-opening-crest aria-hidden="true">双城<br>序幕</div>
       <div>
-        <div class="jy-opening-kicker" data-opening-kicker>青春校园物语 · 暨阳中学 DLC</div>
-        <div class="jy-opening-title">选择舞台并写下你是谁</div>
-        <p class="jy-opening-copy">先选一座校园主舞台（暨阳中学 / 香港大学），再选开场或叠加玩法模块。</p>
+        <div class="jy-opening-kicker" data-opening-kicker>青春校园物语 · 双城序幕</div>
+        <div class="jy-opening-title" data-opening-title>青衿暨阳 · 紫荆未眠</div>
+        <p class="jy-opening-copy" data-opening-copy>先择一座校园舞台入幕：浙东夏风里的百年高中，或薄扶林夜雨下的维港山城。</p>
       </div>
     </div>
-    <span class="jy-opening-stamp" aria-hidden="true">入学建档</span>
+    <span class="jy-opening-stamp" data-opening-stamp aria-hidden="true">双城启封</span>
   </header>
 
   <details class="jy-opening-archives" data-opening-archives>
     <summary>学籍档案</summary>
-    <small class="jy-opening-hint">可在同一浏览器、同一酒馆地址的新聊天中使用。</small>
+    <small class="jy-opening-hint">可在同一浏览器、同一酒馆地址的新聊天中使用；载入后自动直达对应校园建档。</small>
     <div class="jy-opening-archive-row">
       <label class="jy-opening-field"><span class="jy-opening-label">已有档案</span><select class="jy-opening-input" data-archive-select></select></label>
       <button class="jy-opening-button" type="button" data-action="load-archive" disabled>填入表单</button>
@@ -735,21 +1100,67 @@
     <p class="jy-opening-archive-status" data-archive-status role="status"></p>
   </details>
 
+  <section class="jy-opening-portal" data-opening-portal aria-label="先选择学校开局">
+    <div class="jy-portal-intro">
+      <div class="jy-portal-intro-title">第一步 · 选择你的学校舞台</div>
+      <div class="jy-portal-intro-sub">点击任一校门进入建档（也可随时切换，两校分别呈献独立画风与换幕动画）</div>
+    </div>
+    <div class="jy-portal-grid" role="group" aria-label="双校园开局入口">
+      <button class="jy-portal-card is-jiyang" type="button" data-action="select-campus" data-campus-choice="暨阳中学" data-enter-form="true">
+        <div class="jy-portal-top">
+          <span class="jy-portal-region">浙江 · 暨阳中学</span>
+          <span class="jy-portal-seal">宣纸夏卷</span>
+        </div>
+        <div class="jy-portal-body">
+          <h2 class="jy-portal-chapter">青衿暨阳</h2>
+          <div class="jy-portal-en">QINGJIN · JIYANG</div>
+          <p class="jy-portal-verse">香樟荫下蝉声长，砚边风动高二廊。百年重点班里的七段羁绊，也可于老鹰山松风里轻叩太虚灵潮。</p>
+        </div>
+        <div class="jy-portal-foot">
+          <div class="jy-portal-tags">
+            <span>高二→毕业群像</span>
+            <span>7位女主</span>
+            <span>可叠太虚修仙</span>
+          </div>
+          <span class="jy-portal-cta">入校建档 →</span>
+        </div>
+      </button>
+
+      <button class="jy-portal-card is-hku" type="button" data-action="select-campus" data-campus-choice="香港大学" data-enter-form="true">
+        <div class="jy-portal-top">
+          <span class="jy-portal-region">香港 · 薄扶林 HKU</span>
+          <span class="jy-portal-seal">维港夜色</span>
+        </div>
+        <div class="jy-portal-body">
+          <h2 class="jy-portal-chapter">紫荆未眠</h2>
+          <div class="jy-portal-en">BAUHINIA · HKU</div>
+          <p class="jy-portal-verse">港大升降机升出山城雾夜，红砖拱廊外是一半粤语一半霓虹的异乡：在双语壁垒与傲慢冷暖里写下自己的四年。</p>
+        </div>
+        <div class="jy-portal-foot">
+          <div class="jy-portal-tags">
+            <span>港大本科四年</span>
+            <span>5位女主 · 3位NPC</span>
+            <span>港岛双语生态</span>
+          </div>
+          <span class="jy-portal-cta">赴港建档 →</span>
+        </div>
+      </button>
+    </div>
+  </section>
+
   <form class="jy-opening-form" autocomplete="off">
-    <div class="jy-opening-section">
-      <div class="jy-opening-section-title">选择主舞台（校园 DLC）</div>
-      <div class="jy-opening-stages" role="radiogroup" aria-label="选择主舞台">
+    <div class="jy-opening-stagebar">
+      <button class="jy-opening-back-portal" type="button" data-action="back-portal">← 重选校门</button>
+      <div class="jy-opening-stages" role="radiogroup" aria-label="切换主舞台">
         <button class="jy-opening-stage" type="button" data-action="select-campus" data-campus-choice="暨阳中学" data-selected="true" aria-checked="true">
-          <div class="jy-opening-stage-top"><strong>浙江 · 暨阳中学</strong><span class="jy-opening-stage-tag">已完整实装</span></div>
-          <span class="jy-opening-stage-desc">浙东强县百年重点高中：高二到高考/毕业群像、7位女主与都市修仙联动。</span>
+          <strong>青衿暨阳</strong><span class="jy-opening-stage-sub">暨阳中学</span>
         </button>
         <button class="jy-opening-stage" type="button" data-action="select-campus" data-campus-choice="香港大学" data-selected="false" aria-checked="false">
-          <div class="jy-opening-stage-top"><strong>香港 · 香港大学 HKU</strong><span class="jy-opening-stage-tag">已完整实装</span></div>
-          <span class="jy-opening-stage-desc">大陆赴港本科求学：薄扶林校园、双语圈层摩擦、5位港大女主与3位核心NPC。</span>
+          <strong>紫荆未眠</strong><span class="jy-opening-stage-sub">香港大学</span>
         </button>
       </div>
-      <div class="jy-opening-stage-notice" data-campus-notice hidden></div>
     </div>
+    <div class="jy-opening-stage-notice" data-campus-notice hidden></div>
 
     <div class="jy-opening-section">
       <div class="jy-opening-section-title">基本资料</div>

@@ -174,15 +174,37 @@ async function checkOpeningArchives() {
    assert.equal(dlcBox.checked, false);
    assert.equal(cultivationFields.hidden, true);
    assert.equal(cultivationFields.disabled, true);
+   assert.equal(get('[data-jy-opening]').dataset.openingStep, 'portal', '初次打开应先停在双校择校门户');
+   assert.equal(get('[data-opening-title]').textContent, '青衿暨阳 · 紫荆未眠');
 
    messages[0].message = greetingTexts[8];
    w.__jiyangOpeningSetupControllerV7.bind();
    await new Promise(r => w.setTimeout(r, 40));
    assert.equal(dlcBox.checked, true, '酒馆原生切到云清晏开场也应启用修行设定');
    assert.equal(cultivationFields.hidden, false);
+   assert.equal(get('[data-jy-opening]').dataset.openingStep, 'form', '原生切到云清晏开场时应直达建档表单');
    messages[0].message = '<OpeningSetupUI/>';
    w.__jiyangOpeningSetupControllerV7.bind();
    await new Promise(r => w.setTimeout(r, 40));
+
+   click('back-portal');
+   assert.equal(get('[data-jy-opening]').dataset.openingStep, 'portal');
+   assert.equal(get('[data-jy-opening]').dataset.campusAnim, undefined);
+   assert.equal(get('[data-opening-title]').textContent, '青衿暨阳 · 紫荆未眠');
+   get('.jy-opening-portal [data-action="select-campus"][data-campus-choice="香港大学"]').click();
+   assert.equal(get('[data-jy-opening]').dataset.openingStep, 'form');
+   assert.equal(get('[data-jy-opening]').dataset.campus, '香港大学');
+   assert.equal(get('[data-jy-opening]').dataset.campusAnim, 'hku', '切入港大应触发紫荆未眠过渡动画');
+   assert.match(get('[data-opening-kicker]').textContent, /紫荆未眠/);
+   assert.equal(get('[data-opening-stamp]').textContent, '港島建檔');
+   click('back-portal');
+   assert.equal(get('[data-jy-opening]').dataset.openingStep, 'portal');
+   get('.jy-opening-portal [data-action="select-campus"][data-campus-choice="暨阳中学"]').click();
+   assert.equal(get('[data-jy-opening]').dataset.openingStep, 'form');
+   assert.equal(get('[data-jy-opening]').dataset.campus, '暨阳中学');
+   assert.equal(get('[data-jy-opening]').dataset.campusAnim, 'jiyang', '切入暨阳应触发青衿暨阳过渡动画');
+   assert.match(get('[data-opening-kicker]').textContent, /青衿暨阳/);
+   assert.equal(get('[data-opening-stamp]').textContent, '宣纸入学');
 
    click('show-archives');
    assert.equal(get('[data-opening-archives]').open, true);
@@ -308,11 +330,13 @@ async function checkOpeningArchives() {
    assert.equal(mockWorldbook.find(e => e.name === '[DLC]灵气复苏总纲与异象日程').enabled, true);
    assert.equal(mockWorldbook.find(e => e.name === '云清晏_基础信息').enabled, true);
    assert.equal(schemaBox.schema.parse(savedFloorZero.stat_data).云清晏.是否在场, true);
-   // 预览香港大学舞台切换（Step B 已开放，切换不报错且自动切至港大开场）
-   get('[data-action="select-campus"][data-campus-choice="香港大学"]').click();
+   // 预览香港大学舞台切换（Step B 已开放，切换触发对应主题与动画且自动切至港大开场）
+   get('.jy-opening-stagebar [data-action="select-campus"][data-campus-choice="香港大学"]').click();
    assert.equal(get('[data-jy-opening]').dataset.campus, '香港大学');
+   assert.equal(get('[data-jy-opening]').dataset.campusAnim, 'hku');
    assert.equal(get('[data-campus-notice]').hidden, true);
-   get('[data-action="select-campus"][data-campus-choice="暨阳中学"]').click();
+   get('.jy-opening-stagebar [data-action="select-campus"][data-campus-choice="暨阳中学"]').click();
+   assert.equal(get('[data-jy-opening]').dataset.campusAnim, 'jiyang');
    assert.equal(get('[data-campus-notice]').hidden, true);
 
    click('reset-opening');

@@ -14,10 +14,21 @@
   var CAMPUS_ENTRY_NAMES = {"jiyang":["[暨阳]世界设定","[暨阳]学校详情","[暨阳]周边街区","[暨阳]地点_高二重点班教室","[暨阳]地点_高二教师办公室（英语组）","[暨阳]地点_操场","[暨阳]地点_图书馆","[暨阳]地点_天台","[暨阳]地点_食堂","[暨阳]地点_小花园","[暨阳]地点_实验楼","[暨阳]地点_行政楼","[暨阳]地点_暨阳路校门口","[暨阳]地点_雄风老商场","[暨阳]地点_KFC与正新鸡排","[暨阳]地点_青悦城","[暨阳]地点_遇见奶茶店","[暨阳]地点_晨光文具复印店","[暨阳]地点_浣江步道","[暨阳]地点_老城生活圈","[暨阳]地点_西施故里与御江湾","[暨阳]地点_城东万风新天地","[暨阳]地点_万达宝龙商圈","[暨阳]地点_老鹰山","[暨阳]地点_暨阳站","[暨阳]地点_操场器材室","[暨阳]地点_音乐教室","[暨阳]地点_礼堂后台","[暨阳]角色速览","[暨阳]苏晚棠_基础信息","[暨阳]苏晚棠_性格调色盘","[暨阳]温书语_基础信息","[暨阳]温书语_性格调色盘","[暨阳]沈若微_基础信息","[暨阳]沈若微_性格调色盘","[暨阳]沈若微_三面性","[暨阳]慕佳芊_基础信息","[暨阳]慕佳芊_性格调色盘","[暨阳]陈芷汀_基础信息","[暨阳]陈芷汀_性格调色盘","[暨阳]虞淑婉_基础信息","[暨阳]虞淑婉_性格调色盘","[暨阳]虞淑婉_NSFW指导","[暨阳]虞淑婉_日常接触","[暨阳]许念安_基础信息","[暨阳]许念安_性格调色盘","[暨阳]吴臻臻_基础信息","[暨阳]凌知夏_基础信息","[暨阳]俞嘉豪_基础信息","[暨阳]苏晚棠_NSFW指导","[暨阳]温书语_NSFW指导","[暨阳]沈若微_NSFW指导","[暨阳]慕佳芊_NSFW指导","[暨阳]陈芷汀_NSFW指导","[暨阳]许念安_NSFW指导","[暨阳]国庆假期","[暨阳]体育周","[暨阳]期中考试","[暨阳]远足","[暨阳]艺术周","[暨阳]寒假","[暨阳]事件_元旦","[暨阳]事件_开学周","[暨阳]老鹰山仙人","[暨阳]万风地库","[暨阳]珍珠局","[暨阳]高校研学实践","[暨阳]暑期工读与家教实践","[暨阳]高三成人礼与首考誓师","[暨阳]最后一课与毕业散伙狂欢夜","[暨阳]时间线_校历"],"hku":["[港大]世界设定","[港大]校内与港漂规则","[港大]校园地点索引","[港大]港岛生活圈索引","[港大]地点_本部大楼与陆佑堂","[港大]地点_百周年校园与智华馆","[港大]地点_钮鲁诗楼建筑Studio","[港大]地点_薄扶林老牌舍堂Hall","[港大]地点_西环石塘咀与茶餐厅","[港大]地点_坚尼地城海旁与唐楼","[港大]地点_中环与兰桂坊","[港大]地点_铜锣湾与维港夜景","[港大]角色速览","[港大]梁芷澄_基础信息","[港大]梁芷澄_性格调色盘","[港大]周嘉欣_基础信息","[港大]周嘉欣_性格调色盘","[港大]林清禾_基础信息","[港大]林清禾_性格调色盘","[港大]顾以宁_基础信息","[港大]顾以宁_性格调色盘","[港大]沈砚秋_基础信息","[港大]沈砚秋_性格调色盘","[港大]陈子轩_基础信息","[港大]许浩然_基础信息","[港大]叶咏诗_基础信息","[港大]梁芷澄_NSFW指导","[港大]周嘉欣_NSFW指导","[港大]林清禾_NSFW指导","[港大]顾以宁_NSFW指导","[港大]沈砚秋_NSFW指导","[港大]Ocamp迎新与破冰局","[港大]HighTable高桌晚宴","[港大]GroupProject与DDL周","[港大]Hall续宿与Superpass","[港大]维港跨年与暑期留港","[港大]校历"]};
   /* JY_DLC_NAMES_END */
   var DEFAULT_CAMPUS = '暨阳中学';
+  var PORTAL_META = {
+    crest: '双城<br>序幕',
+    kicker: '青春校园物语 · 双城序幕',
+    title: '青衿暨阳 · 紫荆未眠',
+    copy: '先择一座校园舞台入幕：浙东夏风里的百年高中，或薄扶林夜雨下的维港山城。',
+    stamp: '双城启封'
+  };
   var CAMPUS_META = {
     '暨阳中学': {
-      crest: '暨阳<br>中学',
-      kicker: '青春校园物语 · 暨阳中学 DLC',
+      chapter: '青衿暨阳',
+      crest: '青衿<br>暨阳',
+      kicker: '青春校园物语 · 青衿暨阳',
+      title: '青衿暨阳 · 入学建档',
+      copy: '浙东强县百年重点高中：夏风蝉鸣、七段日常羁绊，亦可轻叩太虚灵潮。',
+      stamp: '宣纸入学',
       idSchool: '暨阳中学 · 学生证',
       yearHint: '高二入学的年份，用来推算校历。',
       defaultClass: '暨阳中学高二重点班学生',
@@ -25,9 +36,13 @@
       ready: true
     },
     '香港大学': {
-      crest: '香港<br>大学',
-      kicker: '青春校园物语 · 香港大学 HKU DLC',
-      idSchool: '香港大学 · 學生證',
+      chapter: '紫荆未眠',
+      crest: 'HKU<br>紫荆',
+      kicker: '青春校园物语 · 紫荆未眠',
+      title: '紫荆未眠 · 港岛建档',
+      copy: '薄扶林山城与维港夜色：内地本科生赴港求学、双语圈层碰撞与港岛四年。',
+      stamp: '港島建檔',
+      idSchool: '香港大學 · 學生證',
       yearHint: '本科入学年份，用来推算港大学期。',
       defaultClass: '香港大学一年级本科生（内地高考生）',
       defaultYear: '2024',
@@ -253,21 +268,77 @@
     return CAMPUS_META[val] ? val : DEFAULT_CAMPUS;
   }
 
+  function getOpeningStep(root) {
+    return root && root.getAttribute('data-opening-step') === 'form' ? 'form' : 'portal';
+  }
+
+  function applyHeaderMeta(root, meta) {
+    if (!root || !meta) return;
+    var crest = root.querySelector('[data-opening-crest]');
+    if (crest) crest.innerHTML = meta.crest;
+    var kicker = root.querySelector('[data-opening-kicker]');
+    if (kicker) kicker.textContent = meta.kicker;
+    var title = root.querySelector('[data-opening-title]');
+    if (title) title.textContent = meta.title;
+    var copy = root.querySelector('[data-opening-copy]');
+    if (copy) copy.textContent = meta.copy;
+    var stamp = root.querySelector('[data-opening-stamp]');
+    if (stamp) stamp.textContent = meta.stamp;
+  }
+
+  function triggerCampusAnimation(root, campus) {
+    if (!root) return;
+    if (root.__jyAnimTimer) {
+      clearTimeout(root.__jyAnimTimer);
+      root.__jyAnimTimer = null;
+    }
+    root.removeAttribute('data-campus-anim');
+    try { void root.offsetWidth; } catch (_) {}
+    root.setAttribute('data-campus-anim', campus === '香港大学' ? 'hku' : 'jiyang');
+    root.__jyAnimTimer = setTimeout(function () {
+      root.__jyAnimTimer = null;
+      if (root.isConnected) root.removeAttribute('data-campus-anim');
+    }, 760);
+  }
+
+  function setOpeningStep(root, step, opts) {
+    if (!root) return;
+    var nextStep = step === 'form' ? 'form' : 'portal';
+    root.setAttribute('data-opening-step', nextStep);
+    if (nextStep === 'form') {
+      root.__jyEnteredForm = true;
+      applyHeaderMeta(root, CAMPUS_META[getCampus(root)] || CAMPUS_META[DEFAULT_CAMPUS]);
+      if (opts && opts.animate) triggerCampusAnimation(root, getCampus(root));
+    } else {
+      root.__jyEnteredForm = false;
+      if (root.__jyAnimTimer) {
+        clearTimeout(root.__jyAnimTimer);
+        root.__jyAnimTimer = null;
+      }
+      root.removeAttribute('data-campus-anim');
+      applyHeaderMeta(root, PORTAL_META);
+    }
+  }
+
   function setCampus(root, campus, opts) {
     if (!root) return;
     var next = CAMPUS_META[campus] ? campus : DEFAULT_CAMPUS;
     var prev = getCampus(root);
     var meta = CAMPUS_META[next];
+    var enterForm = opts && opts.enterForm === true ? true : getOpeningStep(root) === 'form';
     root.setAttribute('data-campus', next);
+    if (enterForm) {
+      root.__jyEnteredForm = true;
+      root.setAttribute('data-opening-step', 'form');
+    }
     root.querySelectorAll('[data-action="select-campus"]').forEach(function (btn) {
       var selected = btn.getAttribute('data-campus-choice') === next;
       btn.setAttribute('data-selected', selected ? 'true' : 'false');
-      btn.setAttribute('aria-checked', selected ? 'true' : 'false');
+      if (btn.getAttribute('role') === 'radio' || btn.closest('[role="radiogroup"]')) {
+        btn.setAttribute('aria-checked', selected ? 'true' : 'false');
+      }
     });
-    var crest = root.querySelector('[data-opening-crest]');
-    if (crest) crest.innerHTML = meta.crest;
-    var kicker = root.querySelector('[data-opening-kicker]');
-    if (kicker) kicker.textContent = meta.kicker;
+    applyHeaderMeta(root, getOpeningStep(root) === 'form' ? meta : PORTAL_META);
     var idSchool = root.querySelector('[data-opening-id-school]');
     if (idSchool) idSchool.textContent = meta.idSchool;
     var yearHint = root.querySelector('[data-opening-year-hint]');
@@ -296,6 +367,7 @@
     if (next !== '暨阳中学') setDlcEnabled(root, false);
     updateIdPreview(root);
     updateDlcHint(root);
+    if (opts && opts.animate && enterForm) triggerCampusAnimation(root, next);
   }
 
   function updateIdPreview(root) {
@@ -416,7 +488,7 @@
     root.__jyUserEditing = true;
     closePreview(root);
     var targetCampus = tpl.campus || DEFAULT_CAMPUS;
-    if (getCampus(root) !== targetCampus) setCampus(root, targetCampus);
+    if (getCampus(root) !== targetCampus) setCampus(root, targetCampus, { enterForm: true, animate: true });
     var defaultYear = CAMPUS_META[targetCampus]?.defaultYear || '2020';
     var year = campusYear(readField(root, '开始年份') || defaultYear);
     var payload = Object.assign({}, tpl.fields, {
@@ -816,7 +888,7 @@
             field.value = typeof value === 'string' ? value : (DEFAULT_FIELDS[field.dataset.field] || '');
           });
           var loadedCampus = CAMPUS_META[selected.campus] ? selected.campus : DEFAULT_CAMPUS;
-          setCampus(root, loadedCampus, { keepFields: true });
+          setCampus(root, loadedCampus, { keepFields: true, enterForm: true, animate: true });
           setMode(root, selected.mode === 'custom' ? 'custom' : 'preset');
           var greeting = selected.greeting;
           var validGreeting = Number.isInteger(greeting) && greeting >= 1 && greeting < GREETING_NAMES.length ? greeting : 1;
@@ -1488,7 +1560,7 @@
     if (index) setGreetingIndex(root, index);
     if (letter) {
       var parsedCampus = CAMPUS_META[parsed['当前舞台']] ? parsed['当前舞台'] : DEFAULT_CAMPUS;
-      setCampus(root, parsedCampus, { keepFields: true });
+      setCampus(root, parsedCampus, { keepFields: true, enterForm: true });
       fillForm(root, parsed);
       if (parsed['当前开场'] !== '自定义开局' && index) setMode(root, 'preset');
       else {
@@ -1509,8 +1581,10 @@
       if (confirmBtn) confirmBtn.disabled = false;
       closePreview(root);
     } else {
-      if (index >= 10) setCampus(root, '香港大学', { keepFields: true });
-      else if (index >= 1) setCampus(root, '暨阳中学', { keepFields: true });
+      if (index >= 10) setCampus(root, '香港大学', { keepFields: true, enterForm: true });
+      else if (index >= 2) setCampus(root, '暨阳中学', { keepFields: true, enterForm: index === 9 || root.__jyEnteredForm });
+      else if (root.__jyEnteredForm) setCampus(root, getCampus(root), { keepFields: true, enterForm: true });
+      else setOpeningStep(root, 'portal');
       setDlcEnabled(root, index === 9);
       if (root.getAttribute('data-opening-state') !== 'editing') {
         root.setAttribute('data-opening-state', 'editing');
@@ -1524,9 +1598,11 @@
     if (letter) {
       var parsed = parseLetter(messageText(letter));
       var parsedCampus = CAMPUS_META[parsed['当前舞台']] ? parsed['当前舞台'] : DEFAULT_CAMPUS;
-      setCampus(root, parsedCampus, { keepFields: true });
+      setCampus(root, parsedCampus, { keepFields: true, enterForm: true });
       fillForm(root, parsed);
       setDlcEnabled(root, parsedCampus === '暨阳中学' && (/^开启/.test(parsed['修仙DLC'] || '') || parsed['当前开场'] === '云清晏'));
+    } else {
+      setOpeningStep(root, 'form');
     }
     root.setAttribute('data-opening-state', 'editing');
     root.__jyUserEditing = true;
@@ -1700,7 +1776,12 @@
       event.preventDefault();
       root.__jyUserEditing = true;
       closePreview(root);
-      setCampus(root, target.getAttribute('data-campus-choice'));
+      setCampus(root, target.getAttribute('data-campus-choice'), { enterForm: true, animate: true });
+    } else if (action === 'back-portal') {
+      event.preventDefault();
+      root.__jyUserEditing = true;
+      closePreview(root);
+      setOpeningStep(root, 'portal');
     } else if (action === 'show-archives') {
       var archives = root.querySelector('[data-opening-archives]');
       archives.open = true;
