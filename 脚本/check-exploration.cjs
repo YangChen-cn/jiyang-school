@@ -1024,6 +1024,24 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.equal(ctrlWarn.textContent,'高压共生');
  aw.close();
 
+ const hkuStatus=new JSDOM(neutral.replaceAll('{{format_message_variable::stat_data.世界.当前校区}}','香港大学')
+   .replaceAll('我找到的小巷','智华馆'),{runScripts:'dangerously',url:'http://localhost:18971',pretendToBeVisual:true});
+ const hw=hkuStatus.window, hd=hw.document;
+ hw.eval(engineCode);
+ assert.match(hd.querySelector('[data-avatar-key="梁芷澄"]').src,/\/albums\/v1\/hku\/liangzhicheng\.webp$/);
+ hd.querySelector('[data-album-key="梁芷澄"]').click();
+ assert.match(hd.querySelector('.jy-album-photo').src,/\/hku\/liangzhicheng\.webp$/);
+ hd.querySelector('[data-action="close-album"]').click();
+ hd.querySelector('[data-action="open-map"]').click();
+ const hkuPlace=hd.querySelector('[data-place="百周年校园与智华馆"]');
+ assert.equal(hkuPlace.hidden,false);
+ assert.equal(hkuPlace.querySelector('.jy-place-current').hidden,false);
+ hkuPlace.open=true;
+ hkuPlace.dispatchEvent(new hw.Event('toggle'));
+ assert.match(hkuPlace.querySelector('img').src,/\/statusbar\/scenes\/hku\/chi-wah\.webp$/);
+ hw.__jyStatusEngineV1.destroy();
+ hw.close();
+
  const dialogue=new JSDOM('<div id="chat"><div class="mes" is_user="false" mesid="1"><div class="mes_text"><p>{苏晚棠}「今天真热闹。」</p><p>{杨辰}「走吧。」</p><p>{清晏}「那就走吧。」</p><p>{昭宁}「财报模型拿给我。」</p></div></div></div><textarea id="send_textarea">未发送</textarea>',{runScripts:'dangerously',url:'http://localhost:18968',pretendToBeVisual:true});
  const dw=dialogue.window;
  dw.getVariables=()=>({stat_data:{主角:{姓名:'杨辰'}}});
@@ -1058,16 +1076,26 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  await new Promise(resolve=>dw.setTimeout(resolve,100));
  assert.equal(rows[2].querySelector('[data-jy-dialogue-avatar] img').src,yunSelectedSrc);
  const mockDialogueState=dw.getVariables;
- dw.getVariables=({message_id})=>message_id===1 ? mockDialogueState() : ({
-   stat_data:{世界:{当前位置:'镇江古眼'},剧情:{灵气复苏:{已开启:message_id===3}}}
- });
+ dw.getVariables=({message_id})=>{
+   if (message_id===1) return mockDialogueState();
+   if (message_id>=4) return {stat_data:{世界:{
+     当前校区:message_id===4 ? '香港大学' : '暨阳中学',
+     当前位置:'建筑 Studio',
+   }}};
+   return {stat_data:{世界:{当前位置:'镇江古眼'},剧情:{灵气复苏:{已开启:message_id===3}}}};
+ };
  dw.document.querySelector('#chat').insertAdjacentHTML('beforeend',
    '<div class="mes" is_user="false" mesid="2"><div class="mes_text"><p>江潮已起。</p></div></div>'+
-   '<div class="mes" is_user="false" mesid="3"><div class="mes_text"><p>{昭宁}「江潮已起。」</p></div></div>');
+   '<div class="mes" is_user="false" mesid="3"><div class="mes_text"><p>{昭宁}「江潮已起。」</p></div></div>'+
+   '<div class="mes" is_user="false" mesid="4"><div class="mes_text"><p>{以宁}「模型放桌上。」</p></div></div>'+
+   '<div class="mes" is_user="false" mesid="5"><div class="mes_text"><p>走廊安静。</p></div></div>');
  await new Promise(resolve=>dw.setTimeout(resolve,110));
  assert.equal(dw.document.querySelector('[mesid="2"] [data-jy-scene]'),null);
  assert.equal(dw.document.querySelector('[mesid="3"] [data-jy-scene]').dataset.jyScene,'qtxie');
  assert.match(dw.document.querySelector('[mesid="3"] [data-jy-dialogue-avatar] img').src,/\/xiezhaoning\/campus\.webp$/);
+ assert.equal(dw.document.querySelector('[mesid="4"] [data-jy-scene]').dataset.jyScene,'hku-architecture-studio');
+ assert.match(dw.document.querySelector('[mesid="4"] [data-jy-dialogue-avatar] img').src,/\/albums\/v1\/hku\/guyining\.webp$/);
+ assert.equal(dw.document.querySelector('[mesid="5"] [data-jy-scene]'),null);
  assert.equal(dw.document.querySelector('#send_textarea').value,'未发送');
  dw.__jyDialogue.destroy();
  assert.equal(dw.document.querySelector('[data-jy-dialogue-row]'),null);

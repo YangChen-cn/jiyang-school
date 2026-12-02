@@ -185,7 +185,15 @@
     "wudang": ["武当山紫霄宫的场景插图", "https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/cultivation/wudang.webp"],
     "zhongnan": ["终南山楼观台的场景插图", "https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/cultivation/zhongnan.webp"],
     "qingcheng": ["青城山丈人洞天的场景插图", "https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/cultivation/qingcheng.webp"],
-    "kunlun": ["西域昆仑祖脉的场景插图", "https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/cultivation/kunlun.webp"]
+    "kunlun": ["西域昆仑祖脉的场景插图", "https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/cultivation/kunlun.webp"],
+    "hku-main-building": ["香港大学本部大楼的红砖拱廊", "https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/hku/main-building.webp"],
+    "hku-chi-wah": ["黄昏的百周年校园与智华馆", "https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/hku/chi-wah.webp"],
+    "hku-architecture-studio": ["钮鲁诗楼的深夜建筑工作室", "https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/hku/architecture-studio.webp"],
+    "hku-pok-fu-lam-hall": ["薄扶林舍堂的交谊室", "https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/hku/pok-fu-lam-hall.webp"],
+    "hku-shek-tong-tsui": ["石塘咀茶餐厅与街外电车", "https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/hku/shek-tong-tsui.webp"],
+    "hku-kennedy-town": ["坚尼地城海旁日落", "https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/hku/kennedy-town.webp"],
+    "hku-central-lan-kwai-fong": ["入夜的中环斜街与兰桂坊", "https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/hku/central-lan-kwai-fong.webp"],
+    "hku-victoria-harbour": ["从湾仔海滨望向维港夜景", "https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/hku/victoria-harbour.webp"]
   };
   // JY_MAP_SCENES_END
 
@@ -265,20 +273,20 @@
       "group": "香港大学校园",
       "campus": "香港大学",
       "items": [
-        { "place": "本部大楼与陆佑堂", "aliases": ["本部大楼", "陆佑堂", "Loke Yew Hall", "Main Building", "太古桥"], "scene": "corridor", "notes": ["薄扶林半山红砖钟楼与礼堂大厅，Mooting 与学术讲座集中区。"] },
-        { "place": "百周年校园与智华馆", "aliases": ["百周年校园", "智华馆", "Chi Wah", "郑裕彤楼", "主图书馆", "HKU站", "香港大学站"], "scene": "library", "notes": ["港铁出口直抵之校园中枢；智华馆通宵自习区与讨论室常满。"] },
-        { "place": "钮鲁诗楼建筑Studio", "aliases": ["钮鲁诗楼", "Knowles", "Studio", "建筑学院"], "scene": "arts", "notes": ["深夜常亮台灯与泡沫板模型的建筑系 Studio。"] },
-        { "place": "薄扶林老牌舍堂Hall", "aliases": ["舍堂", "Hall", "Common Room", "Dining Hall", "宵夜档"], "scene": "sports", "notes": ["Ocamp、High Table 与传统舍堂夜谈的核心场域。"] }
+        { "place": "本部大楼与陆佑堂", "aliases": ["本部大楼", "陆佑堂", "Loke Yew Hall", "Main Building", "太古桥"], "scene": "hku-main-building", "notes": ["薄扶林半山红砖钟楼与礼堂大厅，Mooting 与学术讲座集中区。"] },
+        { "place": "百周年校园与智华馆", "aliases": ["百周年校园", "智华馆", "Chi Wah", "郑裕彤楼", "主图书馆", "HKU站", "香港大学站"], "scene": "hku-chi-wah", "notes": ["港铁出口直抵之校园中枢；智华馆通宵自习区与讨论室常满。"] },
+        { "place": "钮鲁诗楼建筑Studio", "aliases": ["钮鲁诗楼", "Knowles", "Studio", "建筑学院"], "scene": "hku-architecture-studio", "notes": ["深夜常亮台灯与泡沫板模型的建筑系 Studio。"] },
+        { "place": "薄扶林老牌舍堂Hall", "aliases": ["舍堂", "Hall", "Common Room", "Dining Hall", "宵夜档"], "scene": "hku-pok-fu-lam-hall", "notes": ["Ocamp、High Table 与传统舍堂夜谈的核心场域。"] }
       ]
     },
     {
       "group": "港岛生活圈",
       "campus": "香港大学",
       "items": [
-        { "place": "西环石塘咀与茶餐厅", "aliases": ["石塘咀", "茶餐厅", "冰室", "大排档", "熟食中心", "皇后大道西", "山道"], "scene": "tea", "notes": ["香港烟火气最浓的平价宵夜与双语点单冷暖碰撞街头。"] },
-        { "place": "坚尼地城海旁与唐楼", "aliases": ["坚尼地城", "科士街", "旧唐楼", "唐楼", "天台房", "海旁"], "scene": "river", "notes": ["海旁看落日、内地生合租分租旧唐楼与天台吹风处。"] },
-        { "place": "中环与兰桂坊", "aliases": ["中环", "兰桂坊", "半山", "自动扶梯", "罗便臣道", "Soho"], "scene": "east", "notes": ["金融律政写字楼、半山住宅区与夜生活酒吧集中地。"] },
-        { "place": "铜锣湾与维港夜景", "aliases": ["铜锣湾", "时代广场", "SOGO", "诚品", "维港", "维多利亚港", "湾仔"], "scene": "qing", "notes": ["商圈、诚品书店与跨年维港长廊夜风。"] }
+        { "place": "西环石塘咀与茶餐厅", "aliases": ["石塘咀", "茶餐厅", "冰室", "大排档", "熟食中心", "皇后大道西", "山道"], "scene": "hku-shek-tong-tsui", "notes": ["香港烟火气最浓的平价宵夜与双语点单冷暖碰撞街头。"] },
+        { "place": "坚尼地城海旁与唐楼", "aliases": ["坚尼地城", "科士街", "旧唐楼", "唐楼", "天台房", "海旁"], "scene": "hku-kennedy-town", "notes": ["海旁看落日、内地生合租分租旧唐楼与天台吹风处。"] },
+        { "place": "中环与兰桂坊", "aliases": ["中环", "兰桂坊", "半山", "自动扶梯", "罗便臣道", "Soho"], "scene": "hku-central-lan-kwai-fong", "notes": ["金融律政写字楼、半山住宅区与夜生活酒吧集中地。"] },
+        { "place": "铜锣湾与维港夜景", "aliases": ["铜锣湾", "时代广场", "SOGO", "诚品", "维港", "维多利亚港", "湾仔"], "scene": "hku-victoria-harbour", "notes": ["商圈、诚品书店与跨年维港长廊夜风。"] }
       ]
     }
   ];
@@ -297,7 +305,21 @@
     }
   };
 
+  // JY_HKU_PORTRAITS_BEGIN
+  const HKU_PORTRAITS = {
+    "梁芷澄": ["hku/liangzhicheng.webp", "模拟法庭"],
+    "周嘉欣": ["hku/zhoujiaxin.webp", "舍堂日常"],
+    "林清禾": ["hku/linqinghe.webp", "课间自习"],
+    "顾以宁": ["hku/guyining.webp", "建筑 Studio"],
+    "沈砚秋": ["hku/shenyanqiu.webp", "答疑时间"],
+    "叶咏诗": ["hku/yeyongshi.webp", "百周年校园"],
+    "许浩然": ["hku/xuhaoran.webp", "工程课下课"],
+    "陈子轩": ["hku/chenzixuan.webp", "舍堂会客厅"]
+  };
+  // JY_HKU_PORTRAITS_END
+
   const ALBUMS = {
+    ...Object.fromEntries(Object.entries(HKU_PORTRAITS).map(([name, photo]) => [name, [photo]])),
     '许念安': [['nianan/campus.webp', '课间还作业'], ['nianan/library.webp', '图书馆的雨天'], ['nianan/home-diary.webp', '午后居家'], ['nianan/rainy-bookshop.webp', '雨天书店']],
     '苏晚棠': [
       ['su/campus.png', '校园走廊'], ['su/outdoor.png', '天台咖啡'],
@@ -1597,7 +1619,7 @@
       const section = hostDoc.createElement('section');
       section.className = 'jy-place-group';
       section.dataset.dlcOnly = String(group.dlc === true);
-      section.dataset.campus = group.campus || '';
+      section.dataset.campus = group.campus || '暨阳中学';
       section.setAttribute('aria-label', group.group);
       const h3 = hostDoc.createElement('h3');
       h3.textContent = group.group;
@@ -1782,7 +1804,9 @@
     let maxLen = 0;
     places.forEach(place => {
       place.querySelector('.jy-place-current').hidden = true;
-      if (ov.dataset.mapPhase !== 'after' && place.closest('.jy-place-group').dataset.dlcOnly === 'true') return;
+      const group = place.closest('.jy-place-group');
+      if (group.dataset.campus && group.dataset.campus !== ov.dataset.mapCampus) return;
+      if (ov.dataset.mapPhase !== 'after' && group.dataset.dlcOnly === 'true') return;
       const aliases = [place.dataset.place, ...place.dataset.aliases.split('|')].map(s => s.toLowerCase());
       aliases.forEach(alias => {
         if (alias.length > maxLen && (locLower === alias || (locLower.includes(alias) && alias.length >= 3 && !IGNORED_MAP_ALIASES.has(alias)))) {
@@ -1952,7 +1976,16 @@
     root.querySelectorAll('.jy-avatar').forEach(avatar => {
       const name = avatar.dataset.avatarName || avatar.getAttribute('alt') || '头像';
       const key = avatar.dataset.avatarKey || name;
-      if (!avatar.dataset.defaultSrc) avatar.dataset.defaultSrc = avatar.getAttribute('src') || fallbackAvatarUri(key === '主角' ? '我' : name);
+      if (!avatar.dataset.defaultSrc) {
+        const fallback = avatar.getAttribute('src') || fallbackAvatarUri(key === '主角' ? '我' : name);
+        const portrait = HKU_PORTRAITS[key]?.[0];
+        avatar.dataset.defaultSrc = portrait ? `${ASSET_BASE}/${portrait}` : fallback;
+        if (portrait) {
+          avatar.loading = 'lazy';
+          avatar.decoding = 'async';
+          avatar.dataset.fallbackQueue = [...cdnAlternatives(avatar.dataset.defaultSrc).slice(1), fallback].join('|');
+        }
+      }
       if (!avatar.dataset.fallbackQueue && avatar.dataset.fallbackSrc) {
         avatar.dataset.fallbackQueue = cdnAlternatives(avatar.getAttribute('src') || '').concat(avatar.dataset.fallbackSrc).join('|');
       }
@@ -2431,7 +2464,9 @@
         return { name: '俞嘉豪', initial: '俞', bg: '#535d6e', portrait: 'yujiahao.webp' };
       }
       for (const [key, prof] of Object.entries(PROFILES)) {
-        if (source.includes(key)) return prof;
+        if (source.includes(key) || source.trim() === prof.name) {
+          return { ...prof, albumPortrait: HKU_PORTRAITS[key]?.[0] };
+        }
       }
       if (item.渠道 === '公告') return { name: '暨中教务处公告', initial: '校', bg: '#1e564c' };
       if (item.渠道 === '班群') return { name: '班级群', initial: '班', bg: '#2e7d32' };
@@ -2469,14 +2504,17 @@
         avatar.style.background = profile.bg;
         avatar.textContent = profile.initial;
         avatar.setAttribute('aria-hidden', 'true');
-        if (profile.portrait) {
+        if (profile.albumPortrait || profile.portrait) {
+          const folder = profile.albumPortrait ? 'albums/v1' : 'statusbar/v2/avatars';
+          const path = profile.albumPortrait || profile.portrait;
           const image = doc.createElement('img');
           image.alt = profile.name;
           image.loading = 'lazy';
-          image.dataset.fallbackQueue =
-            `https://cdn.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/v2/avatars/${profile.portrait}|https://raw.githubusercontent.com/YangChen-cn/jiyang-school-assets/main/statusbar/v2/avatars/${profile.portrait}`;
+          image.style.objectPosition = 'center top';
+          const src = `https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/${folder}/${path}`;
+          image.dataset.fallbackQueue = cdnAlternatives(src).slice(1).join('|');
           guardImage(image);
-          image.src = `https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/v2/avatars/${profile.portrait}`;
+          image.src = src;
           avatar.replaceChildren(image);
         }
         const box = doc.createElement('div');
@@ -2609,6 +2647,7 @@
       if (mapBtn) {
         const ov = ensureOverlayRoot();
         syncOverlayTheme(root);
+        syncCampusBrandInFrame(root, root.dataset.campus || resolveCampus(root));
         syncMapPhase(ov, root.dataset.dlcActive === 'true');
         syncMapLocation(sceneValue(root.querySelector('.jy-location')));
         openModal(ov.querySelector('.jy-map-modal'), mapBtn, '[data-action="close-map"]');
