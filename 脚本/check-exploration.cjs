@@ -50,8 +50,8 @@ assert.ok(!Object.keys(manifest.entryManifest.角色).some(key=>key.includes('�
 assert.ok(!Object.keys(manifest.entryManifest.NSFW指导).some(key=>key.includes('凌知夏')));
 
 async function checkOpeningMappings() {
- const greetingNames=['开学第一天','慕佳芊','苏晚棠','温书语','沈若微','许念安','陈芷汀','虞淑婉','云清晏'];
- const files=fs.readdirSync(path.join(root,'开场白')).filter(name=>/^\d-.*\.txt$/.test(name)).sort();
+ const greetingNames=['开学第一天','慕佳芊','苏晚棠','温书语','沈若微','许念安','陈芷汀','虞淑婉','云清晏','港大报到','梁芷澄','周嘉欣','顾以宁'];
+ const files=fs.readdirSync(path.join(root,'开场白')).filter(name=>/^\d+-.*\.txt$/.test(name)).sort();
  assert.equal(files.length,greetingNames.length);
  const greetings=files.map(file=>read('开场白/'+file));
  const exported=read('脚本/开局设定按钮绑定脚本.js').replace('  function stop() {',
@@ -61,17 +61,22 @@ async function checkOpeningMappings() {
  const {names,scenes,patches,preview,infer}=context.openings;
  assert.deepEqual(Array.from(names).slice(1),greetingNames);
  const menu=read('正则/开局设定界面.html');
- const buttons=Array.from(menu.matchAll(/data-greeting="(\d+)"[^>]*>.*?class="jy-opening-scene-name">([^<]+)</g));
+ const buttons=Array.from(menu.matchAll(/data-greeting="(\d+)"[^>]*>.*?class="jy-opening-scene-name">([^<]+)</g))
+   .sort((a,b)=>Number(a[1])-Number(b[1]));
  assert.deepEqual(buttons.map(match=>match[2]),greetingNames);
  for(const [index,name] of greetingNames.entries()){
    assert.equal(Number(buttons[index][1]),index+1);
    assert.ok(files[index].includes(name));
    assert.equal(await preview(index+1),greetings[index].replace(/<OpeningSetupUI\s*\/>/gi,'').trim());
    assert.equal(await infer(greetings[index]),index+1);
-   const state=Object.fromEntries(patches({'开始年份':'2020','重要物品':''},'preset',scenes[index+1]));
+   const isHkuGreeting = index >= 9;
+   const state=Object.fromEntries(patches({
+     '开始年份': isHkuGreeting ? '2024' : '2020',
+     '重要物品':''
+   },'preset',scenes[index+1],{ campus: isHkuGreeting ? '香港大学' : '暨阳中学' }));
    assert.ok(state['世界.当前位置']);
    assert.ok(!Object.keys(state).some(key=>key.startsWith('凌知夏.')));
-   if(index>0 && index<8) assert.equal(state[name+'.是否在场'],true);
+   if((index>0 && index<8) || (index>9 && index<13)) assert.equal(state[name+'.是否在场'],true);
  }
  assert.match(scenes[2].location,/高二教师办公室/);
  assert.match(scenes[6].location,/高二（8）班教室/);
@@ -115,7 +120,7 @@ async function checkOpeningArchives() {
  const d = w.document;
  try {
    if (d.readyState === 'loading') await new Promise(resolve => d.addEventListener('DOMContentLoaded', resolve, {once:true}));
-   const greetingTexts = fs.readdirSync(path.join(root,'开场白')).filter(name=>/^\d-.*\.txt$/.test(name)).sort().map(f=>read('开场白/'+f));
+   const greetingTexts = fs.readdirSync(path.join(root,'开场白')).filter(name=>/^\d+-.*\.txt$/.test(name)).sort().map(f=>read('开场白/'+f));
    const messages = [{message:'<OpeningSetupUI/>'}];
    let writes = 0;
    let sentLetter = '';
@@ -303,10 +308,10 @@ async function checkOpeningArchives() {
    assert.equal(mockWorldbook.find(e => e.name === '[DLC]灵气复苏总纲与异象日程').enabled, true);
    assert.equal(mockWorldbook.find(e => e.name === '云清晏_基础信息').enabled, true);
    assert.equal(schemaBox.schema.parse(savedFloorZero.stat_data).云清晏.是否在场, true);
-   // 预览香港大学舞台切换（Step A 不可提交）
+   // 预览香港大学舞台切换（Step B 已开放，切换不报错且自动切至港大开场）
    get('[data-action="select-campus"][data-campus-choice="香港大学"]').click();
    assert.equal(get('[data-jy-opening]').dataset.campus, '香港大学');
-   assert.equal(get('[data-campus-notice]').hidden, false);
+   assert.equal(get('[data-campus-notice]').hidden, true);
    get('[data-action="select-campus"][data-campus-choice="暨阳中学"]').click();
    assert.equal(get('[data-campus-notice]').hidden, true);
 
@@ -350,6 +355,26 @@ async function checkOpeningArchives() {
    click('delete-archive');
    assert.equal(w.localStorage.getItem(first), null);
    assert.ok(w.localStorage.getItem(second));
+
+   // 切换至香港大学舞台、选中 12-周嘉欣 预设开场并提交：应互斥切换世界书并仅写入港大变量
+   savedFloorZero = { stat_data: { 世界:{ 当前校区:'' }, 剧情:{}, 主角:{ 重要物品:[] } } };
+   click('reset-opening');
+   get('[data-mode="preset"]').click();
+   get('[data-action="select-campus"][data-campus-choice="香港大学"]').click();
+   assert.equal(get('[data-jy-opening]').dataset.campus, '香港大学');
+   assert.equal(get('[data-opening-dlc]').checked, false);
+   get('[data-action="select-greeting"][data-greeting="12"]').click();
+   await new Promise(r => w.setTimeout(r, 40));
+   get('[data-action="close-preview"]').click();
+   click('confirm');
+   await new Promise(r => w.setTimeout(r, 250));
+   assert.equal(writes, 4);
+   assert.equal(savedFloorZero.stat_data.世界.当前校区, '香港大学');
+   assert.equal(savedFloorZero.stat_data.周嘉欣.是否在场, true);
+   assert.equal(savedFloorZero.stat_data.梁芷澄.是否在场, false);
+   assert.equal(savedFloorZero.stat_data.苏晚棠, undefined);
+   assert.equal(mockWorldbook.find(e => e.name === '[港大]世界设定').enabled, true);
+   assert.equal(mockWorldbook.find(e => e.name === '[暨阳]世界设定').enabled, false);
  } finally {
    w.__jiyangOpeningSetupControllerV7?.stop();
    w.close();
@@ -388,7 +413,7 @@ function checkRetiredCharacter(write) {
 for (const alias of ['老鹰山仙人','听风亭','旧值守屋','周伯','山路旧照']) assert.ok(manifest.entryManifest.事件['[暨阳]老鹰山仙人'].strategy.keys.includes(alias));
 assert.ok(!manifest.entryManifest.事件['[暨阳]远足'].strategy.keys.includes('老鹰山'));
 const eventEntries = Object.values(manifest.entryManifest.事件);
-assert.equal(eventEntries.length, 18);
+assert.equal(eventEntries.length, 23);
 for (const side of ['[暨阳]万风地库', '[暨阳]珍珠局']) {
   const entry = manifest.entryManifest.事件[side];
   assert.ok(entry && entry.enabled === false && entry.strategy.scan_depth === 2);
@@ -489,9 +514,6 @@ async function runRoutes() {
     assert.match(result.text, new RegExp('当前生活阶段：' + id));
     assert.ok(!result.text.includes('本阶段唯一新增事件'));
   }
-  const hkuRoute = await renderRoutes({世界:{当前校区:'香港大学',日期:'2024-09-02',起始年份:'2024'},剧情:{学期:''}});
-  assert.equal(hkuRoute.text.trim(), '');
-  assert.equal(hkuRoute.activate, undefined);
   const renderActivity = (entry, result, input, checkKeyword=true) => {
     if (checkKeyword && !entry.strategy.keys.some(key=> input.includes(key))) return '';
     const [gate, ...content] = read(entry.path).split('\n');
@@ -499,6 +521,9 @@ async function runRoutes() {
     const allowed = vm.runInNewContext(gate.slice(5), result.table);
     return allowed ? ejs.render(content.join('\n'), {...result.table,lastUserMessage:input,getvar:()=>''}).trim() : '';
   };
+  const hkuRoute = await renderRoutes({世界:{当前校区:'香港大学',日期:'2024-09-02',起始年份:'2024'},剧情:{学期:''}});
+  assert.match(hkuRoute.text, /当前港大学年阶段：大一上/);
+  assert.match(renderActivity(manifest.entryManifest.事件['[港大]Ocamp迎新与破冰局'], hkuRoute, 'Ocamp 迎新'), /现场素材/);
   for (const activity of periods.flatMap(p => p.activities || [])) {
     const [date, hit, miss] = examples[activity.id];
     const entry = eventEntries.find(e => e.path === activity.source);
@@ -1785,8 +1810,8 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
     assert.match(hd.querySelector('[data-campus-badge]').innerHTML,/港.*大/);
     assert.match(hd.querySelector('[data-campus-kicker]').textContent,/香港大学 HKU v3\.0/);
     assert.match(hd.querySelector('[data-idcard-cn]').textContent,/香港大學/);
-    assert.equal(hd.querySelectorAll('.jy-person:not([hidden])').length,0,'香港大学模式下应隐藏全部暨阳人物卡');
-    assert.equal(hd.querySelector('[data-people-all-btn]').textContent,'全部角色 (0)');
+    assert.equal(hd.querySelectorAll('.jy-person:not([hidden])').length,5,'香港大学模式下应仅展示 5 位港大人物卡');
+    assert.equal(hd.querySelector('[data-people-all-btn]').textContent,'全部角色 (5)');
   } finally {
     hw.__jyStatusEngineV1?.destroy?.();
     hw.close();

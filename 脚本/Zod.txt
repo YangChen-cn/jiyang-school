@@ -216,6 +216,71 @@ export const Schema = z.object({
     内心独白: z.string().optional(),
   }).optional(),
 
+  梁芷澄: z.object({
+    是否在场: z.coerce.boolean().prefault(false),
+    好感度: z.coerce.number().transform(v => _.clamp(v, 0, 100)).prefault(0),
+    关系阶段: z.string().prefault('初识'),
+    NSFW: z.coerce.boolean().prefault(false),
+    当前上装: z.string().prefault(''),
+    当前下装: z.string().prefault(''),
+    所在位置: z.string().prefault(''),
+    动作: z.string().prefault(''),
+    心情: z.string().prefault(''),
+    内心独白: z.string().prefault(''),
+  }).optional(),
+
+  周嘉欣: z.object({
+    是否在场: z.coerce.boolean().prefault(false),
+    好感度: z.coerce.number().transform(v => _.clamp(v, 0, 100)).prefault(0),
+    关系阶段: z.string().prefault('初识'),
+    NSFW: z.coerce.boolean().prefault(false),
+    当前上装: z.string().prefault(''),
+    当前下装: z.string().prefault(''),
+    所在位置: z.string().prefault(''),
+    动作: z.string().prefault(''),
+    心情: z.string().prefault(''),
+    内心独白: z.string().prefault(''),
+  }).optional(),
+
+  林清禾: z.object({
+    是否在场: z.coerce.boolean().prefault(false),
+    好感度: z.coerce.number().transform(v => _.clamp(v, 0, 100)).prefault(0),
+    关系阶段: z.string().prefault('初识'),
+    NSFW: z.coerce.boolean().prefault(false),
+    当前上装: z.string().prefault(''),
+    当前下装: z.string().prefault(''),
+    所在位置: z.string().prefault(''),
+    动作: z.string().prefault(''),
+    心情: z.string().prefault(''),
+    内心独白: z.string().prefault(''),
+  }).optional(),
+
+  顾以宁: z.object({
+    是否在场: z.coerce.boolean().prefault(false),
+    好感度: z.coerce.number().transform(v => _.clamp(v, 0, 100)).prefault(0),
+    关系阶段: z.string().prefault('初识'),
+    NSFW: z.coerce.boolean().prefault(false),
+    当前上装: z.string().prefault(''),
+    当前下装: z.string().prefault(''),
+    所在位置: z.string().prefault(''),
+    动作: z.string().prefault(''),
+    心情: z.string().prefault(''),
+    内心独白: z.string().prefault(''),
+  }).optional(),
+
+  沈砚秋: z.object({
+    是否在场: z.coerce.boolean().prefault(false),
+    好感度: z.coerce.number().transform(v => _.clamp(v, 0, 100)).prefault(0),
+    关系阶段: z.string().prefault('师生'),
+    NSFW: z.coerce.boolean().prefault(false),
+    当前上装: z.string().prefault(''),
+    当前下装: z.string().prefault(''),
+    所在位置: z.string().prefault(''),
+    动作: z.string().prefault(''),
+    心情: z.string().prefault(''),
+    内心独白: z.string().prefault(''),
+  }).optional(),
+
   主角: z.object({
     姓名: z.string().prefault(''),
     年龄: z.string().prefault(''),
@@ -280,7 +345,7 @@ function normalizeCampus(value, today, activityIds) {
     post && typeof post.标识 === 'string' && post.标识 && typeof post.标题 === 'string' && typeof post.摘要 === 'string'
   ) : [];
   const isNotice = post => post.渠道 === '公告' || (post.渠道 === '班群' &&
-    /老师|班主任|班长|班委|吴臻臻|慕佳芊|教务|教导处|年级组|体育组|校方|学生会|团委|学校|组织者|负责人/.test(post.来源 || ''));
+    /老师|班主任|班长|班委|吴臻臻|慕佳芊|教务|教导处|年级组|体育组|校方|学生会|团委|学校|组织者|负责人|Tutor|Dr\.|Hall|舍堂|宿生会|Student Union|港大|院方|梁芷澄|周嘉欣|沈砚秋/.test(post.来源 || ''));
   const knownActivity = post => isNotice(post) && activityIds.includes(post.活动标识);
   const dates = post => [campusDate(post.确认开始), campusDate(post.确认结束)];
   const scheduleRecord = (status, start, end) => {
@@ -358,6 +423,11 @@ const relationshipMetrics = [
   ['许念安', '控制欲'],
   ['云清晏', '好感度'],
   ['谢昭宁', '好感度'],
+  ['梁芷澄', '好感度'],
+  ['周嘉欣', '好感度'],
+  ['林清禾', '好感度'],
+  ['顾以宁', '好感度'],
+  ['沈砚秋', '好感度'],
 ];
 
 const defaultDailyAffectionLimit = 15;
@@ -415,6 +485,8 @@ function limitRelationshipGains(state, before, settings) {
 }
 const periodDates = [{"id":"高二上","start":[0,"08-01"],"end":[1,"02-20"]},{"id":"高二下","start":[1,"02-21"],"end":[1,"06-30"]},{"id":"暑假","start":[1,"07-01"],"end":[1,"08-31"]},{"id":"高三上","start":[1,"09-01"],"end":[2,"02-20"]},{"id":"高三下","start":[2,"02-21"],"end":[2,"06-30"]},{"id":"已毕业","start":[2,"07-01"],"end":[99,"12-31"]}];
 const activityIds = ["opening","national","sports","midterm","hike","new-year","winter","spring-festival","arts","study-trip","summer-practice","coming-of-age","graduation-night"];
+const hkuPeriodDates = [{"id":"大一上","start":[0,"08-15"],"end":[0,"12-31"]},{"id":"大一下","start":[1,"01-01"],"end":[1,"05-31"]},{"id":"暑期实习","start":[1,"06-01"],"end":[1,"08-31"]},{"id":"高年级","start":[1,"09-01"],"end":[4,"06-30"]},{"id":"已毕业","start":[4,"07-01"],"end":[99,"12-31"]}];
+const hkuActivityIds = ["hku-ocamp","hku-high-table","hku-reading-week","hku-holiday-stay","hku-superpass","hku-summer-stay"];
 
 
 $(async () => {
@@ -424,6 +496,7 @@ $(async () => {
     const c = String(st?.世界?.当前校区 || '').trim();
     return c === '暨阳中学' || (!c && Boolean(st?.苏晚棠 || st?.许念安));
   };
+  const isHkuState = (st) => String(st?.世界?.当前校区 || '').trim() === '香港大学';
   await waitGlobalInitialized('Mvu');
   eventOn(Mvu.events.VARIABLE_UPDATE_STARTED, ({ stat_data }) => {
     if (stat_data && isJiyangState(stat_data)) stat_data.许念安 ??= niananSchema.parse({});
@@ -436,6 +509,7 @@ $(async () => {
   eventOn(Mvu.events.BEFORE_MESSAGE_UPDATE, ({ variables }) => {
     const state = variables?.stat_data;
     const jiyang = isJiyangState(state);
+    const hku = isHkuState(state);
     if (state && (state.许念安 || jiyang)) {
       const character = niananSchema.safeParse(state.许念安 ?? {});
       if (character.success) state.许念安 = character.data;
@@ -449,7 +523,7 @@ $(async () => {
     delete state?.剧情?.推进节奏;
     delete state?.剧情?.事件冷却;
     delete state?.剧情?.上次焦点角色;
-    const period = jiyang ? campusPeriod(periodDates, state?.世界?.日期, campusYear(state?.世界?.起始年份), state?.剧情?.学期) : null;
+    const period = jiyang ? campusPeriod(periodDates, state?.世界?.日期, campusYear(state?.世界?.起始年份), state?.剧情?.学期) : hku ? campusPeriod(hkuPeriodDates, state?.世界?.日期, campusYear(state?.世界?.起始年份), state?.剧情?.学期) : null;
     if (period && state?.剧情) state.剧情.学期 = period.id;
     if (state?.剧情?.灵气复苏?.已开启) {
       const toMs = (raw) => {
@@ -484,7 +558,7 @@ $(async () => {
       if (jiyang) state.主角.班级 = campusPlayerClass(state.主角.班级, period?.id);
     }
     if (!state?.校园) return;
-    state.校园 = normalizeCampus(state.校园, state.世界?.日期, jiyang ? activityIds : []);
+    state.校园 = normalizeCampus(state.校园, state.世界?.日期, jiyang ? activityIds : hku ? hkuActivityIds : []);
     for (const post of [...state.校园.有效公告, ...state.校园.动态流]) {
       if (Array.isArray(post.点赞) || Array.isArray(post.互动)) {
         Object.assign(post, CampusInteractions.parse(post));

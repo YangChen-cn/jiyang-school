@@ -683,6 +683,47 @@
           "prevent_outgoing": true,
           "delay_until": null
         }
+      },
+      "[港大]世界设定": {
+        "path": "世界书/港大/世界观/世界设定.yaml",
+        "keywords": [
+          "香港",
+          "香港大学",
+          "HKU",
+          "港漂",
+          "薄扶林"
+        ],
+        "abstract": "香港大学（HKU）与中西区都市生活底色，含双语壁垒、粤语社交冷暖与港人圈层微妙优越感写实基调",
+        "uid": 200,
+        "enabled": false,
+        "strategy": {
+          "type": "constant"
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 20
+        }
+      },
+      "[港大]校内与港漂规则": {
+        "path": "世界书/港大/世界观/校内与港漂规则.yaml",
+        "keywords": [
+          "Hall",
+          "Ocamp",
+          "High Table",
+          "GPA",
+          "Tutorial",
+          "Lecture"
+        ],
+        "abstract": "港大本科四年制节奏、Hall 舍堂文化、全英课堂与实习出路压力",
+        "uid": 201,
+        "enabled": false,
+        "strategy": {
+          "type": "constant"
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 21
+        }
       }
     },
     "扮演准则": {
@@ -1586,6 +1627,296 @@
           "prevent_outgoing": true,
           "delay_until": null
         }
+      },
+      "[港大]校园地点索引": {
+        "scope": "catalog",
+        "part": "region",
+        "path": "世界书/港大/地理/校园地点索引.yaml",
+        "keywords": [
+          "本部大楼",
+          "百周年校园",
+          "智华馆",
+          "钮鲁诗楼",
+          "舍堂村"
+        ],
+        "abstract": "香港大学薄扶林校园地点索引与动线",
+        "uid": 202,
+        "enabled": false,
+        "strategy": {
+          "type": "constant"
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 30
+        }
+      },
+      "[港大]港岛生活圈索引": {
+        "scope": "catalog",
+        "part": "region",
+        "path": "世界书/港大/地理/港岛生活圈索引.yaml",
+        "keywords": [
+          "西环",
+          "石塘咀",
+          "坚尼地城",
+          "中环",
+          "铜锣湾"
+        ],
+        "abstract": "西环、中环与铜锣湾港岛生活圈索引与动线",
+        "uid": 203,
+        "enabled": false,
+        "strategy": {
+          "type": "constant"
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 31
+        }
+      },
+      "[港大]地点_本部大楼与陆佑堂": {
+        "part": "scene",
+        "path": "世界书/港大/地理/地点/本部大楼与陆佑堂.yaml",
+        "keywords": [
+          "本部大楼",
+          "陆佑堂",
+          "Loke Yew Hall",
+          "Main Building",
+          "太古桥"
+        ],
+        "abstract": "港大本部大楼与陆佑堂场景细节",
+        "uid": 204,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "本部大楼",
+            "陆佑堂",
+            "Loke Yew Hall",
+            "Main Building",
+            "太古桥"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 40
+        }
+      },
+      "[港大]地点_百周年校园与智华馆": {
+        "part": "scene",
+        "path": "世界书/港大/地理/地点/百周年校园与智华馆.yaml",
+        "keywords": [
+          "百周年校园",
+          "智华馆",
+          "Chi Wah",
+          "郑裕彤楼",
+          "主图书馆",
+          "HKU站",
+          "香港大学站"
+        ],
+        "abstract": "港大百周年校园与智华馆场景细节",
+        "uid": 205,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "百周年校园",
+            "智华馆",
+            "Chi Wah",
+            "郑裕彤楼",
+            "主图书馆",
+            "HKU站",
+            "香港大学站"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 41
+        }
+      },
+      "[港大]地点_钮鲁诗楼建筑Studio": {
+        "part": "scene",
+        "path": "世界书/港大/地理/地点/钮鲁诗楼建筑Studio.yaml",
+        "keywords": [
+          "钮鲁诗楼",
+          "Knowles",
+          "Studio",
+          "建筑学院"
+        ],
+        "abstract": "港大建筑系 Studio 深夜赶图场景细节",
+        "uid": 206,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "钮鲁诗楼",
+            "Knowles",
+            "Studio",
+            "建筑学院"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 42
+        }
+      },
+      "[港大]地点_薄扶林老牌舍堂Hall": {
+        "part": "scene",
+        "path": "世界书/港大/地理/地点/薄扶林老牌舍堂Hall.yaml",
+        "keywords": [
+          "舍堂",
+          "Hall",
+          "Common Room",
+          "Dining Hall",
+          "宵夜档"
+        ],
+        "abstract": "薄扶林老牌舍堂 Hall 生活细节",
+        "uid": 207,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "舍堂",
+            "Hall",
+            "Common Room",
+            "Dining Hall",
+            "宵夜档"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 43
+        }
+      },
+      "[港大]地点_西环石塘咀与茶餐厅": {
+        "part": "scene",
+        "path": "世界书/港大/地理/地点/西环石塘咀与茶餐厅.yaml",
+        "keywords": [
+          "石塘咀",
+          "茶餐厅",
+          "冰室",
+          "大排档",
+          "熟食中心",
+          "皇后大道西",
+          "山道"
+        ],
+        "abstract": "西环石塘咀街头烟火气与茶餐厅双语摩擦场景",
+        "uid": 208,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "石塘咀",
+            "茶餐厅",
+            "冰室",
+            "大排档",
+            "熟食中心",
+            "皇后大道西",
+            "山道"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 44
+        }
+      },
+      "[港大]地点_坚尼地城海旁与唐楼": {
+        "part": "scene",
+        "path": "世界书/港大/地理/地点/坚尼地城海旁与唐楼.yaml",
+        "keywords": [
+          "坚尼地城",
+          "科士街",
+          "旧唐楼",
+          "唐楼",
+          "天台房",
+          "海旁"
+        ],
+        "abstract": "坚尼地城海旁落日与租住旧唐楼细节",
+        "uid": 209,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "坚尼地城",
+            "科士街",
+            "旧唐楼",
+            "唐楼",
+            "天台房",
+            "海旁"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 45
+        }
+      },
+      "[港大]地点_中环与兰桂坊": {
+        "part": "scene",
+        "path": "世界书/港大/地理/地点/中环与兰桂坊.yaml",
+        "keywords": [
+          "中环",
+          "兰桂坊",
+          "半山",
+          "自动扶梯",
+          "罗便臣道",
+          "Soho"
+        ],
+        "abstract": "中环金融写字楼、半山与兰桂坊都市落差场景",
+        "uid": 210,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "中环",
+            "兰桂坊",
+            "半山",
+            "自动扶梯",
+            "罗便臣道",
+            "Soho"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 46
+        }
+      },
+      "[港大]地点_铜锣湾与维港夜景": {
+        "part": "scene",
+        "path": "世界书/港大/地理/地点/铜锣湾与维港夜景.yaml",
+        "keywords": [
+          "铜锣湾",
+          "时代广场",
+          "SOGO",
+          "诚品",
+          "维港",
+          "维多利亚港",
+          "湾仔"
+        ],
+        "abstract": "铜锣湾商圈、诚品书店与维港夜景场景",
+        "uid": 211,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "铜锣湾",
+            "时代广场",
+            "SOGO",
+            "诚品",
+            "维港",
+            "维多利亚港",
+            "湾仔"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 47
+        }
       }
     },
     "角色": {
@@ -2400,6 +2731,458 @@
           "type": "after_character_definition",
           "order": 82
         }
+      },
+      "[港大]角色速览": {
+        "part": "basic",
+        "path": "世界书/港大/角色/角色速览.yaml",
+        "keywords": [
+          "港大角色",
+          "梁芷澄",
+          "周嘉欣",
+          "林清禾",
+          "顾以宁",
+          "沈砚秋"
+        ],
+        "abstract": "香港大学主舞台 5 位可攻略女主与 3 位 NPC 速览档案",
+        "uid": 218,
+        "enabled": false,
+        "strategy": {
+          "type": "constant"
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 10
+        }
+      },
+      "[港大]梁芷澄_基础信息": {
+        "part": "basic",
+        "keywords": [
+          "梁芷澄",
+          "Ashley",
+          "法学院",
+          "模拟法庭",
+          "Mooting",
+          "半山",
+          "大状"
+        ],
+        "abstract": "梁芷澄基础设定、港校背景与性格基调",
+        "contents": [
+          {
+            "content": "---\n<character_basic character=\"梁芷澄\">"
+          },
+          {
+            "file": "世界书/港大/角色/梁芷澄/基础信息.yaml"
+          },
+          {
+            "content": "</character_basic>"
+          }
+        ],
+        "uid": 219,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "梁芷澄",
+            "Ashley",
+            "法学院",
+            "模拟法庭",
+            "Mooting",
+            "半山",
+            "大状"
+          ],
+          "scan_depth": 4
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 20
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]梁芷澄_性格调色盘": {
+        "part": "personality",
+        "keywords": [
+          "梁芷澄",
+          "Ashley",
+          "薄荷烟"
+        ],
+        "abstract": "梁芷澄按关系阶段动态展开的性格调色盘",
+        "contents": [
+          {
+            "content": "---\n<character_personality character=\"梁芷澄\">"
+          },
+          {
+            "file": "世界书/港大/角色/梁芷澄/性格调色盘.yaml"
+          },
+          {
+            "content": "</character_personality>"
+          }
+        ],
+        "uid": 220,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "梁芷澄",
+            "Ashley",
+            "薄荷烟"
+          ],
+          "scan_depth": 4
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 21
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]周嘉欣_基础信息": {
+        "part": "basic",
+        "keywords": [
+          "周嘉欣",
+          "Kayan",
+          "组妈",
+          "深水埗",
+          "Hall",
+          "宵夜"
+        ],
+        "abstract": "周嘉欣基础设定、港校背景与性格基调",
+        "contents": [
+          {
+            "content": "---\n<character_basic character=\"周嘉欣\">"
+          },
+          {
+            "file": "世界书/港大/角色/周嘉欣/基础信息.yaml"
+          },
+          {
+            "content": "</character_basic>"
+          }
+        ],
+        "uid": 222,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "周嘉欣",
+            "Kayan",
+            "组妈",
+            "深水埗",
+            "Hall",
+            "宵夜"
+          ],
+          "scan_depth": 4
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 23
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]周嘉欣_性格调色盘": {
+        "part": "personality",
+        "keywords": [
+          "周嘉欣",
+          "Kayan"
+        ],
+        "abstract": "周嘉欣按关系阶段动态展开的性格调色盘",
+        "contents": [
+          {
+            "content": "---\n<character_personality character=\"周嘉欣\">"
+          },
+          {
+            "file": "世界书/港大/角色/周嘉欣/性格调色盘.yaml"
+          },
+          {
+            "content": "</character_personality>"
+          }
+        ],
+        "uid": 223,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "周嘉欣",
+            "Kayan"
+          ],
+          "scan_depth": 4
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 24
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]林清禾_基础信息": {
+        "part": "basic",
+        "keywords": [
+          "林清禾",
+          "清禾",
+          "IBGM",
+          "全奖",
+          "GPA",
+          "经管"
+        ],
+        "abstract": "林清禾基础设定、港校背景与性格基调",
+        "contents": [
+          {
+            "content": "---\n<character_basic character=\"林清禾\">"
+          },
+          {
+            "file": "世界书/港大/角色/林清禾/基础信息.yaml"
+          },
+          {
+            "content": "</character_basic>"
+          }
+        ],
+        "uid": 225,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "林清禾",
+            "清禾",
+            "IBGM",
+            "全奖",
+            "GPA",
+            "经管"
+          ],
+          "scan_depth": 4
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 26
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]林清禾_性格调色盘": {
+        "part": "personality",
+        "keywords": [
+          "林清禾",
+          "清禾"
+        ],
+        "abstract": "林清禾按关系阶段动态展开的性格调色盘",
+        "contents": [
+          {
+            "content": "---\n<character_personality character=\"林清禾\">"
+          },
+          {
+            "file": "世界书/港大/角色/林清禾/性格调色盘.yaml"
+          },
+          {
+            "content": "</character_personality>"
+          }
+        ],
+        "uid": 226,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "林清禾",
+            "清禾"
+          ],
+          "scan_depth": 4
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 27
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]顾以宁_基础信息": {
+        "part": "basic",
+        "keywords": [
+          "顾以宁",
+          "Vesper",
+          "建筑",
+          "Studio",
+          "Knowles",
+          "天台",
+          "胶片"
+        ],
+        "abstract": "顾以宁基础设定、港校背景与性格基调",
+        "contents": [
+          {
+            "content": "---\n<character_basic character=\"顾以宁\">"
+          },
+          {
+            "file": "世界书/港大/角色/顾以宁/基础信息.yaml"
+          },
+          {
+            "content": "</character_basic>"
+          }
+        ],
+        "uid": 228,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "顾以宁",
+            "Vesper",
+            "建筑",
+            "Studio",
+            "Knowles",
+            "天台",
+            "胶片"
+          ],
+          "scan_depth": 4
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 29
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]顾以宁_性格调色盘": {
+        "part": "personality",
+        "keywords": [
+          "顾以宁",
+          "Vesper"
+        ],
+        "abstract": "顾以宁按关系阶段动态展开的性格调色盘",
+        "contents": [
+          {
+            "content": "---\n<character_personality character=\"顾以宁\">"
+          },
+          {
+            "file": "世界书/港大/角色/顾以宁/性格调色盘.yaml"
+          },
+          {
+            "content": "</character_personality>"
+          }
+        ],
+        "uid": 229,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "顾以宁",
+            "Vesper"
+          ],
+          "scan_depth": 4
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 30
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]沈砚秋_基础信息": {
+        "part": "basic",
+        "keywords": [
+          "沈砚秋",
+          "Dr. Shum",
+          "沈博士",
+          "Tutor",
+          "Common Core",
+          "Paper",
+          "论文"
+        ],
+        "abstract": "沈砚秋基础设定、港校背景与性格基调",
+        "contents": [
+          {
+            "content": "---\n<character_basic character=\"沈砚秋\">"
+          },
+          {
+            "file": "世界书/港大/角色/沈砚秋/基础信息.yaml"
+          },
+          {
+            "content": "</character_basic>"
+          }
+        ],
+        "uid": 231,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "沈砚秋",
+            "Dr. Shum",
+            "沈博士",
+            "Tutor",
+            "Common Core",
+            "Paper",
+            "论文"
+          ],
+          "scan_depth": 4
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 32
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]沈砚秋_性格调色盘": {
+        "part": "personality",
+        "keywords": [
+          "沈砚秋",
+          "沈博士",
+          "Yanqiu"
+        ],
+        "abstract": "沈砚秋按关系阶段动态展开的性格调色盘",
+        "contents": [
+          {
+            "content": "---\n<character_personality character=\"沈砚秋\">"
+          },
+          {
+            "file": "世界书/港大/角色/沈砚秋/性格调色盘.yaml"
+          },
+          {
+            "content": "</character_personality>"
+          }
+        ],
+        "uid": 232,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "沈砚秋",
+            "沈博士",
+            "Yanqiu"
+          ],
+          "scan_depth": 4
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 33
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
       }
     },
     "NPC": {
@@ -2495,6 +3278,115 @@
         "position": {
           "type": "after_character_definition",
           "order": 91
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]陈子轩_基础信息": {
+        "keywords": [
+          "陈子轩",
+          "Marcus",
+          "庄员",
+          "NDS",
+          "宝马",
+          "兰桂坊"
+        ],
+        "abstract": "陈子轩（Marcus）：带有本地优越感与语言拿捏倾向的港校活跃庄员",
+        "contents": [
+          {
+            "file": "世界书/港大/NPC/陈子轩/基础信息.yaml"
+          }
+        ],
+        "uid": 234,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "陈子轩",
+            "Marcus",
+            "庄员",
+            "NDS",
+            "宝马",
+            "兰桂坊"
+          ],
+          "scan_depth": 3
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 80
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]许浩然_基础信息": {
+        "keywords": [
+          "许浩然",
+          "阿浩",
+          "工科",
+          "死党"
+        ],
+        "abstract": "许浩然（阿浩）：同届内地工科死党，熟悉港校攻略与防坑",
+        "contents": [
+          {
+            "file": "世界书/港大/NPC/许浩然/基础信息.yaml"
+          }
+        ],
+        "uid": 235,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "许浩然",
+            "阿浩",
+            "工科",
+            "死党"
+          ],
+          "scan_depth": 3
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 81
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]叶咏诗_基础信息": {
+        "keywords": [
+          "叶咏诗",
+          "Wincy",
+          "分组",
+          "Groupmate"
+        ],
+        "abstract": "叶咏诗（Wincy）：公事公办且天然偏向本地抱团的对照组同学",
+        "contents": [
+          {
+            "file": "世界书/港大/NPC/叶咏诗/基础信息.yaml"
+          }
+        ],
+        "uid": 236,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "叶咏诗",
+            "Wincy",
+            "分组",
+            "Groupmate"
+          ],
+          "scan_depth": 3
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 82
         },
         "recursion": {
           "prevent_incoming": true,
@@ -2755,6 +3647,161 @@
         "position": {
           "type": "after_character_definition",
           "order": 109
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]梁芷澄_NSFW指导": {
+        "keywords": [
+          "梁芷澄",
+          "Ashley"
+        ],
+        "abstract": "梁芷澄解锁亲密后的表现风格与实战指导",
+        "contents": [
+          {
+            "file": "世界书/港大/角色/梁芷澄/NSFW指导.yaml"
+          }
+        ],
+        "uid": 221,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "梁芷澄",
+            "Ashley"
+          ],
+          "scan_depth": 6
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 60
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]周嘉欣_NSFW指导": {
+        "keywords": [
+          "周嘉欣",
+          "Kayan"
+        ],
+        "abstract": "周嘉欣解锁亲密后的表现风格与实战指导",
+        "contents": [
+          {
+            "file": "世界书/港大/角色/周嘉欣/NSFW指导.yaml"
+          }
+        ],
+        "uid": 224,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "周嘉欣",
+            "Kayan"
+          ],
+          "scan_depth": 6
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 61
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]林清禾_NSFW指导": {
+        "keywords": [
+          "林清禾",
+          "清禾"
+        ],
+        "abstract": "林清禾解锁亲密后的表现风格与实战指导",
+        "contents": [
+          {
+            "file": "世界书/港大/角色/林清禾/NSFW指导.yaml"
+          }
+        ],
+        "uid": 227,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "林清禾",
+            "清禾"
+          ],
+          "scan_depth": 6
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 62
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]顾以宁_NSFW指导": {
+        "keywords": [
+          "顾以宁",
+          "Vesper"
+        ],
+        "abstract": "顾以宁解锁亲密后的表现风格与实战指导",
+        "contents": [
+          {
+            "file": "世界书/港大/角色/顾以宁/NSFW指导.yaml"
+          }
+        ],
+        "uid": 230,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "顾以宁",
+            "Vesper"
+          ],
+          "scan_depth": 6
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 63
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]沈砚秋_NSFW指导": {
+        "keywords": [
+          "沈砚秋",
+          "沈博士"
+        ],
+        "abstract": "沈砚秋解锁亲密后的表现风格与实战指导",
+        "contents": [
+          {
+            "file": "世界书/港大/角色/沈砚秋/NSFW指导.yaml"
+          }
+        ],
+        "uid": 233,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "沈砚秋",
+            "沈博士"
+          ],
+          "scan_depth": 6
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 64
         },
         "recursion": {
           "prevent_incoming": true,
@@ -3392,6 +4439,148 @@
           "prevent_outgoing": true,
           "delay_until": null
         }
+      },
+      "[港大]Ocamp迎新与破冰局": {
+        "path": "世界书/港大/事件/Ocamp迎新与破冰局.yaml",
+        "keywords": [
+          "Ocamp",
+          "迎新营",
+          "迎新夜",
+          "Dem Beat",
+          "水战"
+        ],
+        "abstract": "港大 Ocamp 迎新营破冰与语言圈层摩擦",
+        "uid": 213,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "Ocamp",
+            "迎新营",
+            "迎新夜",
+            "Dem Beat",
+            "水战"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 130
+        }
+      },
+      "[港大]HighTable高桌晚宴": {
+        "path": "世界书/港大/事件/HighTable高桌晚宴.yaml",
+        "keywords": [
+          "High Table",
+          "高桌晚宴",
+          "黑袍",
+          "Green Gown"
+        ],
+        "abstract": "港大传统舍堂黑袍高桌晚宴事件",
+        "uid": 214,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "High Table",
+            "高桌晚宴",
+            "黑袍",
+            "Green Gown"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 131
+        }
+      },
+      "[港大]GroupProject与DDL周": {
+        "path": "世界书/港大/事件/GroupProject与DDL周.yaml",
+        "keywords": [
+          "Group Project",
+          "Reading Week",
+          "Midterm",
+          "Presentation",
+          "DDL",
+          "Essay"
+        ],
+        "abstract": "智华馆赶工、小组粤语抱团与分工摩擦事件",
+        "uid": 215,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "Group Project",
+            "Reading Week",
+            "Midterm",
+            "Presentation",
+            "DDL",
+            "Essay"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 132
+        }
+      },
+      "[港大]Hall续宿与Superpass": {
+        "path": "世界书/港大/事件/Hall续宿与Superpass.yaml",
+        "keywords": [
+          "Superpass",
+          "Re-admission",
+          "续宿",
+          "切烧猪",
+          "宿位"
+        ],
+        "abstract": "舍堂续宿评估与考前夜宵事件",
+        "uid": 216,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "Superpass",
+            "Re-admission",
+            "续宿",
+            "切烧猪",
+            "宿位"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 133
+        }
+      },
+      "[港大]维港跨年与暑期留港": {
+        "path": "世界书/港大/事件/维港跨年与暑期留港.yaml",
+        "keywords": [
+          "跨年",
+          "烟花",
+          "圣诞假期",
+          "暑期实习",
+          "Summer Intern",
+          "留港"
+        ],
+        "abstract": "长假或暑期留港时的空城孤独与深度独处",
+        "uid": 217,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "跨年",
+            "烟花",
+            "圣诞假期",
+            "暑期实习",
+            "Summer Intern",
+            "留港"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 134
+        }
       }
     },
     "MVU": {
@@ -3504,6 +4693,27 @@
         "position": {
           "type": "before_character_definition",
           "order": 56
+        }
+      },
+      "[港大]校历": {
+        "part": "history",
+        "path": "世界书/港大/时间线/港大校历.yaml",
+        "keywords": [
+          "港大校历",
+          "Sem 1",
+          "Sem 2",
+          "Reading Week",
+          "Ocamp"
+        ],
+        "abstract": "香港大学本科四年学年日历与节点窗口",
+        "uid": 212,
+        "enabled": false,
+        "strategy": {
+          "type": "constant"
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 35
         }
       }
     }

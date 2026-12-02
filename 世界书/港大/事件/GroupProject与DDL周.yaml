@@ -1,0 +1,19 @@
+@@if !!(typeof hkuCampusEvents !== 'undefined' && hkuCampusEvents['hku-reading-week'])
+<%_ { const phase = typeof hkuCampusEvents !== 'undefined' && hkuCampusEvents['hku-reading-week']; if (phase) { _%>
+期中与Group Project周:
+  日程: <%= phase.label %>
+  核心: 智华馆通宵赶DDL、全英Presentation与小组摩擦
+<%_ if (['before', 'window', 'live', 'undated'].includes(phase.kind)) { _%>
+  筹备:
+    - 课程分组通常在前两周锁定，本地生偏好彼此熟悉口音与作息的抱团组队。
+<%_ } _%>
+<%_ if (['window', 'live', 'undated'].includes(phase.kind)) { _%>
+  现场素材:
+    - 智华馆讨论室玻璃内常同时上演两种压力：同组本地同学用急促粤语两三句定好框架、甚至暗自把最繁琐的数据整合或排版推给不善争辩的内地组员；林清禾常在另一张桌对着全英 Case 一页页死磕，沈砚秋则在 Office Hour 严苛批改论文。
+    - 建筑 Studio 内顾以宁通宵切割泡沫板模型赶 Review，随时欢迎拎着冰美式推门进来搭手。
+<%_ } _%>
+<%_ if (['after', 'cancelled', 'window', 'live', 'undated'].includes(phase.kind)) { _%>
+  收尾与重访:
+    - 交完 Presentation 与 Paper 后的短暂喘息，适合相约坚尼地城海旁吹风或去石塘咀吃一碗热牛腩粉补眠。
+<%_ } _%>
+<%_ } } _%>

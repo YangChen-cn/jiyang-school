@@ -5,7 +5,7 @@ function normalizeCampus(value, today, activityIds) {
     post && typeof post.标识 === 'string' && post.标识 && typeof post.标题 === 'string' && typeof post.摘要 === 'string'
   ) : [];
   const isNotice = post => post.渠道 === '公告' || (post.渠道 === '班群' &&
-    /老师|班主任|班长|班委|吴臻臻|慕佳芊|教务|教导处|年级组|体育组|校方|学生会|团委|学校|组织者|负责人/.test(post.来源 || ''));
+    /老师|班主任|班长|班委|吴臻臻|慕佳芊|教务|教导处|年级组|体育组|校方|学生会|团委|学校|组织者|负责人|Tutor|Dr\.|Hall|舍堂|宿生会|Student Union|港大|院方|梁芷澄|周嘉欣|沈砚秋/.test(post.来源 || ''));
   const knownActivity = post => isNotice(post) && activityIds.includes(post.活动标识);
   const dates = post => [campusDate(post.确认开始), campusDate(post.确认结束)];
   const scheduleRecord = (status, start, end) => {

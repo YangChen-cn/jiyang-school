@@ -1,0 +1,106 @@
+[
+  {
+    "id": "大一上",
+    "start": [0, "08-15"],
+    "end": [0, "12-31"],
+    "activities": [
+      {
+        "id": "hku-ocamp",
+        "name": "Ocamp迎新周",
+        "aliases": ["迎新营", "Ocamp", "迎新夜话"],
+        "start": [0, "08-25"],
+        "end": [0, "09-10"],
+        "window": "8月下旬至9月上旬",
+        "places": "薄扶林老牌舍堂Hall、百周年校园",
+        "source": "世界书/港大/事件/Ocamp迎新与破冰局.yaml",
+        "routePlaces": ["薄扶林老牌舍堂Hall", "Hall Common Room"]
+      },
+      {
+        "id": "hku-high-table",
+        "name": "High Table高桌晚宴",
+        "aliases": ["高桌晚宴", "High Table"],
+        "start": [0, "10-10"],
+        "end": [0, "10-31"],
+        "window": "10月中下旬（以舍堂通知为准）",
+        "places": "薄扶林老牌舍堂Hall、本部大楼与陆佑堂",
+        "source": "世界书/港大/事件/HighTable高桌晚宴.yaml",
+        "routePlaces": ["薄扶林老牌舍堂Hall", "陆佑堂"]
+      },
+      {
+        "id": "hku-reading-week",
+        "name": "期中与Group Project周",
+        "aliases": ["Reading Week", "Group Project", "Midterm", "赶DDL"],
+        "start": [0, "10-14"],
+        "end": [0, "11-25"],
+        "window": "10月中旬至11月下旬",
+        "places": "百周年校园与智华馆、钮鲁诗楼建筑Studio",
+        "source": "世界书/港大/事件/GroupProject与DDL周.yaml",
+        "routePlaces": ["百周年校园与智华馆", "智华馆", "钮鲁诗楼建筑Studio"]
+      },
+      {
+        "id": "hku-holiday-stay",
+        "name": "圣诞跨年与维港夜",
+        "aliases": ["跨年", "圣诞", "维港烟花"],
+        "start": [0, "12-20"],
+        "end": [0, "12-31"],
+        "window": "12月下旬",
+        "places": "铜锣湾与维港夜景、坚尼地城海旁与唐楼",
+        "source": "世界书/港大/事件/维港跨年与暑期留港.yaml",
+        "routePlaces": ["铜锣湾与维港夜景"]
+      }
+    ],
+    "notice": "新生抵港选课、适应全英Lecture与粤语社团环境；在舍堂与智华馆之间寻找最初立足点。"
+  },
+  {
+    "id": "大一下",
+    "start": [1, "01-01"],
+    "end": [1, "05-31"],
+    "activities": [
+      {
+        "id": "hku-superpass",
+        "name": "Hall Superpass与续宿季",
+        "aliases": ["Superpass", "Re-admission", "续宿"],
+        "start": [1, "03-20"],
+        "end": [1, "05-05"],
+        "window": "3月下旬至5月初",
+        "places": "薄扶林老牌舍堂Hall、百周年校园与智华馆",
+        "source": "世界书/港大/事件/Hall续宿与Superpass.yaml",
+        "routePlaces": ["薄扶林老牌舍堂Hall"]
+      }
+    ],
+    "notice": "春季学期节奏加快，舍堂续宿评估与期终大考、暑期实习面试同时逼近。"
+  },
+  {
+    "id": "暑期实习",
+    "start": [1, "06-01"],
+    "end": [1, "08-31"],
+    "activities": [
+      {
+        "id": "hku-summer-stay",
+        "name": "港岛暑期留守与实习",
+        "aliases": ["暑期实习", "Summer Intern", "Summer Sem"],
+        "start": [1, "06-15"],
+        "end": [1, "08-20"],
+        "window": "6月中旬至8月下旬",
+        "places": "中环与兰桂坊、坚尼地城海旁与唐楼",
+        "source": "世界书/港大/事件/维港跨年与暑期留港.yaml",
+        "routePlaces": ["中环与兰桂坊"]
+      }
+    ],
+    "notice": "夏季暴雨与台风季交替，Hall 宿期切换或需在西环续租过渡，留港实习与校园暑研并行。"
+  },
+  {
+    "id": "高年级",
+    "start": [1, "09-01"],
+    "end": [4, "06-30"],
+    "activities": [],
+    "notice": "升入高年级后已摸清港校规则，围绕专业论文、中环秋招春招、Hall老鬼交接或海外交换自由展开。"
+  },
+  {
+    "id": "已毕业",
+    "start": [4, "07-01"],
+    "end": [99, "12-31"],
+    "activities": [],
+    "notice": "已自香港大学毕业，凭 IANG 签注留港工作或开启新阶段；可持校友身份返校。"
+  }
+]

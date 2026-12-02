@@ -24,6 +24,7 @@
 
   // JY_PERIODS_BEGIN
   const JY_PERIODS = [{"id":"高二上","start":[0,"08-01"],"end":[1,"02-20"],"activities":[{"id":"opening","name":"开学周","start":[0,"09-01"],"end":[0,"09-07"],"window":"9月1至7日","places":"教学楼","source":"世界书/事件/开学周.yaml"},{"id":"national","name":"国庆假期","start":[0,"10-01"],"end":[0,"10-07"],"window":"10月1至7日","places":"暨阳站、老城生活圈","source":"世界书/事件/国庆假期.yaml"},{"id":"sports","name":"体育周","start":[0,"10-11"],"end":[0,"10-31"],"window":"10月中下旬","places":"操场、操场器材室","source":"世界书/事件/体育周.yaml"},{"id":"midterm","name":"期中考试","start":[0,"11-01"],"end":[0,"11-10"],"window":"11月上旬","places":"教学楼、图书馆","source":"世界书/事件/期中考试.yaml"},{"id":"hike","name":"远足","start":[0,"11-11"],"end":[0,"11-30"],"window":"11月中下旬","places":"老鹰山","source":"世界书/事件/远足.yaml"},{"id":"new-year","name":"元旦","start":[1,"01-01"],"end":[1,"01-01"],"window":"1月1日前后","places":"教学楼","source":"世界书/事件/元旦.yaml"},{"id":"winter","name":"寒假","start":[1,"01-21"],"end":[1,"02-20"],"window":"1月下旬至2月20日前后","places":"城区与家庭","source":"世界书/事件/寒假.yaml"},{"id":"spring-festival","name":"春节","start":null,"end":null,"window":"农历正月初一","places":"城区与家庭","source":"世界书/事件/寒假.yaml"}],"notice":"报到、日常课业与班级分工逐渐稳定。开学前以返校准备与学校公开安排为主。"},{"id":"高二下","start":[1,"02-21"],"end":[1,"06-30"],"activities":[{"id":"arts","name":"艺术周","start":[1,"04-01"],"end":[1,"04-30"],"window":"4月","places":"音乐教室、礼堂后台","source":"世界书/事件/艺术周.yaml"},{"id":"study-trip","name":"高校研学实践","start":[1,"05-10"],"end":[1,"05-20"],"window":"5月中旬","places":"暨阳站、高铁车厢、浙江大学校园","source":"世界书/事件/高校研学实践.yaml"}],"notice":"春季返校后恢复课业。排练、训练和校外集体活动都按各自的通知与报名安排。"},{"id":"暑假","start":[1,"07-01"],"end":[1,"08-31"],"activities":[{"id":"summer-practice","name":"暑期工读与家教实践","start":[1,"07-01"],"end":[1,"08-15"],"window":"7月至8月中旬","places":"遇见奶茶店、御江湾别墅区、老城居民楼、老鹰山、浣江步道","source":"世界书/事件/暑期工读与家教实践.yaml"}],"notice":"学校按假期开放，查看值班与借阅通知。城内家庭、补课、店铺排班各有安排。"},{"id":"高三上","start":[1,"09-01"],"end":[2,"02-20"],"activities":[{"id":"coming-of-age","name":"高三成人礼与首考誓师","start":[1,"10-20"],"end":[1,"11-10"],"window":"10月下旬至11月上旬，以学校正式通知为准","places":"操场（成人门）、大礼堂、高三教室","source":"世界书/事件/高三成人礼与首考誓师.yaml"}],"notice":"年级可能换教室并公布备考安排。社团与班务的交接由实际负责人确认。"},{"id":"高三下","start":[2,"02-21"],"end":[2,"06-30"],"activities":[{"id":"graduation-night","name":"最后一课与毕业散伙狂欢夜","start":[2,"06-01"],"end":[2,"06-20"],"window":"6月上旬至中旬，高考后按班级组织","places":"高三教室、青悦城大酒楼宴会厅、KTV、浣江步道","source":"世界书/事件/最后一课与毕业散伙狂欢夜.yaml"}],"notice":"复习、报考与毕业手续并行。聚会、录取和去向分别等公开通知或本人确认。"},{"id":"已毕业","start":[2,"07-01"],"end":[99,"12-31"],"notice":"返校需要按访客安排登记。同学各有去向，熟悉的地点也会继续日常营业。","activities":[]}];
+  const HKU_PERIODS = [{"id":"大一上","start":[0,"08-15"],"end":[0,"12-31"],"activities":[{"id":"hku-ocamp","name":"Ocamp迎新周","start":[0,"08-25"],"end":[0,"09-10"],"window":"8月下旬至9月上旬","places":"薄扶林老牌舍堂Hall、百周年校园","source":"世界书/港大/事件/Ocamp迎新与破冰局.yaml"},{"id":"hku-high-table","name":"High Table高桌晚宴","start":[0,"10-10"],"end":[0,"10-31"],"window":"10月中下旬（以舍堂通知为准）","places":"薄扶林老牌舍堂Hall、本部大楼与陆佑堂","source":"世界书/港大/事件/HighTable高桌晚宴.yaml"},{"id":"hku-reading-week","name":"期中与Group Project周","start":[0,"10-14"],"end":[0,"11-25"],"window":"10月中旬至11月下旬","places":"百周年校园与智华馆、钮鲁诗楼建筑Studio","source":"世界书/港大/事件/GroupProject与DDL周.yaml"},{"id":"hku-holiday-stay","name":"圣诞跨年与维港夜","start":[0,"12-20"],"end":[0,"12-31"],"window":"12月下旬","places":"铜锣湾与维港夜景、坚尼地城海旁与唐楼","source":"世界书/港大/事件/维港跨年与暑期留港.yaml"}],"notice":"新生抵港选课、适应全英Lecture与粤语社团环境；在舍堂与智华馆之间寻找最初立足点。"},{"id":"大一下","start":[1,"01-01"],"end":[1,"05-31"],"activities":[{"id":"hku-superpass","name":"Hall Superpass与续宿季","start":[1,"03-20"],"end":[1,"05-05"],"window":"3月下旬至5月初","places":"薄扶林老牌舍堂Hall、百周年校园与智华馆","source":"世界书/港大/事件/Hall续宿与Superpass.yaml"}],"notice":"春季学期节奏加快，舍堂续宿评估与期终大考、暑期实习面试同时逼近。"},{"id":"暑期实习","start":[1,"06-01"],"end":[1,"08-31"],"activities":[{"id":"hku-summer-stay","name":"港岛暑期留守与实习","start":[1,"06-15"],"end":[1,"08-20"],"window":"6月中旬至8月下旬","places":"中环与兰桂坊、坚尼地城海旁与唐楼","source":"世界书/港大/事件/维港跨年与暑期留港.yaml"}],"notice":"夏季暴雨与台风季交替，Hall 宿期切换或需在西环续租过渡，留港实习与校园暑研并行。"},{"id":"高年级","start":[1,"09-01"],"end":[4,"06-30"],"activities":[],"notice":"升入高年级后已摸清港校规则，围绕专业论文、中环秋招春招、Hall老鬼交接或海外交换自由展开。"},{"id":"已毕业","start":[4,"07-01"],"end":[99,"12-31"],"activities":[],"notice":"已自香港大学毕业，凭 IANG 签注留港工作或开启新阶段；可持校友身份返校。"}];
   // JY_PERIODS_END
 
   // JY_CAMPUS_BEGIN
@@ -73,7 +74,7 @@
       post && typeof post.标识 === 'string' && post.标识 && typeof post.标题 === 'string' && typeof post.摘要 === 'string'
     ) : [];
     const isNotice = post => post.渠道 === '公告' || (post.渠道 === '班群' &&
-      /老师|班主任|班长|班委|吴臻臻|慕佳芊|教务|教导处|年级组|体育组|校方|学生会|团委|学校|组织者|负责人/.test(post.来源 || ''));
+      /老师|班主任|班长|班委|吴臻臻|慕佳芊|教务|教导处|年级组|体育组|校方|学生会|团委|学校|组织者|负责人|Tutor|Dr\.|Hall|舍堂|宿生会|Student Union|港大|院方|梁芷澄|周嘉欣|沈砚秋/.test(post.来源 || ''));
     const knownActivity = post => isNotice(post) && activityIds.includes(post.活动标识);
     const dates = post => [campusDate(post.确认开始), campusDate(post.确认结束)];
     const scheduleRecord = (status, start, end) => {
@@ -259,7 +260,27 @@
       {"place": "终南山楼观台", "aliases": ["终南山", "楼观台", "终南隐修地"], "scene": "zhongnan", "notes": ["秦岭松林深处的全真清修地。"]},
       {"place": "青城山丈人洞天", "aliases": ["青城山", "青城丈人峰", "丈人洞天"], "scene": "qingcheng", "notes": ["川西青城山隐雾中的药岭与洞天入口。"]},
       {"place": "西域昆仑祖脉", "aliases": ["昆仑祖脉", "昆仑山", "西域昆仑"], "scene": "kunlun", "notes": ["西域雪岭深处的神州龙脉总枢。"]}
-    ] }
+    ] },
+    {
+      "group": "香港大学校园",
+      "campus": "香港大学",
+      "items": [
+        { "place": "本部大楼与陆佑堂", "aliases": ["本部大楼", "陆佑堂", "Loke Yew Hall", "Main Building", "太古桥"], "scene": "corridor", "notes": ["薄扶林半山红砖钟楼与礼堂大厅，Mooting 与学术讲座集中区。"] },
+        { "place": "百周年校园与智华馆", "aliases": ["百周年校园", "智华馆", "Chi Wah", "郑裕彤楼", "主图书馆", "HKU站", "香港大学站"], "scene": "library", "notes": ["港铁出口直抵之校园中枢；智华馆通宵自习区与讨论室常满。"] },
+        { "place": "钮鲁诗楼建筑Studio", "aliases": ["钮鲁诗楼", "Knowles", "Studio", "建筑学院"], "scene": "arts", "notes": ["深夜常亮台灯与泡沫板模型的建筑系 Studio。"] },
+        { "place": "薄扶林老牌舍堂Hall", "aliases": ["舍堂", "Hall", "Common Room", "Dining Hall", "宵夜档"], "scene": "sports", "notes": ["Ocamp、High Table 与传统舍堂夜谈的核心场域。"] }
+      ]
+    },
+    {
+      "group": "港岛生活圈",
+      "campus": "香港大学",
+      "items": [
+        { "place": "西环石塘咀与茶餐厅", "aliases": ["石塘咀", "茶餐厅", "冰室", "大排档", "熟食中心", "皇后大道西", "山道"], "scene": "tea", "notes": ["香港烟火气最浓的平价宵夜与双语点单冷暖碰撞街头。"] },
+        { "place": "坚尼地城海旁与唐楼", "aliases": ["坚尼地城", "科士街", "旧唐楼", "唐楼", "天台房", "海旁"], "scene": "river", "notes": ["海旁看落日、内地生合租分租旧唐楼与天台吹风处。"] },
+        { "place": "中环与兰桂坊", "aliases": ["中环", "兰桂坊", "半山", "自动扶梯", "罗便臣道", "Soho"], "scene": "east", "notes": ["金融律政写字楼、半山住宅区与夜生活酒吧集中地。"] },
+        { "place": "铜锣湾与维港夜景", "aliases": ["铜锣湾", "时代广场", "SOGO", "诚品", "维港", "维多利亚港", "湾仔"], "scene": "qing", "notes": ["商圈、诚品书店与跨年维港长廊夜风。"] }
+      ]
+    }
   ];
   // JY_MAP_PLACES_END
 
@@ -316,7 +337,12 @@
     '陈芷汀': [40, 60, 80, 90],
     '虞淑婉': [25, 55, 80, 90],
     '云清晏': [20, 50, 80, 90],
-    '谢昭宁': [20, 50, 80, 90]
+    '谢昭宁': [20, 50, 80, 90],
+    '梁芷澄': [20, 50, 80, 90],
+    '周嘉欣': [20, 50, 80, 90],
+    '林清禾': [20, 50, 80, 90],
+    '顾以宁': [20, 45, 75, 90],
+    '沈砚秋': [25, 55, 80, 90]
   };
 
   const PROFILES = {
@@ -330,7 +356,15 @@
     '云清晏': { name: '云清晏', initial: '云', bg: '#1d6b61' },
     '谢昭宁': { name: '谢昭宁', initial: '谢', bg: '#2b5f75' },
     '吴臻臻': { name: 'Zhen_23⚡', initial: 'Z', bg: '#1c1c1e' },
-    'Zhen': { name: 'Zhen_23⚡', initial: 'Z', bg: '#1c1c1e' }
+    'Zhen': { name: 'Zhen_23⚡', initial: 'Z', bg: '#1c1c1e' },
+    '梁芷澄': { name: 'Ashley.L', initial: 'A', bg: '#3c5778' },
+    '周嘉欣': { name: 'Kayan⚡', initial: 'K', bg: '#d16d3b' },
+    '林清禾': { name: '清禾', initial: '禾', bg: '#2e7060' },
+    '顾以宁': { name: 'Vesper.archive', initial: 'V', bg: '#6c4f8c' },
+    '沈砚秋': { name: 'Yanqiu.S', initial: '秋', bg: '#2e5950' },
+    '许浩然': { name: '阿浩', initial: '浩', bg: '#4b6c5c' },
+    '陈子轩': { name: 'Marcus.C', initial: 'M', bg: '#222831' },
+    '叶咏诗': { name: 'Wincy.Y', initial: 'W', bg: '#6e7385' }
   };
 
   const IGNORED_MAP_ALIASES = new Set(['公交站', '高铁站', '复印店', '文印店', '教师办公室']);
@@ -2037,6 +2071,8 @@
     if (footRight) footRight.textContent = brand.footRight;
     if (overlayRoot) {
       overlayRoot.dataset.mapCampus = campus;
+      const mapPic = overlayRoot.querySelector('.jy-map-picture');
+      if (mapPic) mapPic.hidden = campus !== '暨阳中学';
       filterMapPlaces(overlayRoot);
     }
   }
@@ -2294,13 +2330,13 @@
     // 校历、学籍、论坛数据
     const activeCampus = resolveCampus(root);
     const isJiyangCampus = activeCampus === '暨阳中学';
-    const campusPeriods = isJiyangCampus ? JY_PERIODS : [];
+    const campusPeriods = isJiyangCampus ? JY_PERIODS : activeCampus === '香港大学' ? HKU_PERIODS : [];
     const date = sceneValue(root.querySelector('.jy-date')).replaceAll('/', '-');
     const year = campusYear(sceneValue(root.querySelector('[data-start-year]')));
     const academicRaw = sceneValue(root.querySelector('[data-academic]'));
-    const currentPeriod = isJiyangCampus ? campusPeriod(JY_PERIODS, date, year, academicRaw) : null;
+    const currentPeriod = campusPeriods.length ? campusPeriod(campusPeriods, date, year, academicRaw) : null;
     const stageDisplay = root.querySelector('[data-stage-display]');
-    if (stageDisplay) stageDisplay.textContent = (isJiyangCampus ? currentPeriod?.id : academicRaw) || '待确定';
+    if (stageDisplay) stageDisplay.textContent = (campusPeriods.length ? currentPeriod?.id : academicRaw) || '待确定';
 
     const identity = root.querySelector('[data-player-class]');
     if (identity) identity.textContent = (isJiyangCampus ? campusPlayerClass(sceneValue(identity), currentPeriod?.id) : sceneValue(identity)) || '待确定';
@@ -2325,7 +2361,7 @@
 
     const renderCalendar = () => {
       if (!select) return;
-      const period = JY_PERIODS.find(p => p.id === select.value);
+      const period = campusPeriods.find(p => p.id === select.value);
       if (!period) return;
       const ctx = root.querySelector('[data-calendar-context]');
       if (ctx) ctx.textContent = currentPeriod ? '当前学期 · ' + currentPeriod.id : '当前学期未定';
@@ -2372,8 +2408,9 @@
       const holiday = currentPeriod.id === '暑假' || (md >= '01-21' && md <= '02-20') || (md >= '10-01' && md <= '10-07');
       const schedNode = root.querySelector('[data-schedule]');
       if (schedNode) {
-        if (currentPeriod.id === '已毕业') schedNode.textContent = '已毕业。返校先确认访客登记与开放安排。';
-        else if (holiday || day === 0 || day === 6) schedNode.textContent = '周末或预计假期窗口；是否补课、值班和开放，以已公布通知为准。';
+        if (currentPeriod.id === '已毕业') schedNode.textContent = isJiyangCampus ? '已毕业。返校先确认访客登记与开放安排。' : '已毕业。返校或进出校园设施需按校友访客规定登记。';
+        else if (holiday || day === 0 || day === 6) schedNode.textContent = isJiyangCampus ? '周末或预计假期窗口；是否补课、值班和开放，以已公布通知为准。' : '周末或非授课窗口（Public Holiday / Reading Week / Sem Break）；堂食、自习室与 Hall 安排以实际通告为准。';
+        else if (activeCampus === '香港大学') schedNode.textContent = '本科常规教学日；按 Lecture 与 Tutorial 时间表推进，Library 与 Hall 开放状态以当刻公告为准。';
       }
     }
 

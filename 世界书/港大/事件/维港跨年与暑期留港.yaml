@@ -1,0 +1,18 @@
+@@if !!(typeof hkuCampusEvents !== 'undefined' && hkuCampusEvents['hku-holiday-stay']) || !!(typeof hkuCampusEvents !== 'undefined' && hkuCampusEvents['hku-summer-stay'])
+<%_ { const phase = (typeof hkuCampusEvents !== 'undefined' && (hkuCampusEvents['hku-holiday-stay'] || hkuCampusEvents['hku-summer-stay'])); if (phase) { _%>
+维港长假与暑期留港:
+  日程: <%= phase.label %>
+  核心: 本地同学散去后的空城留港日常、实习穿梭与独处契机
+<%_ if (['before', 'window', 'live', 'undated'].includes(phase.kind)) { _%>
+  筹备:
+    - 长假或暑期到来前，多数本地学生回家或出国度假，校内食堂减少开放窗口，留港人员按各自实习与留宿安排行动。
+<%_ } _%>
+<%_ if (['window', 'live', 'undated'].includes(phase.kind)) { _%>
+  现场素材:
+    - 热闹校园陡然空了一半，坚尼地城海旁与铜锣湾霓虹反而把异乡独处的重量照得清清楚楚；正是林清禾偷偷想家、沈砚秋下班独行西半山斜坡、或约上同样没离港的人吹海风逛书店的最佳窗口。
+<%_ } _%>
+<%_ if (['after', 'cancelled', 'window', 'live', 'undated'].includes(phase.kind)) { _%>
+  收尾与重访:
+    - 新学期或返程期临近，把这段只属于留港几人的安静回忆自然收束进后续相处。
+<%_ } _%>
+<%_ } } _%>

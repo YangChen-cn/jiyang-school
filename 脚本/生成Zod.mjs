@@ -46,6 +46,9 @@ const relationship = fs.readFileSync(path.join(here, '关系节奏.js'), 'utf8')
 const periods = JSON.parse(fs.readFileSync(path.join(root, '数据/学期.json'), 'utf8'));
 const periodDates = periods.map(({ id, start, end }) => ({ id, start, end }));
 const activityIds = periods.flatMap(period => (period.activities || []).map(activity => activity.id));
+const hkuPeriods = JSON.parse(fs.readFileSync(path.join(root, '数据/港大学期.json'), 'utf8'));
+const hkuPeriodDates = hkuPeriods.map(({ id, start, end }) => ({ id, start, end }));
+const hkuActivityIds = hkuPeriods.flatMap(period => (period.activities || []).map(activity => activity.id));
 
 const out = [
   IMPORT_LINE,
@@ -57,6 +60,8 @@ const out = [
   relationship,
   `const periodDates = ${JSON.stringify(periodDates)};`,
   `const activityIds = ${JSON.stringify(activityIds)};`,
+  `const hkuPeriodDates = ${JSON.stringify(hkuPeriodDates)};`,
+  `const hkuActivityIds = ${JSON.stringify(hkuActivityIds)};`,
   '',
   '',
   '$(async () => {',
@@ -66,6 +71,7 @@ const out = [
   "    const c = String(st?.世界?.当前校区 || '').trim();",
   "    return c === '暨阳中学' || (!c && Boolean(st?.苏晚棠 || st?.许念安));",
   '  };',
+  '  const isHkuState = (st) => String(st?.世界?.当前校区 || \'\').trim() === \'香港大学\';',
   "  await waitGlobalInitialized('Mvu');",
   '  eventOn(Mvu.events.VARIABLE_UPDATE_STARTED, ({ stat_data }) => {',
   '    if (stat_data && isJiyangState(stat_data)) stat_data.许念安 ??= niananSchema.parse({});',
@@ -78,6 +84,7 @@ const out = [
   '  eventOn(Mvu.events.BEFORE_MESSAGE_UPDATE, ({ variables }) => {',
   '    const state = variables?.stat_data;',
   '    const jiyang = isJiyangState(state);',
+  '    const hku = isHkuState(state);',
   '    if (state && (state.许念安 || jiyang)) {',
   '      const character = niananSchema.safeParse(state.许念安 ?? {});',
   '      if (character.success) state.许念安 = character.data;',
@@ -91,7 +98,7 @@ const out = [
   '    delete state?.剧情?.推进节奏;',
   '    delete state?.剧情?.事件冷却;',
   '    delete state?.剧情?.上次焦点角色;',
-  '    const period = jiyang ? campusPeriod(periodDates, state?.世界?.日期, campusYear(state?.世界?.起始年份), state?.剧情?.学期) : null;',
+  '    const period = jiyang ? campusPeriod(periodDates, state?.世界?.日期, campusYear(state?.世界?.起始年份), state?.剧情?.学期) : hku ? campusPeriod(hkuPeriodDates, state?.世界?.日期, campusYear(state?.世界?.起始年份), state?.剧情?.学期) : null;',
   '    if (period && state?.剧情) state.剧情.学期 = period.id;',
   '    if (state?.剧情?.灵气复苏?.已开启) {',
   '      const toMs = (raw) => {',
@@ -126,7 +133,7 @@ const out = [
   '      if (jiyang) state.主角.班级 = campusPlayerClass(state.主角.班级, period?.id);',
   '    }',
   '    if (!state?.校园) return;',
-  '    state.校园 = normalizeCampus(state.校园, state.世界?.日期, jiyang ? activityIds : []);',
+  '    state.校园 = normalizeCampus(state.校园, state.世界?.日期, jiyang ? activityIds : hku ? hkuActivityIds : []);',
   '    for (const post of [...state.校园.有效公告, ...state.校园.动态流]) {',
   '      if (Array.isArray(post.点赞) || Array.isArray(post.互动)) {',
   '        Object.assign(post, CampusInteractions.parse(post));',

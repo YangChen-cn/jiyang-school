@@ -1,0 +1,19 @@
+@@if !!(typeof hkuCampusEvents !== 'undefined' && hkuCampusEvents['hku-ocamp'])
+<%_ { const phase = typeof hkuCampusEvents !== 'undefined' && hkuCampusEvents['hku-ocamp']; if (phase) { _%>
+Ocamp迎新与破冰局:
+  日程: <%= phase.label %>
+  核心: 舍堂/院系迎新活动与夜宵破冰
+<%_ if (['before', 'window', 'live', 'undated'].includes(phase.kind)) { _%>
+  筹备:
+    - Ocamp 报名与分组多靠学生电邮及本地组爸组妈带领；非必须参加，但不少圈子初印象在此建立。
+<%_ } _%>
+<%_ if (['window', 'live', 'undated'].includes(phase.kind)) { _%>
+  现场素材:
+    - Dem Beat、水战与游戏环节常夹杂大量快速粤语俚语和香港本地典故，本地生起哄极快，普通话新生插不上话容易站到边缘。
+    - 周嘉欣习惯护着落单的新生教规则与点单暗号，陈子轩则喜欢拿“唔识玩”或洋酒规矩当众暗暗拿捏新面孔；也可由<user>自行解围或提前离场。
+<%_ } _%>
+<%_ if (['after', 'cancelled', 'window', 'live', 'undated'].includes(phase.kind)) { _%>
+  收尾与重访:
+    - 迎新结束后常转战石塘咀宵夜档或各自回房；谁真帮忙解围、谁只在旁冷笑，此后都会顺理成章记在相处细节里。
+<%_ } _%>
+<%_ } } _%>

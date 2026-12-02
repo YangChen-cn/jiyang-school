@@ -6,11 +6,12 @@
   var ARCHIVE_PREFIX = 'jy-opening-archive:v1:';
   var LEGACY_ENTRY_NAME = '玩家开局设定';
   var WRITE_LEGACY_WORLDBOOK = false; // 旧版把档案写进世界书；新版改为写 MVU 变量，保留代码路径但默认关闭
-  var GREETING_NAMES = ['开局设定界面', '开学第一天', '慕佳芊', '苏晚棠', '温书语', '沈若微', '许念安', '陈芷汀', '虞淑婉', '云清晏'];
+  var GREETING_NAMES = ['开局设定界面', '开学第一天', '慕佳芊', '苏晚棠', '温书语', '沈若微', '许念安', '陈芷汀', '虞淑婉', '云清晏', '港大报到', '梁芷澄', '周嘉欣', '顾以宁'];
   var CHARACTER_NAMES = ['苏晚棠', '温书语', '沈若微', '许念安', '慕佳芊', '陈芷汀', '虞淑婉'];
+  var HKU_CHARACTER_NAMES = ['梁芷澄', '周嘉欣', '林清禾', '顾以宁', '沈砚秋'];
   /* JY_DLC_NAMES_BEGIN */
   var DLC_ENTRY_NAMES = ["[DLC]灵气复苏总纲与异象日程","[DLC]境界描述","[DLC]破境判定","[DLC]华夏修行界与三教总览","[DLC]世家_钱塘谢氏剑庐","[DLC]世家_西溪葛氏丹霞","[DLC]世家_魔都苏氏水府","[DLC]世家_申城天星钟氏","[DLC]仙宗_南屏法华禅院","[DLC]仙宗_天台赤城洞天","[DLC]仙宗_四明赤水剑宗","[DLC]仙宗_天目灵虚宫","[DLC]仙宗_茅山上清宗","[DLC]仙宗_龙虎山天师府","[DLC]仙宗_终南山楼观台","[DLC]仙宗_青城山丈人洞天","[DLC]仙宗_武当山紫霄宫","[DLC]仙宗_东海蓬莱与崇明归墟","[DLC]仙宗_西域昆仑祖脉","[DLC]老鹰山灵脉与古宗秘藏","云清晏_基础信息","云清晏_性格调色盘","云清晏_NSFW指导","谢昭宁_基础信息","谢昭宁_性格调色盘","谢昭宁_NSFW指导"];
-  var CAMPUS_ENTRY_NAMES = {"jiyang":["[暨阳]世界设定","[暨阳]学校详情","[暨阳]周边街区","[暨阳]地点_高二重点班教室","[暨阳]地点_高二教师办公室（英语组）","[暨阳]地点_操场","[暨阳]地点_图书馆","[暨阳]地点_天台","[暨阳]地点_食堂","[暨阳]地点_小花园","[暨阳]地点_实验楼","[暨阳]地点_行政楼","[暨阳]地点_暨阳路校门口","[暨阳]地点_雄风老商场","[暨阳]地点_KFC与正新鸡排","[暨阳]地点_青悦城","[暨阳]地点_遇见奶茶店","[暨阳]地点_晨光文具复印店","[暨阳]地点_浣江步道","[暨阳]地点_老城生活圈","[暨阳]地点_西施故里与御江湾","[暨阳]地点_城东万风新天地","[暨阳]地点_万达宝龙商圈","[暨阳]地点_老鹰山","[暨阳]地点_暨阳站","[暨阳]地点_操场器材室","[暨阳]地点_音乐教室","[暨阳]地点_礼堂后台","[暨阳]角色速览","[暨阳]苏晚棠_基础信息","[暨阳]苏晚棠_性格调色盘","[暨阳]温书语_基础信息","[暨阳]温书语_性格调色盘","[暨阳]沈若微_基础信息","[暨阳]沈若微_性格调色盘","[暨阳]沈若微_三面性","[暨阳]慕佳芊_基础信息","[暨阳]慕佳芊_性格调色盘","[暨阳]陈芷汀_基础信息","[暨阳]陈芷汀_性格调色盘","[暨阳]虞淑婉_基础信息","[暨阳]虞淑婉_性格调色盘","[暨阳]虞淑婉_NSFW指导","[暨阳]虞淑婉_日常接触","[暨阳]许念安_基础信息","[暨阳]许念安_性格调色盘","[暨阳]吴臻臻_基础信息","[暨阳]凌知夏_基础信息","[暨阳]俞嘉豪_基础信息","[暨阳]苏晚棠_NSFW指导","[暨阳]温书语_NSFW指导","[暨阳]沈若微_NSFW指导","[暨阳]慕佳芊_NSFW指导","[暨阳]陈芷汀_NSFW指导","[暨阳]许念安_NSFW指导","[暨阳]国庆假期","[暨阳]体育周","[暨阳]期中考试","[暨阳]远足","[暨阳]艺术周","[暨阳]寒假","[暨阳]事件_元旦","[暨阳]事件_开学周","[暨阳]老鹰山仙人","[暨阳]万风地库","[暨阳]珍珠局","[暨阳]高校研学实践","[暨阳]暑期工读与家教实践","[暨阳]高三成人礼与首考誓师","[暨阳]最后一课与毕业散伙狂欢夜","[暨阳]时间线_校历"],"hku":[]};
+  var CAMPUS_ENTRY_NAMES = {"jiyang":["[暨阳]世界设定","[暨阳]学校详情","[暨阳]周边街区","[暨阳]地点_高二重点班教室","[暨阳]地点_高二教师办公室（英语组）","[暨阳]地点_操场","[暨阳]地点_图书馆","[暨阳]地点_天台","[暨阳]地点_食堂","[暨阳]地点_小花园","[暨阳]地点_实验楼","[暨阳]地点_行政楼","[暨阳]地点_暨阳路校门口","[暨阳]地点_雄风老商场","[暨阳]地点_KFC与正新鸡排","[暨阳]地点_青悦城","[暨阳]地点_遇见奶茶店","[暨阳]地点_晨光文具复印店","[暨阳]地点_浣江步道","[暨阳]地点_老城生活圈","[暨阳]地点_西施故里与御江湾","[暨阳]地点_城东万风新天地","[暨阳]地点_万达宝龙商圈","[暨阳]地点_老鹰山","[暨阳]地点_暨阳站","[暨阳]地点_操场器材室","[暨阳]地点_音乐教室","[暨阳]地点_礼堂后台","[暨阳]角色速览","[暨阳]苏晚棠_基础信息","[暨阳]苏晚棠_性格调色盘","[暨阳]温书语_基础信息","[暨阳]温书语_性格调色盘","[暨阳]沈若微_基础信息","[暨阳]沈若微_性格调色盘","[暨阳]沈若微_三面性","[暨阳]慕佳芊_基础信息","[暨阳]慕佳芊_性格调色盘","[暨阳]陈芷汀_基础信息","[暨阳]陈芷汀_性格调色盘","[暨阳]虞淑婉_基础信息","[暨阳]虞淑婉_性格调色盘","[暨阳]虞淑婉_NSFW指导","[暨阳]虞淑婉_日常接触","[暨阳]许念安_基础信息","[暨阳]许念安_性格调色盘","[暨阳]吴臻臻_基础信息","[暨阳]凌知夏_基础信息","[暨阳]俞嘉豪_基础信息","[暨阳]苏晚棠_NSFW指导","[暨阳]温书语_NSFW指导","[暨阳]沈若微_NSFW指导","[暨阳]慕佳芊_NSFW指导","[暨阳]陈芷汀_NSFW指导","[暨阳]许念安_NSFW指导","[暨阳]国庆假期","[暨阳]体育周","[暨阳]期中考试","[暨阳]远足","[暨阳]艺术周","[暨阳]寒假","[暨阳]事件_元旦","[暨阳]事件_开学周","[暨阳]老鹰山仙人","[暨阳]万风地库","[暨阳]珍珠局","[暨阳]高校研学实践","[暨阳]暑期工读与家教实践","[暨阳]高三成人礼与首考誓师","[暨阳]最后一课与毕业散伙狂欢夜","[暨阳]时间线_校历"],"hku":["[港大]世界设定","[港大]校内与港漂规则","[港大]校园地点索引","[港大]港岛生活圈索引","[港大]地点_本部大楼与陆佑堂","[港大]地点_百周年校园与智华馆","[港大]地点_钮鲁诗楼建筑Studio","[港大]地点_薄扶林老牌舍堂Hall","[港大]地点_西环石塘咀与茶餐厅","[港大]地点_坚尼地城海旁与唐楼","[港大]地点_中环与兰桂坊","[港大]地点_铜锣湾与维港夜景","[港大]角色速览","[港大]梁芷澄_基础信息","[港大]梁芷澄_性格调色盘","[港大]周嘉欣_基础信息","[港大]周嘉欣_性格调色盘","[港大]林清禾_基础信息","[港大]林清禾_性格调色盘","[港大]顾以宁_基础信息","[港大]顾以宁_性格调色盘","[港大]沈砚秋_基础信息","[港大]沈砚秋_性格调色盘","[港大]陈子轩_基础信息","[港大]许浩然_基础信息","[港大]叶咏诗_基础信息","[港大]梁芷澄_NSFW指导","[港大]周嘉欣_NSFW指导","[港大]林清禾_NSFW指导","[港大]顾以宁_NSFW指导","[港大]沈砚秋_NSFW指导","[港大]Ocamp迎新与破冰局","[港大]HighTable高桌晚宴","[港大]GroupProject与DDL周","[港大]Hall续宿与Superpass","[港大]维港跨年与暑期留港","[港大]校历"]};
   /* JY_DLC_NAMES_END */
   var DEFAULT_CAMPUS = '暨阳中学';
   var CAMPUS_META = {
@@ -30,7 +31,7 @@
       yearHint: '本科入学年份，用来推算港大学期。',
       defaultClass: '香港大学一年级本科生（内地高考生）',
       defaultYear: '2024',
-      ready: false
+      ready: true
     }
   };
   var DEFAULT_FIELDS = {
@@ -48,6 +49,13 @@
     '慕佳芊': '初识',
     '虞淑婉': '师生',
     '许念安': '表面'
+  };
+  var HKU_INITIAL_STAGES = {
+    '梁芷澄': '初识',
+    '周嘉欣': '初识',
+    '林清禾': '初识',
+    '顾以宁': '初识',
+    '沈砚秋': '师生'
   };
   function normalizeOpeningDlcPace(raw) {
     var s = String(raw || '').trim();
@@ -154,6 +162,78 @@
       },
       story: '九月初的第三节课铃声刚响过不久，窗外掠过一阵顺着江风吹来的意外凉意，带着点雨后深山老松林的味道。胸口衣物底下的旧青玉扣似有似无地透出一丝凉意，正此时班主任推开门站上讲台，朝教室后方挥了挥手，身后跟着一名黑发以旧木簪松松挽起、冷清得仿佛跟满屋燥热隔了一层的陌生女生。',
       action: '按住衣襟底下微凉的旧玉扣抬眸望向讲台前走近的转校生，看班主任怎么交代她落座。'
+    },
+    'hku-freshman': {
+      campus: '香港大学',
+      title: '内地高考生赴港报到',
+      offsetYear: 0,
+      mmdd: '09-02',
+      fields: {
+        '年龄': '19岁',
+        '班级或身份': '香港大学一年级本科生（内地高考生）',
+        '家庭背景': '靠省份前排高考成绩获半额学费奖学金来港读书，家里省吃俭用每月转生活费，落地才真正感受到西环租金与港币物价的分量。',
+        '擅长与学业': '数理逻辑与笔试功底扎实，全英教材能啃下，唯独对极快语速的港式粤语和本地社团暗语还在摸索适应。',
+        '重要物品': '香港大学绿色新生学生证、刚充完值的新八达通卡、写了石塘咀便宜茶餐厅路线的便利贴。',
+        '开局心事': '迎新摊位前本地学长姐英粤无缝切梗的热闹场面就在十步开外，有点格格不入，但也绝对不想让人瞧扁了去。',
+        '开场地点': '香港大学 百周年校园广场',
+        '开场时段': '中午（12:15）'
+      },
+      story: '正午湿热的水汽从香港大学站升降机口扑出来，我拖着一只二十八寸行李箱走上百周年校园红色方砖地。前面迎新彩旗底下全是笑闹着讲粤语的本地新生与高年级组爸组妈，身旁几个刚上山的内地同届捏着报到单站在一旁显得有些拘谨。',
+      action: '把八达通装回衬衫口袋，拉着行李箱往百周年广场树荫下的迎新摊位走过去认领宿舍与学院报到处。'
+    },
+    'hku-hall': {
+      campus: '香港大学',
+      title: '老牌 Hall 迎新宵夜',
+      offsetYear: 0,
+      mmdd: '09-05',
+      fields: {
+        '年龄': '19岁',
+        '班级或身份': '香港大学一年级宿生（薄扶林老牌 Hall）',
+        '家庭背景': '咬牙抢进传说中本地传统极浓的老牌舍堂，原本指望靠住宿省一笔西环月租，很快却发现真正的门槛在每天夜里的社交场。',
+        '擅长与学业': '抗压能力强、性格坦诚，喝得了两罐冰啤，正努力学会在老鬼环伺的聚会里不怯场。',
+        '重要物品': '印着 Hall 徽章的新院服卫衣、半打没开封的维他柠檬茶、一串还没记熟大门密码的房门钥匙。',
+        '开局心事': '十一点半 Common Room 又热火朝天喊起听不懂的 Dem Beat 口号，有几个庄员已经端着酒走过来了。',
+        '开场地点': '薄扶林老牌舍堂 Hall Common Room',
+        '开场时段': '夜间（23:20）'
+      },
+      story: '晚上十一点二十分，Hall 公共休息室灯火通明，几张长桌拼在一起堆满烧味外卖盒和冰啤酒罐。本地老鬼拍着桌面用极快的粤语接力讲笑话，角落几个刚住进来的内地新生低着头刷手机插不上一句话，唯有靠门那边的三楼组妈周嘉欣挑眉看了过来。',
+      action: '从冰箱顺手拿两罐冰饮料走过去，坐到空出半截的长凳上同周嘉欣点个头。'
+    },
+    'hku-west': {
+      campus: '香港大学',
+      title: '西环旧唐楼分租港漂',
+      offsetYear: 0,
+      mmdd: '10-14',
+      fields: {
+        '年龄': '20岁',
+        '班级或身份': '香港大学本科生（坚尼地城校外合租）',
+        '家庭背景': '没续上 Hall 宿位后退居坚尼地城科士街老唐楼四楼单间，推开铁窗就能看到电车与街角烧腊铺霓虹。',
+        '擅长与学业': '独自打理衣食租约与修课，已摸清茶餐厅「走甜飞冰」暗号，只对虚情假意的社交圈敬而远之。',
+        '重要物品': '旧唐楼铜钥匙串、随身折叠黑伞、贴满英文文献标记的笔记本电脑。',
+        '开局心事': '刚加完夜班或者下山回来踩着湿漉漉窄楼梯上楼，天台门缝里忽然晃出来一束橘黄台灯光。',
+        '开场地点': '坚尼地城 海旁与科士街唐楼',
+        '开场时段': '深夜（23:50）'
+      },
+      story: '十月中旬夜里海旁吹起微凉咸风，科士街老唐楼楼道里声控灯坏了一半，只有楼梯尽头天台门缝渗出淡淡暖光与咖啡苦香。门口搁着两箱装满胶片和建筑纸筒的旧纸皮箱。',
+      action: '顺着窄楼梯走到顶层停步，轻叩两下虚掩的防盗铁门问一句是不是有人在。'
+    },
+    'hku-moot': {
+      campus: '香港大学',
+      title: '智华馆通宵赶DDL',
+      offsetYear: 0,
+      mmdd: '11-03',
+      fields: {
+        '年龄': '19岁',
+        '班级或身份': '香港大学经管学院本科生',
+        '家庭背景': '同届里少数敢硬刚全英汇报、不想被本地小组组员当免费苦力的内地学生，今晚决定在智华馆通宵把核心逻辑重写一遍。',
+        '擅长与学业': '极擅长数据建模与法商英文检索，眼神清冷笃定，嘴皮子不饶人。',
+        '重要物品': '贴满便利贴的原版 Case Study 讲义、一杯特浓无糖冰美式、刚批完一轮红字批注的 Essay 初稿。',
+        '开局心事': '刚才同组港生又用粤语五分钟拍板塞来最琐碎的附录活；现在凌晨一点智华馆三楼居然还有熟悉身影坐在对面自习灯下。',
+        '开场地点': '百周年校园 智华馆三楼',
+        '开场时段': '凌晨（01:15）'
+      },
+      story: '凌晨一点一刻，智华馆通宵自习区静得只听见空调风声和机械键盘轻敲声。玻璃墙外香港大学站方向已经熄了大半霓虹，斜对面那张靠柱长桌边上亮着一盏小台灯，桌角叠着几本厚法典或经济学原版教材。',
+      action: '端着那杯新买的冰美式轻步走过去，在隔着一个空位的位置拉开椅子放低笔记本电脑。'
     }
   };
 
@@ -197,20 +277,21 @@
     });
     var notice = root.querySelector('[data-campus-notice]');
     if (notice) {
-      if (!meta.ready) {
-        notice.textContent = '「香港大学（HKU）DLC」5位核心女主、薄扶林/港岛场景与港大学期包将于下一阶段合入；当前界面可预览港大档案配置，实际提交请切回「暨阳中学」。';
-        notice.hidden = false;
-      } else {
-        notice.textContent = '';
-        notice.hidden = true;
-      }
+      notice.textContent = '';
+      notice.hidden = true;
     }
+    var curGreeting = getGreetingIndex(root);
+    if (next === '香港大学' && curGreeting < 10) setGreetingIndex(root, 10);
+    else if (next === '暨阳中学' && curGreeting >= 10) setGreetingIndex(root, 1);
     if (!opts || !opts.keepFields) {
       var prevMeta = CAMPUS_META[prev] || CAMPUS_META[DEFAULT_CAMPUS];
       var clsEl = root.querySelector('[data-field="班级或身份"]');
       if (clsEl && (!elementValue(clsEl) || elementValue(clsEl) === prevMeta.defaultClass)) clsEl.value = meta.defaultClass;
       var yearEl = root.querySelector('[data-field="开始年份"]');
       if (yearEl && (!elementValue(yearEl) || elementValue(yearEl) === prevMeta.defaultYear)) yearEl.value = meta.defaultYear;
+      var ageEl = root.querySelector('[data-field="年龄"]');
+      if (next === '香港大学' && ageEl && elementValue(ageEl) === '18岁') ageEl.value = '19岁';
+      else if (next === '暨阳中学' && ageEl && elementValue(ageEl) === '19岁') ageEl.value = '18岁';
     }
     if (next !== '暨阳中学') setDlcEnabled(root, false);
     updateIdPreview(root);
@@ -334,7 +415,10 @@
     if (!tpl) return;
     root.__jyUserEditing = true;
     closePreview(root);
-    var year = campusYear(readField(root, '开始年份') || '2020');
+    var targetCampus = tpl.campus || DEFAULT_CAMPUS;
+    if (getCampus(root) !== targetCampus) setCampus(root, targetCampus);
+    var defaultYear = CAMPUS_META[targetCampus]?.defaultYear || '2020';
+    var year = campusYear(readField(root, '开始年份') || defaultYear);
     var payload = Object.assign({}, tpl.fields, {
       '开场日期': String(year + tpl.offsetYear) + '-' + tpl.mmdd
     });
@@ -462,11 +546,42 @@
         '沈若微': { pos: '最后一排靠墙角落', top: '洗得发白的校服短袖', bottom: '洗得发白的校服长裤', action: '垂眼安静整理抽屉，尽量不惹注意', mood: '克制平静', inner: '新来的同学看起来很安静，挺好。' },
         '云清晏': { pos: '讲台前班主任身侧', top: '洗得规整的暨阳中学白衬衣校服与领结', bottom: '深青校裙与过踝袜鞋', action: '垂眸环视过安静下来的教室，极轻地颔首致意后循过道走下台阶', mood: '疏离清冷，初临红尘的淡静微察', inner: '归元眼散逸在山风里的余韵竟真落进这间寻常教室……红尘烟火原是这般鲜活。' }
       }
+    },
+    10: {
+      date: '2024/09/02', week: '星期一', time: '中午', weather: '晴热', location: '香港大学 百周年校园广场',
+      area: '校园', privacy: '公开', pace: '日常铺垫', semester: '大一上', focus: '群体', schoolEvent: 'Ocamp迎新周',
+      present: {
+        '周嘉欣': { pos: '百周年广场迎新石阶', top: '印着 Hall 徽章的宽松卫衣', bottom: '浅色牛仔热裤与帆布鞋', action: '拿一叠迎新宣传单拍着手，热切地往新上山的内地同学手里塞茶餐厅攻略便利贴', mood: '爽朗热络，带着护新人的架势', inner: '又一批刚落地的师弟妹，可千万别一上来就给石塘咀水吧唬住。' },
+        '林清禾': { pos: '广场摊位旁两步外', top: '浅青棉质衬衫', bottom: '卡其直筒长裤', action: '耳尖微红地攥紧双肩包带子，低头重新核对手机上的课程表', mood: '略微紧绷又暗暗较劲', inner: '早晚有一天，我要让他们再也懒得用那种眼神看过来。' },
+        '梁芷澄': { pos: '上层本部红砖石廊边', top: '象牙白真丝衬衫', bottom: '黑色高腰烟管西裤', action: '怀抱英文法典驻足俯视下方人群半拍，礼貌清淡地停驻目光', mood: '疏离自持、习惯性审视', inner: '今年这批新生里面，倒有几个看着没那么轻易怯场的。' }
+      }
+    },
+    11: {
+      date: '2024/09/06', week: '星期五', time: '傍晚', weather: '晴', location: '香港大学 本部大楼二楼 陆佑堂外走廊',
+      area: '校园', privacy: '半私密', pace: '日常铺垫', semester: '大一上', focus: '梁芷澄', schoolEvent: '无',
+      present: {
+        '梁芷澄': { pos: '红砖拱廊白色罗马柱旁', top: '定制炭黑西装短外套与象牙白真丝衬衫', bottom: '炭黑西装一步裙与低跟皮鞋', action: '拿湿纸巾轻擦刚掐灭女士薄荷烟的指尖，冷淡挑眸看人', mood: '克制疏离，带一丝试探兴致', inner: '敢当着 Law Soc 高年级用普通话反问判例瑕疵……倒算有点骨头。' }
+      }
+    },
+    12: {
+      date: '2024/09/04', week: '星期三', time: '夜间', weather: '闷热', location: '西环石塘咀 街市旧茶餐厅大排档',
+      area: '周边', privacy: '公开', pace: '事件触发', semester: '大一上', focus: '周嘉欣', schoolEvent: 'Ocamp迎新周',
+      present: {
+        '周嘉欣': { pos: '大排档水吧外圆凳旁', top: '灰色 Hall 运动卫衣', bottom: '深色运动短裤与拖鞋', action: '用冰水瓶轻敲收银台替你流利粤语下完单，转手肘碰你示意拼桌', mood: '热烈仗义又带着得意浅笑', inner: '还好撞见得早，第一次点单就差点让伙计甩脸赶出去咯。' }
+      }
+    },
+    13: {
+      date: '2024/09/14', week: '星期六', time: '深夜', weather: '暴雨', location: '坚尼地城 科士街旧唐楼天台房',
+      area: '周边', privacy: '半私密', pace: '事件触发', semester: '大一上', focus: '顾以宁', schoolEvent: '无',
+      present: {
+        '顾以宁': { pos: '旧帆布折叠椅内侧', top: '宽大男款格子衬衫（颈挂胶片机）', bottom: '黑色运动短裤（赤脚）', action: '赤脚用脚尖勾开半掩的铁皮防盗门，把桌角那罐冰美式推过去半寸', mood: '慵懒直率，带着夜猫子式的挑衅笑意', inner: '难得半夜一点还会撞上个看着不那么假惺惺的同类，进来躲个雨也行。' }
+      }
     }
   };
 
   // JY_OPENING_CALENDAR_BEGIN
   const openingPeriods = [{"id":"高二上","start":[0,"08-01"],"end":[1,"02-20"]},{"id":"高二下","start":[1,"02-21"],"end":[1,"06-30"]},{"id":"暑假","start":[1,"07-01"],"end":[1,"08-31"]},{"id":"高三上","start":[1,"09-01"],"end":[2,"02-20"]},{"id":"高三下","start":[2,"02-21"],"end":[2,"06-30"]},{"id":"已毕业","start":[2,"07-01"],"end":[99,"12-31"]}];
+  const hkuOpeningPeriods = [{"id":"大一上","start":[0,"08-15"],"end":[0,"12-31"]},{"id":"大一下","start":[1,"01-01"],"end":[1,"05-31"]},{"id":"暑期实习","start":[1,"06-01"],"end":[1,"08-31"]},{"id":"高年级","start":[1,"09-01"],"end":[4,"06-30"]},{"id":"已毕业","start":[4,"07-01"],"end":[99,"12-31"]}];
   // Shared by the prompt, calendar and MVU. Dates are in the story's local calendar.
   function campusDate(value) {
     const date = typeof value === 'string' ? value.replaceAll('/', '-') : '';
@@ -933,7 +1048,8 @@
     if (scene) {
       var sceneDate = custom ? scene.date : scene.date.replace(/^\d{4}/, String(startYear));
       var date = campusDate(sceneDate);
-      semester = campus === '暨阳中学' ? (campusPeriod(openingPeriods, date, startYear)?.id || '') : '';
+      var periodPool = campus === '暨阳中学' ? openingPeriods : campus === '香港大学' ? hkuOpeningPeriods : [];
+      semester = periodPool.length ? (campusPeriod(periodPool, date, startYear)?.id || '') : '';
       patches.push(['世界.日期', date.replaceAll('-', '/')]);
       patches.push(['世界.星期', date ? '星期' + '日一二三四五六'[new Date(date + 'T12:00:00Z').getUTCDay()] : '']);
       patches.push(['世界.时间段', scene.time]);
@@ -959,12 +1075,14 @@
     patches.push(['主角.家庭背景', formData['家庭背景'] === '未设定' ? '' : formData['家庭背景']]);
     patches.push(['主角.重要物品', parseOpeningItems(formData['重要物品'])]);
 
-    if (scene && campus === '暨阳中学') {
-      CHARACTER_NAMES.forEach(function (name) {
+    if (scene && (campus === '暨阳中学' || campus === '香港大学')) {
+      var targetChars = campus === '香港大学' ? HKU_CHARACTER_NAMES : CHARACTER_NAMES;
+      var targetStages = campus === '香港大学' ? HKU_INITIAL_STAGES : INITIAL_STAGES;
+      targetChars.forEach(function (name) {
         var present = scene.present ? scene.present[name] : null;
         patches.push([name + '.是否在场', !!present]);
         patches.push([name + '.好感度', 0]);
-        patches.push([name + '.关系阶段', INITIAL_STAGES[name] || '']);
+        patches.push([name + '.关系阶段', targetStages[name] || '']);
         patches.push([name + '.NSFW', false]);
         patches.push([name + '.当前上装', present ? present.top : '']);
         patches.push([name + '.当前下装', present ? present.bottom : '']);
@@ -972,11 +1090,11 @@
         patches.push([name + '.动作', present ? present.action : '']);
         patches.push([name + '.心情', present ? present.mood : '']);
         patches.push([name + '.内心独白', present ? present.inner : '']);
-        if (name === '沈若微') {
+        if (campus === '暨阳中学' && name === '沈若微') {
           patches.push(['沈若微.信任度', 0]);
           patches.push(['沈若微.触发家庭话题', false]);
         }
-        if (name === '许念安') patches.push(['许念安.控制欲', 0]);
+        if (campus === '暨阳中学' && name === '许念安') patches.push(['许念安.控制欲', 0]);
       });
     }
     return patches;
@@ -1127,13 +1245,11 @@
     var opts = options || {};
     var campus = CAMPUS_META[opts.campus] ? opts.campus : DEFAULT_CAMPUS;
     if (campus === '暨阳中学') {
-      CHARACTER_NAMES.forEach(function (name) {
-        next.stat_data[name] = next.stat_data[name] || {};
-      });
-    } else {
-      CHARACTER_NAMES.forEach(function (name) {
-        delete next.stat_data[name];
-      });
+      CHARACTER_NAMES.forEach(function (name) { next.stat_data[name] = next.stat_data[name] || {}; });
+      HKU_CHARACTER_NAMES.forEach(function (name) { delete next.stat_data[name]; });
+    } else if (campus === '香港大学') {
+      HKU_CHARACTER_NAMES.forEach(function (name) { next.stat_data[name] = next.stat_data[name] || {}; });
+      CHARACTER_NAMES.forEach(function (name) { delete next.stat_data[name]; });
     }
     for (var pair of buildMvuPatches(formData, mode, scene, { campus: campus })) {
       if (await api.setMvuVariable(next, pair[0], pair[1], { reason: '玩家开局设定' }) === false) {
@@ -1393,6 +1509,8 @@
       if (confirmBtn) confirmBtn.disabled = false;
       closePreview(root);
     } else {
+      if (index >= 10) setCampus(root, '香港大学', { keepFields: true });
+      else if (index >= 1) setCampus(root, '暨阳中学', { keepFields: true });
       setDlcEnabled(root, index === 9);
       if (root.getAttribute('data-opening-state') !== 'editing') {
         root.setAttribute('data-opening-state', 'editing');

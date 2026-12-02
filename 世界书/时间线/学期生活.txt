@@ -48,7 +48,7 @@ function normalizeCampus(value, today, activityIds) {
     post && typeof post.标识 === 'string' && post.标识 && typeof post.标题 === 'string' && typeof post.摘要 === 'string'
   ) : [];
   const isNotice = post => post.渠道 === '公告' || (post.渠道 === '班群' &&
-    /老师|班主任|班长|班委|吴臻臻|慕佳芊|教务|教导处|年级组|体育组|校方|学生会|团委|学校|组织者|负责人/.test(post.来源 || ''));
+    /老师|班主任|班长|班委|吴臻臻|慕佳芊|教务|教导处|年级组|体育组|校方|学生会|团委|学校|组织者|负责人|Tutor|Dr\.|Hall|舍堂|宿生会|Student Union|港大|院方|梁芷澄|周嘉欣|沈砚秋/.test(post.来源 || ''));
   const knownActivity = post => isNotice(post) && activityIds.includes(post.活动标识);
   const dates = post => [campusDate(post.确认开始), campusDate(post.确认结束)];
   const scheduleRecord = (status, start, end) => {
@@ -153,14 +153,21 @@ function campusRoutes(periods, state) {
 }
 
 const jyPeriods = [{"id":"高二上","start":[0,"08-01"],"end":[1,"02-20"],"activities":[{"id":"opening","name":"开学周","start":[0,"09-01"],"end":[0,"09-07"],"routePlaces":["高二重点班教室","重点班教室"],"entry":"[暨阳]事件_开学周"},{"id":"national","name":"国庆假期","start":[0,"10-01"],"end":[0,"10-07"],"entry":"[暨阳]国庆假期"},{"id":"sports","name":"体育周","start":[0,"10-11"],"end":[0,"10-31"],"routePlaces":["操场","暨阳中学操场","操场器材室"],"entry":"[暨阳]体育周"},{"id":"midterm","name":"期中考试","start":[0,"11-01"],"end":[0,"11-10"],"entry":"[暨阳]期中考试"},{"id":"hike","name":"远足","start":[0,"11-11"],"end":[0,"11-30"],"routePlaces":["老鹰山远足集合点","老鹰山远足签到点"],"entry":"[暨阳]远足"},{"id":"new-year","name":"元旦","start":[1,"01-01"],"end":[1,"01-01"],"entry":"[暨阳]事件_元旦"},{"id":"winter","name":"寒假","start":[1,"01-21"],"end":[1,"02-20"],"entry":"[暨阳]寒假"},{"id":"spring-festival","name":"春节","start":null,"end":null,"entry":"[暨阳]寒假"}],"notice":"报到、日常课业与班级分工逐渐稳定。开学前以返校准备与学校公开安排为主。"},{"id":"高二下","start":[1,"02-21"],"end":[1,"06-30"],"activities":[{"id":"arts","name":"艺术周","start":[1,"04-01"],"end":[1,"04-30"],"routePlaces":["音乐教室","礼堂后台","大礼堂"],"entry":"[暨阳]艺术周"},{"id":"study-trip","name":"高校研学实践","start":[1,"05-10"],"end":[1,"05-20"],"routePlaces":["浙江大学校园","浙江大学紫金港校区","浙江大学之江校区"],"entry":"[暨阳]高校研学实践"}],"notice":"春季返校后恢复课业。排练、训练和校外集体活动都按各自的通知与报名安排。"},{"id":"暑假","start":[1,"07-01"],"end":[1,"08-31"],"activities":[{"id":"summer-practice","name":"暑期工读与家教实践","start":[1,"07-01"],"end":[1,"08-15"],"routePlaces":["遇见奶茶店"],"entry":"[暨阳]暑期工读与家教实践"}],"notice":"学校按假期开放，查看值班与借阅通知。城内家庭、补课、店铺排班各有安排。"},{"id":"高三上","start":[1,"09-01"],"end":[2,"02-20"],"activities":[{"id":"coming-of-age","name":"高三成人礼与首考誓师","aliases":["十八岁成人礼与首考誓师"],"start":[1,"10-20"],"end":[1,"11-10"],"routePlaces":["成人门","成人礼签到处"],"entry":"[暨阳]高三成人礼与首考誓师"}],"notice":"年级可能换教室并公布备考安排。社团与班务的交接由实际负责人确认。"},{"id":"高三下","start":[2,"02-21"],"end":[2,"06-30"],"activities":[{"id":"graduation-night","name":"最后一课与毕业散伙狂欢夜","start":[2,"06-01"],"end":[2,"06-20"],"routePlaces":["青悦城大酒楼宴会厅"],"entry":"[暨阳]最后一课与毕业散伙狂欢夜"}],"notice":"复习、报考与毕业手续并行。聚会、录取和去向分别等公开通知或本人确认。"},{"id":"已毕业","start":[2,"07-01"],"end":[99,"12-31"],"notice":"返校需要按访客安排登记。同学各有去向，熟悉的地点也会继续日常营业。","activities":[]}];
+const hkuPeriods = [{"id":"大一上","start":[0,"08-15"],"end":[0,"12-31"],"activities":[{"id":"hku-ocamp","name":"Ocamp迎新周","aliases":["迎新营","Ocamp","迎新夜话"],"start":[0,"08-25"],"end":[0,"09-10"],"routePlaces":["薄扶林老牌舍堂Hall","Hall Common Room"],"entry":"[港大]Ocamp迎新与破冰局"},{"id":"hku-high-table","name":"High Table高桌晚宴","aliases":["高桌晚宴","High Table"],"start":[0,"10-10"],"end":[0,"10-31"],"routePlaces":["薄扶林老牌舍堂Hall","陆佑堂"],"entry":"[港大]HighTable高桌晚宴"},{"id":"hku-reading-week","name":"期中与Group Project周","aliases":["Reading Week","Group Project","Midterm","赶DDL"],"start":[0,"10-14"],"end":[0,"11-25"],"routePlaces":["百周年校园与智华馆","智华馆","钮鲁诗楼建筑Studio"],"entry":"[港大]GroupProject与DDL周"},{"id":"hku-holiday-stay","name":"圣诞跨年与维港夜","aliases":["跨年","圣诞","维港烟花"],"start":[0,"12-20"],"end":[0,"12-31"],"routePlaces":["铜锣湾与维港夜景"],"entry":"[港大]维港跨年与暑期留港"}],"notice":"新生抵港选课、适应全英Lecture与粤语社团环境；在舍堂与智华馆之间寻找最初立足点。"},{"id":"大一下","start":[1,"01-01"],"end":[1,"05-31"],"activities":[{"id":"hku-superpass","name":"Hall Superpass与续宿季","aliases":["Superpass","Re-admission","续宿"],"start":[1,"03-20"],"end":[1,"05-05"],"routePlaces":["薄扶林老牌舍堂Hall"],"entry":"[港大]Hall续宿与Superpass"}],"notice":"春季学期节奏加快，舍堂续宿评估与期终大考、暑期实习面试同时逼近。"},{"id":"暑期实习","start":[1,"06-01"],"end":[1,"08-31"],"activities":[{"id":"hku-summer-stay","name":"港岛暑期留守与实习","aliases":["暑期实习","Summer Intern","Summer Sem"],"start":[1,"06-15"],"end":[1,"08-20"],"routePlaces":["中环与兰桂坊"],"entry":"[港大]维港跨年与暑期留港"}],"notice":"夏季暴雨与台风季交替，Hall 宿期切换或需在西环续租过渡，留港实习与校园暑研并行。"},{"id":"高年级","start":[1,"09-01"],"end":[4,"06-30"],"activities":[],"notice":"升入高年级后已摸清港校规则，围绕专业论文、中环秋招春招、Hall老鬼交接或海外交换自由展开。"},{"id":"已毕业","start":[4,"07-01"],"end":[99,"12-31"],"activities":[],"notice":"已自香港大学毕业，凭 IANG 签注留港工作或开启新阶段；可持校友身份返校。"}];
 const jyState = getvar('stat_data', { defaults: {} }) || {};
 const jyCampus = String(jyState.世界?.当前校区 || '').trim() || (jyState.苏晚棠 ? '暨阳中学' : '');
 const jyRoute = jyCampus === '暨阳中学' ? campusRoutes(jyPeriods, jyState) : { phases: {}, activate: '', period: null };
+const hkuRoute = jyCampus === '香港大学' ? campusRoutes(hkuPeriods, jyState) : { phases: {}, activate: '', period: null };
 define('jyCampusEvents', jyRoute.phases);
+define('hkuCampusEvents', hkuRoute.phases);
 if (jyRoute.activate) await activewi(charLoreBook, jyRoute.activate, true);
+if (hkuRoute.activate) await activewi(charLoreBook, hkuRoute.activate, true);
 if (jyCampus === '暨阳中学' && jyRoute.period) {
 _%>
 当前生活阶段：<%= jyRoute.period.id %>。<%= jyRoute.period.notice %>
 人物档案中的年龄、年级和教职是开局资料。后续称谓按实际年级、升学、教职变动和毕业经历；生日未知时沿用已确认年龄或使用阶段称呼。亲友到场和年龄均不能从成年仪式本身推定。
 个人邀约、家长是否到场、信件、陪同与去向，以各自实际安排、已发生的事和双方选择为准。校园动态涉及既有剧情时，只引用已经公开的事实；角色可通过朋友圈、班群或传闻自然了解公开动态与校园八卦，私密独处未公开的经历严禁无端知晓。
+<%_ } else if (jyCampus === '香港大学' && hkuRoute.period) { _%>
+当前港大学年阶段：<%= hkuRoute.period.id %>。<%= hkuRoute.period.notice %>
+个人邀约、同组分工、舍堂续宿结果与实习去向均以剧情实际发生与双方选择为准。校园论坛/IG 传闻只引用已公开事态，未公开私下往来或独处严禁角色无端知晓。
 <%_ } } _%>

@@ -26,18 +26,22 @@ if not places_match:
 groups = json.loads(places_match.group(1))
 
 places = []
+jiyang_places = set()
 for group in groups:
     is_dlc = group.get('dlc', False)
+    campus = group.get('campus', '暨阳中学')
     for item in group.get('items', []):
         name = item['place']
         aliases = item.get('aliases', [])
         key = item['scene']
         places.append([name, aliases, key, is_dlc])
+        if not is_dlc and campus == '暨阳中学':
+            jiyang_places.add(name)
         if key not in photos:
             raise ValueError(f'地点没有可用图片：{name}')
 
 expected = {path.stem for path in (root / '世界书/地理/地点').glob('*.yaml')}
-covered = {place[0] for place in places if not place[3]}
+covered = jiyang_places
 if len({place[0] for place in places}) != len(places):
     raise ValueError('地点名称重复')
 if expected != covered:

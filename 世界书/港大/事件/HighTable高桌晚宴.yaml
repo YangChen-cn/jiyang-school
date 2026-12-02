@@ -1,0 +1,19 @@
+@@if !!(typeof hkuCampusEvents !== 'undefined' && hkuCampusEvents['hku-high-table'])
+<%_ { const phase = typeof hkuCampusEvents !== 'undefined' && hkuCampusEvents['hku-high-table']; if (phase) { _%>
+High Table高桌晚宴:
+  日程: <%= phase.label %>
+  核心: 黑袍正装晚宴与传统学院礼仪局
+<%_ if (['before', 'window', 'live', 'undated'].includes(phase.kind)) { _%>
+  筹备:
+    - 需准备深色正装与校袍（Green Gown / Hall Gown），出席与着装要求以舍堂或学院邮件为准。
+<%_ } _%>
+<%_ if (['window', 'live', 'undated'].includes(phase.kind)) { _%>
+  现场素材:
+    - 长桌西餐配拉丁祷词与英粤双语敬酒社交，名校本地生与外籍交换生寒暄自如，初来的内地生稍有拘谨便容易被旁座投来审视目光。
+    - 席间常见梁芷澄维持得体法学院精英社交面具，或顾以宁偷溜到侧廊吹风吐槽这套繁文缛节。
+<%_ } _%>
+<%_ if (['after', 'cancelled', 'window', 'live', 'undated'].includes(phase.kind)) { _%>
+  收尾与重访:
+    - 晚宴散席后众人脱掉黑袍站在本部红砖阶梯或去中环喝一杯，脱去正式场合的伪装后最适合私下交谈。
+<%_ } _%>
+<%_ } } _%>
