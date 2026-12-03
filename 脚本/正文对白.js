@@ -42,9 +42,14 @@
     '芷汀': '陈芷汀', '虞校长': '虞淑婉', '校长': '虞淑婉', '淑婉': '虞淑婉',
     '清晏': '云清晏', '圣女': '云清晏', '云圣女': '云清晏', '云师姐': '云清晏',
     '昭宁': '谢昭宁', '谢大小姐': '谢昭宁', '剑庐小公主': '谢昭宁',
-    '芷澄': '梁芷澄', '嘉欣': '周嘉欣', '清禾': '林清禾',
-    '以宁': '顾以宁', '砚秋': '沈砚秋', '沈老师': '沈砚秋',
-    '咏诗': '叶咏诗', '阿浩': '许浩然', '子轩': '陈子轩',
+    '芷澄': '梁芷澄', 'Ashley': '梁芷澄',
+    '嘉欣': '周嘉欣', 'Kayan': '周嘉欣',
+    '清禾': '林清禾', 'Qinghe': '林清禾',
+    '以宁': '顾以宁', 'Vesper': '顾以宁',
+    '砚秋': '沈砚秋', '沈老师': '沈砚秋', '沈博士': '沈砚秋', 'Dr. Shum': '沈砚秋', 'Yanqiu': '沈砚秋',
+    '咏诗': '叶咏诗', 'Wincy': '叶咏诗',
+    '阿浩': '许浩然', '浩然': '许浩然',
+    '子轩': '陈子轩', 'Marcus': '陈子轩',
   };
   const PLAYER_ALIASES = new Set(['主角', '玩家', 'user', '我', '你']);
   const CHARACTER_TONES = {
@@ -59,6 +64,14 @@
     '谢昭宁': { ink: '#2b5f75', edge: '#b8d3de', bg: '#f4f9fc' },
     '吴臻臻': { ink: '#3b4b5c', edge: '#c3cdd6', bg: '#f6f8fa' },
     '俞嘉豪': { ink: '#6f6653', edge: '#dbd3c3', bg: '#faf8f4' },
+    '梁芷澄': { ink: '#3b5278', edge: '#c2cde0', bg: '#f6f8fc' },
+    '周嘉欣': { ink: '#c96235', edge: '#ecc8b5', bg: '#fff8f4' },
+    '林清禾': { ink: '#2e7060', edge: '#bedbd3', bg: '#f5fbf9' },
+    '顾以宁': { ink: '#68488c', edge: '#d3c2e6', bg: '#faf7fd' },
+    '沈砚秋': { ink: '#2b5954', edge: '#bdd6d2', bg: '#f5faf9' },
+    '许浩然': { ink: '#46695a', edge: '#c5d8cf', bg: '#f6faf8' },
+    '陈子轩': { ink: '#3c4354', edge: '#c8cdd8', bg: '#f7f8fb' },
+    '叶咏诗': { ink: '#5f6478', edge: '#cfd2de', bg: '#f8f8fc' },
   };
   function canonicalName(name) {
     return Object.hasOwn(defaults, name) ? name : (nameAliases[name] || name);
@@ -150,7 +163,7 @@
     const match = placeAliases.find(entry => isCurrentStage(entry) && value === entry[0])
       || placeAliases.find(entry => isCurrentStage(entry) && entry[0].length >= 3 && value.includes(entry[0]));
     const photo = match && scenes.photos[match[1]];
-    const metaText = [state?.世界?.时段, state?.世界?.天气]
+    const metaText = [state?.世界?.时间段 || state?.世界?.时段, state?.世界?.天气]
       .map(v => (typeof v === 'string' ? v.trim() : ''))
       .filter(Boolean)
       .join(' · ');
