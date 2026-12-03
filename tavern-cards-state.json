@@ -4889,6 +4889,178 @@
           "prevent_outgoing": true,
           "delay_until": null
         }
+      },
+      "[港大]兰桂坊后巷与VIP暗角": {
+        "path": "世界书/港大/事件/兰桂坊后巷与VIP暗角.yaml",
+        "keywords": [
+          "兰桂坊",
+          "云咸街",
+          "德己立街",
+          "酒吧后巷",
+          "VIP卡座",
+          "洗手间走廊",
+          "包厢暗角",
+          "King's Cup",
+          "国王游戏",
+          "微醺局"
+        ],
+        "abstract": "港大夜色探索：兰桂坊后巷与VIP暗角荷尔蒙撞破、大尺度国王游戏及顾以宁/梁芷澄微醺擦火",
+        "uid": 245,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "兰桂坊",
+            "云咸街",
+            "德己立街",
+            "酒吧后巷",
+            "VIP卡座",
+            "洗手间走廊",
+            "包厢暗角",
+            "King's Cup",
+            "国王游戏",
+            "微醺局"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 143
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]唐楼薄墙夜声与天台湿身": {
+        "path": "世界书/港大/事件/唐楼薄墙夜声与天台湿身.yaml",
+        "keywords": [
+          "科士街",
+          "唐楼",
+          "劏房",
+          "薄墙",
+          "隔音",
+          "隔壁",
+          "天台暗房",
+          "红灯暗房",
+          "浑身湿透",
+          "暴雨避雨"
+        ],
+        "abstract": "港大夜色探索：科士街旧唐楼薄墙深夜隔音张力、林清禾同室羞窘与顾以宁天台红灯暗房湿身擦火",
+        "uid": 246,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "科士街",
+            "唐楼",
+            "劏房",
+            "薄墙",
+            "隔音",
+            "隔壁",
+            "天台暗房",
+            "红灯暗房",
+            "浑身湿透",
+            "暴雨避雨"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 144
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]舍堂混宿层深夜暗流": {
+        "path": "世界书/港大/事件/舍堂混宿层深夜暗流.yaml",
+        "keywords": [
+          "混宿",
+          "Pantry",
+          "茶水间",
+          "洗衣房",
+          "消防梯",
+          "楼梯间",
+          "冲完凉",
+          "刚洗完澡",
+          "深夜洗衣房",
+          "混宿走廊"
+        ],
+        "abstract": "港大夜色探索：薄扶林舍堂混宿楼层深夜消防梯/Pantry撞破与周嘉欣浴后球衣偶遇、窄床禁声缠绵",
+        "uid": 247,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "混宿",
+            "Pantry",
+            "茶水间",
+            "洗衣房",
+            "消防梯",
+            "楼梯间",
+            "冲完凉",
+            "刚洗完澡",
+            "深夜洗衣房",
+            "混宿走廊"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 145
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]半山夜雨与禁果温室": {
+        "path": "世界书/港大/事件/半山夜雨与禁果温室.yaml",
+        "keywords": [
+          "般咸道",
+          "罗便臣道",
+          "旧洋楼",
+          "更衣室",
+          "后台休息室",
+          "后背拉链",
+          "卡住的拉链",
+          "淋湿",
+          "湿衬衫",
+          "落地窗"
+        ],
+        "abstract": "港大夜色探索：沈砚秋半山夜雨湿衣旧洋楼禁果越界与梁芷澄更衣间卡扣拉链、高层落地窗失控",
+        "uid": 248,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "般咸道",
+            "罗便臣道",
+            "旧洋楼",
+            "更衣室",
+            "后台休息室",
+            "后背拉链",
+            "卡住的拉链",
+            "淋湿",
+            "湿衬衫",
+            "落地窗"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 146
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
       }
     },
     "MVU": {

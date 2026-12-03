@@ -378,9 +378,14 @@
 
       <section class="jy-tab-panel" data-tab-panel="quests" data-active="false">
         <div class="jy-quest-head">
-          <p class="jy-page-note" data-quest-intro>当前舞台可自由触发的人物暗线与城市支线，点击即可将行动草稿填入输入框（不会自动发送）。</p>
+          <p class="jy-page-note" data-quest-intro>当前舞台可自由触发的人物暗线、城市支线与夜色探索，点击即可将行动草稿填入输入框（不会自动发送）。</p>
+          <div class="jy-quest-toolbar" data-quest-filters role="group" aria-label="奇遇类型筛选">
+            <button type="button" class="jy-quest-pill" data-quest-filter="all" aria-pressed="true">全部线索</button>
+            <button type="button" class="jy-quest-pill" data-quest-filter="story" aria-pressed="false">人物与风物</button>
+            <button type="button" class="jy-quest-pill jy-quest-pill-night" data-quest-filter="night" aria-pressed="false">夜色暗涌 ♥</button>
+          </div>
         </div>
-        <div class="jy-quest-grid" data-quest-list></div>
+        <div class="jy-quest-grid" data-quest-list data-quest-view="all"></div>
       </section>
     </div>
 

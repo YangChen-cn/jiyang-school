@@ -448,11 +448,13 @@ function checkRetiredCharacter(write) {
 for (const alias of ['老鹰山仙人','听风亭','旧值守屋','周伯','山路旧照']) assert.ok(manifest.entryManifest.事件['[暨阳]老鹰山仙人'].strategy.keys.includes(alias));
 assert.ok(!manifest.entryManifest.事件['[暨阳]远足'].strategy.keys.includes('老鹰山'));
 const eventEntries = Object.values(manifest.entryManifest.事件);
-assert.equal(eventEntries.length, 31);
+assert.equal(eventEntries.length, 35);
 for (const side of [
   '[暨阳]万风地库', '[暨阳]珍珠局',
   '[港大]半山夜梯与大状家宴', '[港大]深水埗冰室危局', '[港大]西环黑中介与回南天惊魂',
   '[港大]天台暗房与废墟夜拍', '[港大]西半山红笔与评教风波', '[港大]兰桂坊暗流与北上周末',
+  '[港大]兰桂坊后巷与VIP暗角', '[港大]唐楼薄墙夜声与天台湿身',
+  '[港大]舍堂混宿层深夜暗流', '[港大]半山夜雨与禁果温室',
 ]) {
   const entry = manifest.entryManifest.事件[side];
   assert.ok(entry && entry.enabled === false && entry.strategy.scan_depth === 2);
@@ -515,6 +517,43 @@ const garageCommitted = ejs.render(garageBody, {
 });
 assert.match(garageCommitted, /地库日常/);
 assert.doesNotMatch(garageCommitted, /暗角车震|呻吟|胸衣|内裤/);
+const evalHkuNightEntry = (entryName, vars, message, previous = '') => {
+  if (!matchesWorldbookKey(entryName, message, previous)) return { matched: false, allowed: false, body: '' };
+  const lines = worldbookByName.get(entryName).content.split('\n');
+  const gate = lines[0];
+  assert.match(gate, /^@@if /);
+  const getvar = (k, opts) => Object.hasOwn(vars, k) ? vars[k] : (opts?.defaults ?? '');
+  const allowed = ejs.render('<%- !!(' + gate.slice(5) + ') %>', { lastUserMessage: message, getvar }) === 'true';
+  const body = allowed ? ejs.render(lines.slice(1).join('\n'), { lastUserMessage: message, getvar }).trim() : '';
+  return { matched: true, allowed, body };
+};
+{
+  const hkuDayClass = { 'stat_data.世界.当前校区': '香港大学', 'stat_data.世界.当前位置': '百周年校园讲堂', 'stat_data.世界.时间段': '上午' };
+  assert.equal(evalHkuNightEntry('[港大]兰桂坊后巷与VIP暗角', hkuDayClass, '课间听同学聊起兰桂坊的酒价').allowed, false);
+  assert.equal(evalHkuNightEntry('[港大]唐楼薄墙夜声与天台湿身', hkuDayClass, '上午路过坚尼地城唐楼底商买面包').allowed, false);
+  assert.equal(evalHkuNightEntry('[港大]舍堂混宿层深夜暗流', hkuDayClass, '上午去洗衣房拿干衣服').allowed, false);
+  assert.equal(evalHkuNightEntry('[港大]半山夜雨与禁果温室', hkuDayClass, '上午经过般咸道去上课').allowed, false);
+  assert.equal(evalHkuNightEntry('[港大]兰桂坊后巷与VIP暗角', { 'stat_data.世界.当前校区': '暨阳中学', 'stat_data.世界.当前位置': '兰桂坊清吧', 'stat_data.世界.时间段': '深夜' }, '深夜去中环兰桂坊的酒吧后巷与VIP卡座暗角转转').allowed, false);
+
+  const lkfLow = evalHkuNightEntry('[港大]兰桂坊后巷与VIP暗角', { 'stat_data.世界.当前校区': '香港大学', 'stat_data.世界.当前位置': '中环', 'stat_data.世界.时间段': '深夜', 'stat_data.顾以宁.好感度': 20, 'stat_data.梁芷澄.好感度': 60 }, '深夜去中环兰桂坊的酒吧后巷与VIP卡座暗角转转，看看微醺局里有什么动静。');
+  assert.equal(lkfLow.allowed, true);
+  assert.match(lkfLow.body, /不与<user>发生越界[\s\S]*试探期边缘擦火/);
+  const lkfHigh = evalHkuNightEntry('[港大]兰桂坊后巷与VIP暗角', { 'stat_data.世界.当前校区': '香港大学', 'stat_data.世界.当前位置': '兰桂坊清吧', 'stat_data.世界.时间段': '深夜', 'stat_data.顾以宁.好感度': 45, 'stat_data.梁芷澄.好感度': 82 }, '推门去酒吧后巷透气');
+  assert.equal(lkfHigh.allowed, true);
+  assert.match(lkfHigh.body, /顾以宁（已入暧昧推拉，好感 45）[\s\S]*梁芷澄（已入动容，好感 82）/);
+
+  const tanglouHit = evalHkuNightEntry('[港大]唐楼薄墙夜声与天台湿身', { 'stat_data.世界.当前校区': '香港大学', 'stat_data.世界.当前位置': '科士街唐楼', 'stat_data.世界.时间段': '深夜', 'stat_data.林清禾.好感度': 60, 'stat_data.顾以宁.好感度': 48 }, '深夜冒雨去坚尼地城科士街唐楼与天台红灯暗房避雨，听听薄墙隔壁的动静。');
+  assert.equal(tanglouHit.allowed, true);
+  assert.match(tanglouHit.body, /互相依赖期边缘张力[\s\S]*顾以宁擦火分支/);
+
+  const hallHit = evalHkuNightEntry('[港大]舍堂混宿层深夜暗流', { 'stat_data.世界.当前校区': '香港大学', 'stat_data.世界.当前位置': '薄扶林舍堂', 'stat_data.世界.时间段': '深夜', 'stat_data.周嘉欣.好感度': 65 }, '凌晨去薄扶林舍堂混宿走廊、Pantry茶水间与深夜洗衣房转转。');
+  assert.equal(hallHit.allowed, true);
+  assert.match(hallHit.body, /消防梯与暗灯Pantry撞破[\s\S]*洗衣房躲人擦火/);
+
+  const midLevelsHit = evalHkuNightEntry('[港大]半山夜雨与禁果温室', { 'stat_data.世界.当前校区': '香港大学', 'stat_data.世界.当前位置': '西半山', 'stat_data.世界.时间段': '夜晚', 'stat_data.沈砚秋.好感度': 58, 'stat_data.梁芷澄.好感度': 55 }, '傍晚夜雨时分去西半山般咸道旧洋楼避雨，或留意陆佑堂后台更衣室的动静。');
+  assert.equal(midLevelsHit.allowed, true);
+  assert.match(midLevelsHit.body, /禁果越界[\s\S]*裸背指尖擦火/);
+}
 assert.equal(matchesWorldbookKey('[暨阳]地点_城东万风新天地', '周末去万风吃饭'), true);
 assert.equal(matchesWorldbookKey('[暨阳]地点_老鹰山', '周末去老鹰山步道跑步'), true);
 for (const period of periods) {
@@ -748,8 +787,15 @@ function checkRelationshipPace(update) {
    assert.match(renderYu(yuPal,85,'越界',{nsfw:true,active:true}),/NSFW调色盘[\s\S]*感情后期的性是交付/);
    assert.equal(renderYu(yuNsfw,39,'留意',{nsfw:true,active:true}).trim(),'');
    assert.match(renderYu(yuNsfw,40,'留意',{nsfw:true,active:true}),/NSFW实战指导：虞淑婉[\s\S]*炮友线（释放型）/);
-   assert.match(read('世界书/扮演准则/扮演准则.yaml'),/虞淑婉=留意及以上\(好感≥40\)/);
+   const rulesTpl = read('世界书/扮演准则/扮演准则.yaml');
+   const rulesJiyang = ejs.render(rulesTpl, { getvar: k => k === 'stat_data.世界.当前校区' ? '暨阳中学' : '' });
+   const rulesHku = ejs.render(rulesTpl, { getvar: k => k === 'stat_data.世界.当前校区' ? '香港大学' : '' });
+   assert.match(rulesJiyang, /虞淑婉=留意及以上\(好感≥40\)/);
+   assert.doesNotMatch(rulesJiyang, /顾以宁=|沈砚秋=/);
+   assert.match(rulesHku, /顾以宁=暧昧推拉及以上\(好感≥45[\s\S]*沈砚秋=动摇及以上\(好感≥55/);
+   assert.doesNotMatch(rulesHku, /虞淑婉=|苏晚棠/);
    assert.match(read('世界书/变量/变量更新规则.yaml'),/虞=留意及以上\(好感≥40\)/);
+   assert.match(read('世界书/变量/变量更新规则.yaml'),/顾=暧昧推拉及以上\(好感≥45\)/);
  }
  const tri=read('世界书/角色/沈若微/三面性.yaml');
  assert.doesNotThrow(()=>ejs.compile(tri));
@@ -1893,9 +1939,14 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
     assert.equal(hd.querySelector('[data-idcard-stamp]').textContent,'注册有效');
     assert.equal(hd.querySelectorAll('.jy-person:not([hidden])').length,5,'香港大学模式下应仅展示 5 位港大人物卡');
     assert.equal(hd.querySelector('[data-people-all-btn]').textContent,'全部角色 (5)');
-    assert.equal(hd.querySelector('[data-quest-count]').textContent,'7');
+    assert.equal(hd.querySelector('[data-quest-count]').textContent,'11');
     hd.querySelector('[data-tab-target="quests"]').click();
-    assert.equal(hd.querySelectorAll('[data-quest-list] .jy-quest-card').length,7);
+    assert.equal(hd.querySelectorAll('[data-quest-list] .jy-quest-card').length,11);
+    assert.equal(hd.querySelectorAll('[data-quest-list] .jy-quest-card[data-quest-kind="night"]').length,4);
+    hd.querySelector('[data-quest-filter="night"]').click();
+    assert.equal(hd.querySelector('[data-quest-list]').dataset.questView,'night');
+    assert.equal(hd.querySelector('[data-quest-filter="night"]').getAttribute('aria-pressed'),'true');
+    hd.querySelector('[data-quest-filter="all"]').click();
     assert.equal(hd.getElementById('send_textarea').value,'原有草稿','浏览页签不应改动草稿');
     hd.querySelector('[data-quest-list] [data-action="stage-prompt"]').click();
     assert.match(hd.getElementById('send_textarea').value,/^原有草稿\n夜里沿中环至半山自动扶梯/);

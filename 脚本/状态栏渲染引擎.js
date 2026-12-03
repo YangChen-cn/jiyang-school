@@ -999,8 +999,26 @@
       color: var(--c-primary);
     }
 
-    .jy-quest-head { margin-bottom: 9px; }
+    .jy-quest-head { display: grid; gap: 7px; margin-bottom: 9px; }
+    .jy-quest-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .jy-quest-pill {
+      min-height: 25px; padding: 2px 10px; border: 1px solid var(--c-line); border-radius: 999px;
+      background: var(--c-wash); color: var(--c-muted); cursor: pointer; font: inherit; font-size: 11px; font-weight: 750;
+      transition: background .14s ease, color .14s ease, border-color .14s ease;
+    }
+    .jy-quest-pill[aria-pressed="true"] {
+      border-color: var(--c-primary);
+      background: color-mix(in srgb, var(--c-primary) 13%, var(--c-panel));
+      color: var(--c-primary);
+    }
+    .jy-quest-pill-night[aria-pressed="true"] {
+      border-color: var(--rose-ink);
+      background: var(--rose-wash);
+      color: var(--rose-ink);
+    }
     .jy-quest-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .jy-quest-grid[data-quest-view="story"] .jy-quest-card[data-quest-kind="night"],
+    .jy-quest-grid[data-quest-view="night"] .jy-quest-card:not([data-quest-kind="night"]) { display: none; }
     .jy-quest-card {
       display: flex; flex-direction: column; justify-content: space-between; gap: 7px;
       padding: 10px 11px; border: 1px solid var(--c-line); border-left: 3px solid var(--c-accent);
@@ -1009,11 +1027,20 @@
       transition: transform .15s ease, border-color .15s ease;
     }
     .jy-quest-card:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--c-accent) 50%, var(--c-line)); }
+    .jy-quest-card[data-quest-kind="night"] {
+      border-left-color: var(--rose-ink);
+      background: linear-gradient(155deg, color-mix(in srgb, var(--rose-wash) 28%, var(--c-panel)), var(--c-panel) 62%);
+    }
+    .jy-quest-card[data-quest-kind="night"]:hover { border-color: color-mix(in srgb, var(--rose-ink) 52%, var(--c-line)); }
     .jy-quest-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; }
     .jy-quest-tag {
       padding: 1px 6px; border-radius: 5px;
       background: color-mix(in srgb, var(--c-accent) 14%, transparent);
       color: var(--c-accent); font-size: 10px; font-weight: 800;
+    }
+    .jy-quest-card[data-quest-kind="night"] .jy-quest-tag {
+      background: var(--rose-wash);
+      color: var(--rose-ink);
     }
     .jy-quest-cast { color: var(--c-primary); font-size: 10.5px; font-weight: 750; }
     .jy-quest-title { margin: 2px 0 0; font-size: 13px; font-weight: 850; color: var(--c-ink); }
@@ -2571,6 +2598,42 @@
         loc: '深圳湾口岸 · 南山商圈',
         desc: '过关北上吃平价牛肉火锅与夜市烧烤——港岛大小姐初次体验扫码点单，主客身份彻底倒转。',
         prompt: '趁周末约上熟识的同伴经深圳湾口岸过关北上深圳吃顿火锅放松一下。'
+      },
+      {
+        kind: 'night',
+        tag: '夜色擦火',
+        cast: '顾以宁 · 梁芷澄',
+        title: '兰桂坊后巷与VIP暗角',
+        loc: '德己立街 · 云咸街清吧',
+        desc: '午夜清吧 VIP 卡座的大尺度国王游戏与霓虹后巷暗角，微醺水汽里偶遇热吻或擦枪走火。',
+        prompt: '深夜去中环兰桂坊的酒吧后巷与VIP卡座暗角转转，看看微醺局里有什么动静。'
+      },
+      {
+        kind: 'night',
+        tag: '薄墙湿身',
+        cast: '林清禾 · 顾以宁',
+        title: '科士街唐楼薄墙与红灯暗房',
+        loc: '坚尼地城步梯唐楼',
+        desc: '深夜旧唐楼薄木隔墙传来邻室晃床声响，天台雷雨浇透单衣、红灯暗房水汽与呼吸交织。',
+        prompt: '深夜冒雨去坚尼地城科士街唐楼与天台红灯暗房避雨，听听薄墙隔壁的动静。'
+      },
+      {
+        kind: 'night',
+        tag: '混宿暗涌',
+        cast: '周嘉欣 · 宿生暗角',
+        title: '薄扶林舍堂混宿层深夜',
+        loc: '舍堂洗衣房 · 消防梯',
+        desc: '凌晨混宿走廊地脚灯微暗，暗灯 Pantry 偶有偷欢喘息，烘干机旁撞见刚冲完凉只套球衣的身影。',
+        prompt: '凌晨去薄扶林舍堂混宿走廊、Pantry茶水间与深夜洗衣房转转。'
+      },
+      {
+        kind: 'night',
+        tag: '禁果温室',
+        cast: '沈砚秋 · 梁芷澄',
+        title: '半山夜雨旧洋楼与更衣间',
+        loc: '般咸道 · 陆佑堂更衣室',
+        desc: '山雨打湿青年女讲师的真丝衬衫，或僻静后台更衣间卡住的后背拉链——越守规矩的人失控越汹涌。',
+        prompt: '傍晚夜雨时分去西半山般咸道旧洋楼避雨，或留意陆佑堂后台更衣室的动静。'
       }
     ],
     '暨阳中学': [
@@ -2599,12 +2662,22 @@
         prompt: '放学后去校门外的遇见奶茶店买杯喝的，看看今天是谁当班。'
       },
       {
+        kind: 'night',
         tag: '夜场暗流',
         cast: '陈芷汀',
         title: '万风新天地夜场与地库',
         loc: '城东万风 B1/B2',
-        desc: '晚自习散场后的商业街霓虹与地下车库暗角，精致伪装之下藏着高风险秘密。',
-        prompt: '傍晚或晚自习后去城东万风新天地商街与地下车库一带走走。'
+        desc: '晚自习散场后的商业街霓虹与地下车库暗角，熄火车窗水雾背后藏着高风险刺激。',
+        prompt: '晚自习散场后去城东万风新天地商街，坐电梯下到 B2 地下车库暗角看看。'
+      },
+      {
+        kind: 'night',
+        tag: '闭门暗涌',
+        cast: '虞淑婉',
+        title: '行政楼黄昏闭门汇报',
+        loc: '行政楼校长办公室',
+        desc: '放学后空旷安静的行政楼走廊与半掩木门，公务由头之下藏着成年女性克制与释放的边界。',
+        prompt: '傍晚放学行政楼人少时，借活动审批由头去校长办公室找虞校长单独汇报。'
       }
     ]
   };
@@ -2673,6 +2746,7 @@
     for (const q of base) {
       const card = doc.createElement('article');
       card.className = 'jy-quest-card';
+      card.dataset.questKind = q.kind === 'night' ? 'night' : 'story';
       const topWrap = doc.createElement('div');
       const meta = doc.createElement('div');
       meta.className = 'jy-quest-top';
@@ -3344,6 +3418,17 @@
 
       const filterBtn = event.target.closest('[data-people-filter]');
       if (filterBtn) return switchPeopleView(filterBtn.dataset.peopleFilter);
+
+      const questFilterBtn = event.target.closest('[data-quest-filter]');
+      if (questFilterBtn) {
+        const view = questFilterBtn.dataset.questFilter || 'all';
+        const qList = root.querySelector('[data-quest-list]');
+        if (qList) qList.dataset.questView = view;
+        root.querySelectorAll('[data-quest-filter]').forEach(btn => {
+          btn.setAttribute('aria-pressed', btn.dataset.questFilter === view ? 'true' : 'false');
+        });
+        return;
+      }
 
       if (event.target.closest('[data-action="toggle-theme"]')) {
         const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
