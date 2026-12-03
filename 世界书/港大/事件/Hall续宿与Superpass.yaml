@@ -2,17 +2,16 @@
 <%_ { const phase = typeof hkuCampusEvents !== 'undefined' && hkuCampusEvents['hku-superpass']; if (phase) { _%>
 Hall Superpass与续宿季:
   日程: <%= phase.label %>
-  核心: 舍堂续宿评估（Re-admission）与考前祈福宵夜
+  核心: 考前切烧猪祈福夜、续宿积分暗战与西环找房风波
 <%_ if (['before', 'window', 'live', 'undated'].includes(phase.kind)) { _%>
   筹备:
-    - 下学年宿位极其抢手，续宿面谈、参与度盘点与出分前夕令本地与内地宿生都神经紧绷。
+    - 下学年宿位一床难求，续宿面试与活动贡献分盘点令宿生人人自危。
 <%_ } _%>
 <%_ if (['window', 'live', 'undated'].includes(phase.kind)) { _%>
   现场素材:
-    - 老牌 Hall 流传“切烧猪”“派 Superpass 糖果苹果”的考前传统，走廊灯火彻夜不熄；陈子轩等庄员握着评估尺度拿腔作势，周嘉欣则会替尽力融入却没把握的宿友打气挡风。
+    - 老牌 Hall 半夜摆开整只脆皮烧猪、派红苹果与糖水祈求大考 Superpass；陈子轩等庄员借机拿“唔够投入 Hall 文化”暗卡非本地宿生续宿分，周嘉欣当众拍出考勤表据理力争护人。
 <%_ } _%>
 <%_ if (['after', 'cancelled', 'window', 'live', 'undated'].includes(phase.kind)) { _%>
-  收尾与重访:
-    - 考完或放榜后，拿到宿位者收拾整理，失利者开始托阿浩或同乡四处看坚尼地城旧唐楼房源。
+  余波: 续宿名单放榜几家欢喜几家愁，退宿或换租者纷纷涌向石塘咀与坚尼地城看唐楼盘源，也催生新的合租与邻里交集。
 <%_ } _%>
 <%_ } } _%>

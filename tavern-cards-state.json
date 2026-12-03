@@ -4581,6 +4581,314 @@
           "type": "after_character_definition",
           "order": 134
         }
+      },
+      "[港大]八号风球困局": {
+        "path": "世界书/港大/事件/八号风球困局.yaml",
+        "keywords": [
+          "八号风球",
+          "台风停课",
+          "挂八号波",
+          "风球夜",
+          "台风夜",
+          "八号波"
+        ],
+        "abstract": "港大八号风球停课封锁夜：超市抢购、唐楼断电与室内共困契机",
+        "uid": 237,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "八号风球",
+            "台风停课",
+            "挂八号波",
+            "风球夜",
+            "台风夜",
+            "八号波"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 135
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]模拟法庭公开赛与律政酒会": {
+        "path": "世界书/港大/事件/模拟法庭公开赛与律政酒会.yaml",
+        "keywords": [
+          "模拟法庭公开赛",
+          "Mooting决赛",
+          "律政酒会",
+          "最佳辩手",
+          "中环酒会"
+        ],
+        "abstract": "陆佑堂模拟法庭决赛、大状父亲严苛督战与中环律所酒会暗流",
+        "uid": 238,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "模拟法庭公开赛",
+            "Mooting决赛",
+            "律政酒会",
+            "最佳辩手",
+            "中环酒会"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 136
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]半山夜梯与大状家宴": {
+        "path": "世界书/港大/事件/半山夜梯与大状家宴.yaml",
+        "keywords": [
+          "半山扶梯",
+          "自动扶梯",
+          "罗便臣道",
+          "梁敬恒",
+          "梁大状",
+          "世家饭局",
+          "薄荷烟",
+          "胃药"
+        ],
+        "abstract": "梁芷澄人物暗线：半山扶梯深夜失眠胃痛与罗便臣道世家饭局交锋",
+        "uid": 239,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "半山扶梯",
+            "自动扶梯",
+            "罗便臣道",
+            "梁敬恒",
+            "梁大状",
+            "世家饭局",
+            "薄荷烟",
+            "胃药"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 137
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]深水埗冰室危局": {
+        "path": "世界书/港大/事件/深水埗冰室危局.yaml",
+        "keywords": [
+          "深水埗",
+          "周记冰室",
+          "北河街",
+          "加租",
+          "丝袜奶茶",
+          "顶班",
+          "水吧"
+        ],
+        "abstract": "周嘉欣人物支线：深水埗周记冰室加租生存战与跨界水吧顶班救援",
+        "uid": 240,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "深水埗",
+            "周记冰室",
+            "北河街",
+            "加租",
+            "丝袜奶茶",
+            "顶班",
+            "水吧"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 138
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]西环黑中介与回南天惊魂": {
+        "path": "世界书/港大/事件/西环黑中介与回南天惊魂.yaml",
+        "keywords": [
+          "二房东",
+          "黑中介",
+          "退押金",
+          "按金",
+          "回南天",
+          "跳闸",
+          "劏房",
+          "合租找房"
+        ],
+        "abstract": "林清禾人物支线：无良二房东扣押金维权与回南天跳闸高烧照料",
+        "uid": 241,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "二房东",
+            "黑中介",
+            "退押金",
+            "按金",
+            "回南天",
+            "跳闸",
+            "劏房",
+            "合租找房"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 139
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]天台暗房与废墟夜拍": {
+        "path": "世界书/港大/事件/天台暗房与废墟夜拍.yaml",
+        "keywords": [
+          "暗房",
+          "冲胶卷",
+          "洗照片",
+          "显影液",
+          "废墟夜拍",
+          "摩星岭",
+          "西环泳棚",
+          "评图",
+          "Final Crit"
+        ],
+        "abstract": "顾以宁人物支线：西环泳棚摩星岭午夜废墟拍摄与红灯暗房显影心跳赌约",
+        "uid": 242,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "暗房",
+            "冲胶卷",
+            "洗照片",
+            "显影液",
+            "废墟夜拍",
+            "摩星岭",
+            "西环泳棚",
+            "评图",
+            "Final Crit"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 140
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]西半山红笔与评教风波": {
+        "path": "世界书/港大/事件/西半山红笔与评教风波.yaml",
+        "keywords": [
+          "Office Hour",
+          "逸夫教学楼",
+          "般咸道",
+          "旧洋楼",
+          "评教",
+          "联名投诉",
+          "续聘",
+          "改论文",
+          "陈皮普洱"
+        ],
+        "abstract": "沈砚秋人物支线：纨绔学生恶意评教风波、续聘考核压力与般咸道旧洋楼夜雨",
+        "uid": 243,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "Office Hour",
+            "逸夫教学楼",
+            "般咸道",
+            "旧洋楼",
+            "评教",
+            "联名投诉",
+            "续聘",
+            "改论文",
+            "陈皮普洱"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 141
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]兰桂坊暗流与北上周末": {
+        "path": "世界书/港大/事件/兰桂坊暗流与北上周末.yaml",
+        "keywords": [
+          "兰桂坊",
+          "天星小轮",
+          "酒局",
+          "真心话大冒险",
+          "深圳湾",
+          "北上深圳",
+          "福田口岸",
+          "过关",
+          "去深圳",
+          "海底捞"
+        ],
+        "abstract": "深港双城支线：兰桂坊酒局修罗场天星夜渡与周末深圳湾过关吃喝反差萌",
+        "uid": 244,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "兰桂坊",
+            "天星小轮",
+            "酒局",
+            "真心话大冒险",
+            "深圳湾",
+            "北上深圳",
+            "福田口岸",
+            "过关",
+            "去深圳",
+            "海底捞"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 142
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
       }
     },
     "MVU": {

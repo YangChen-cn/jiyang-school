@@ -448,8 +448,12 @@ function checkRetiredCharacter(write) {
 for (const alias of ['老鹰山仙人','听风亭','旧值守屋','周伯','山路旧照']) assert.ok(manifest.entryManifest.事件['[暨阳]老鹰山仙人'].strategy.keys.includes(alias));
 assert.ok(!manifest.entryManifest.事件['[暨阳]远足'].strategy.keys.includes('老鹰山'));
 const eventEntries = Object.values(manifest.entryManifest.事件);
-assert.equal(eventEntries.length, 23);
-for (const side of ['[暨阳]万风地库', '[暨阳]珍珠局']) {
+assert.equal(eventEntries.length, 31);
+for (const side of [
+  '[暨阳]万风地库', '[暨阳]珍珠局',
+  '[港大]半山夜梯与大状家宴', '[港大]深水埗冰室危局', '[港大]西环黑中介与回南天惊魂',
+  '[港大]天台暗房与废墟夜拍', '[港大]西半山红笔与评教风波', '[港大]兰桂坊暗流与北上周末',
+]) {
   const entry = manifest.entryManifest.事件[side];
   assert.ok(entry && entry.enabled === false && entry.strategy.scan_depth === 2);
   assert.ok(read(entry.path).length > 0);
@@ -559,6 +563,15 @@ async function runRoutes() {
   const hkuRoute = await renderRoutes({世界:{当前校区:'香港大学',日期:'2024-09-02',起始年份:'2024'},剧情:{学期:''}});
   assert.match(hkuRoute.text, /当前港大学年阶段：大一上/);
   assert.match(renderActivity(manifest.entryManifest.事件['[港大]Ocamp迎新与破冰局'], hkuRoute, 'Ocamp 迎新'), /现场素材/);
+  const hkuTyphoonRoute = await renderRoutes({世界:{当前校区:'香港大学',日期:'2024-09-25',起始年份:'2024'},剧情:{学期:''}});
+  assert.match(renderActivity(manifest.entryManifest.事件['[港大]八号风球困局'], hkuTyphoonRoute, '挂八号风球了'), /现场素材/);
+  const hkuMootRoute = await renderRoutes({世界:{当前校区:'香港大学',日期:'2025-03-01',起始年份:'2024'},剧情:{学期:''}});
+  assert.match(renderActivity(manifest.entryManifest.事件['[港大]模拟法庭公开赛与律政酒会'], hkuMootRoute, '去看Mooting决赛'), /现场素材/);
+  for (const side of ['[港大]半山夜梯与大状家宴', '[港大]深水埗冰室危局', '[港大]西环黑中介与回南天惊魂', '[港大]天台暗房与废墟夜拍', '[港大]西半山红笔与评教风波', '[港大]兰桂坊暗流与北上周末']) {
+    const rawSide = read(manifest.entryManifest.事件[side].path);
+    assert.ok(ejs.render(rawSide, { getvar: k => k === 'stat_data.世界.当前校区' ? '香港大学' : '' }).trim().length > 40, `${side} 在港大模式应正常输出`);
+    assert.equal(ejs.render(rawSide, { getvar: k => k === 'stat_data.世界.当前校区' ? '暨阳中学' : '' }).trim(), '', `${side} 在暨阳模式应静默`);
+  }
   for (const activity of periods.flatMap(p => p.activities || [])) {
     const [date, hit, miss] = examples[activity.id];
     const entry = eventEntries.find(e => e.path === activity.source);

@@ -1,0 +1,18 @@
+@@if !!(typeof hkuCampusEvents !== 'undefined' && hkuCampusEvents['hku-moot-cup'])
+<%_ { const phase = typeof hkuCampusEvents !== 'undefined' && hkuCampusEvents['hku-moot-cup']; if (phase) { _%>
+模拟法庭公开赛与中环酒会:
+  日程: <%= phase.label %>
+  核心: 陆佑堂普通法唇枪舌剑、大状父亲冷面督战与中环精英酒会名利场
+<%_ if (['before', 'window', 'live', 'undated'].includes(phase.kind)) { _%>
+  赛前高压:
+    - 梁芷澄连续两周泡在郑裕彤楼法学图书馆打磨陈词，靠冰美式与胃药硬顶；各院学生可报名旁听或协助检索判例。
+<%_ } _%>
+<%_ if (['window', 'live', 'undated'].includes(phase.kind)) { _%>
+  现场素材:
+    - 陆佑堂决赛: 中环资深大律师梁敬恒亲自坐上评委席，对女儿梁芷澄的追问比对外人更苛刻十倍；散场转入中环律所交流酒会，叶咏诗忙着递简历换名片，陈子轩端着香槟以梁家世交自居到处挡人。
+    - 破防时刻: 哪怕拿下最佳辩手，梁芷澄也只换来父亲一句“尾段引用略显保守”；她独自躲进消防露台或洗手间缓胃痉挛时，最易卸下平日滴水不漏的盔甲。
+<%_ } _%>
+<%_ if (['after', 'cancelled', 'window', 'live', 'undated'].includes(phase.kind)) { _%>
+  余波: 酒会名利场的虚伪应酬与散场后半山夜风形成鲜明对照，谁在场面上替她解围或带她逃离窒息饭局，会被她牢牢记在心底。
+<%_ } _%>
+<%_ } } _%>

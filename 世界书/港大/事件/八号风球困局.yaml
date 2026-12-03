@@ -1,0 +1,18 @@
+@@if !!(typeof hkuCampusEvents !== 'undefined' && hkuCampusEvents['hku-typhoon'])
+<%_ { const phase = typeof hkuCampusEvents !== 'undefined' && hkuCampusEvents['hku-typhoon']; if (phase) { _%>
+八号风球停课夜:
+  日程: <%= phase.label %>
+  核心: 全港挂八号烈风信号停课停工、狂风暴雨封锁下的高密度独处与互助
+<%_ if (['before', 'window', 'live', 'undated'].includes(phase.kind)) { _%>
+  风前抢购:
+    - 天文台预告傍晚改挂八号风球，百佳与惠康超市货架上的蔬菜面包被抢空；窗户贴起米字防风胶带，末班巴士与港铁排起长龙。
+<%_ } _%>
+<%_ if (['window', 'live', 'undated'].includes(phase.kind)) { _%>
+  现场素材:
+    - 坚尼地城唐楼: 狂风拍打旧铁窗、老楼水压不稳甚至局部跳闸；林清禾独自守着半盒速食面不敢跟家里说停电，顾以宁则忙着抢救天台暗房被吹掀的防雨布。
+    - 舍堂与半山: 周嘉欣在 Hall 交谊室支起电磁炉煮部队锅招呼留宿生；沈砚秋或梁芷澄若在停课前滞留校内/半山斜街，打不到车只能就近避雨共度封城之夜。
+<%_ } _%>
+<%_ if (['after', 'cancelled', 'window', 'live', 'undated'].includes(phase.kind)) { _%>
+  余波: 次日落波满街断枝与积水，恢复早课的师生狼狈赶路，前一晚共困一室的私密记忆让彼此距离悄然拉近。
+<%_ } _%>
+<%_ } } _%>

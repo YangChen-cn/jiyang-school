@@ -486,7 +486,7 @@ function limitRelationshipGains(state, before, settings) {
 const periodDates = [{"id":"高二上","start":[0,"08-01"],"end":[1,"02-20"]},{"id":"高二下","start":[1,"02-21"],"end":[1,"06-30"]},{"id":"暑假","start":[1,"07-01"],"end":[1,"08-31"]},{"id":"高三上","start":[1,"09-01"],"end":[2,"02-20"]},{"id":"高三下","start":[2,"02-21"],"end":[2,"06-30"]},{"id":"已毕业","start":[2,"07-01"],"end":[99,"12-31"]}];
 const activityIds = ["opening","national","sports","midterm","hike","new-year","winter","spring-festival","arts","study-trip","summer-practice","coming-of-age","graduation-night"];
 const hkuPeriodDates = [{"id":"大一上","start":[0,"08-15"],"end":[0,"12-31"]},{"id":"大一下","start":[1,"01-01"],"end":[1,"05-31"]},{"id":"暑期实习","start":[1,"06-01"],"end":[1,"08-31"]},{"id":"高年级","start":[1,"09-01"],"end":[4,"06-30"]},{"id":"已毕业","start":[4,"07-01"],"end":[99,"12-31"]}];
-const hkuActivityIds = ["hku-ocamp","hku-high-table","hku-reading-week","hku-holiday-stay","hku-superpass","hku-summer-stay"];
+const hkuActivityIds = ["hku-ocamp","hku-typhoon","hku-high-table","hku-reading-week","hku-holiday-stay","hku-moot-cup","hku-superpass","hku-summer-stay"];
 
 
 $(async () => {
