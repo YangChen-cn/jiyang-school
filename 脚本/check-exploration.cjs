@@ -76,6 +76,7 @@ async function checkOpeningMappings() {
    },'preset',scenes[index+1],{ campus: isHkuGreeting ? '香港大学' : '暨阳中学' }));
    assert.ok(state['世界.当前位置']);
    assert.ok(!Object.keys(state).some(key=>key.startsWith('凌知夏.')));
+   if(isHkuGreeting) assert.doesNotMatch(greetings[index], /勾着你肩膀|鼓起勇气|你开口问道|捏着八达通不知|同届赴港死党/);
    if((index>0 && index<8) || (index>9 && index<13)) assert.equal(state[name+'.是否在场'],true);
  }
  assert.match(scenes[2].location,/高二教师办公室/);
