@@ -590,13 +590,14 @@
     .jy-tabs {
       position: relative;
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 5px;
-      padding: 8px 12px;
+      padding: 7px 12px;
       border-bottom: 1px solid var(--c-line);
-      background: rgba(255, 255, 255, 0.45);
+      background: color-mix(in srgb, var(--c-wash) 52%, var(--c-panel));
     }
     .jy-tab-btn {
+      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -605,7 +606,7 @@
       min-height: 34px;
       padding: 4px 6px;
       border: 1px solid transparent;
-      border-radius: 8px;
+      border-radius: 9px;
       background: transparent;
       color: var(--c-muted);
       cursor: pointer;
@@ -613,14 +614,24 @@
       font-size: 12px;
       font-weight: 750;
       white-space: nowrap;
-      transition: background .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease;
+      transition: background .16s ease, color .16s ease, border-color .16s ease, box-shadow .16s ease, transform .14s ease;
     }
-    .jy-tab-btn:hover { background: rgba(30, 86, 76, 0.06); color: var(--c-ink); }
+    .jy-tab-btn:hover { background: color-mix(in srgb, var(--c-primary) 7%, transparent); color: var(--c-ink); }
     .jy-tab-btn[aria-selected="true"] {
       border-color: var(--c-line);
       background: var(--c-panel);
       color: var(--c-primary);
-      box-shadow: 0 2px 8px rgba(24, 42, 37, 0.08);
+      box-shadow: 0 3px 10px rgba(24, 42, 37, 0.09);
+    }
+    .jy-tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      left: 22%;
+      right: 22%;
+      bottom: 2px;
+      height: 2px;
+      border-radius: 999px;
+      background: var(--c-accent);
     }
     .jy-tab-count {
       display: inline-grid;
@@ -629,7 +640,7 @@
       height: 17px;
       padding: 0 4px;
       border-radius: 999px;
-      background: rgba(30, 86, 76, 0.12);
+      background: color-mix(in srgb, var(--c-primary) 13%, transparent);
       color: var(--c-primary);
       font-size: 10px;
       font-weight: 800;
@@ -637,36 +648,44 @@
     }
 
     /* Tab Panels */
-    .jy-panels { position: relative; padding: 10px 12px 12px; }
-    .jy-tab-panel { display: none; animation: jyFadeIn .16s ease; }
+    .jy-panels { position: relative; padding: 11px 12px 13px; }
+    .jy-tab-panel { display: none; animation: jyFadeIn .18s ease; }
     .jy-tab-panel[data-active="true"] { display: block; }
     @keyframes jyFadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
 
     .jy-people-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 8px; margin-bottom: 9px;
+      gap: 8px; margin-bottom: 10px;
     }
     .jy-people-hint { color: var(--c-muted); font-size: 11px; }
     .jy-filter-pills { display: inline-flex; padding: 2px; border: 1px solid var(--c-line); border-radius: 8px; background: var(--c-wash); }
     .jy-filter-pill {
       border: 0; border-radius: 6px; padding: 4px 10px; background: transparent;
       color: var(--c-muted); cursor: pointer; font: inherit; font-size: 11px; font-weight: 750;
+      transition: background .14s ease, color .14s ease;
     }
     .jy-filter-pill[aria-pressed="true"] { background: var(--c-panel); color: var(--c-primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
 
     /* People Cards */
-    .jy-people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-    .jy-people[data-view="all"] { grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); }
+    .jy-people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .jy-people[data-view="all"] { grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); }
     .jy-person {
       --tone: var(--c-primary);
+      position: relative;
       min-width: 0;
-      padding: 10px 11px;
+      padding: 11px 12px;
       border: 1px solid var(--c-line);
       border-left: 3.5px solid var(--tone);
-      border-radius: 10px;
-      background: var(--c-panel);
-      box-shadow: 0 3px 12px rgba(24, 42, 37, 0.05);
-      transition: transform .15s ease, box-shadow .15s ease;
+      border-radius: 11px;
+      background:
+        radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--tone) 9%, transparent), transparent 46%),
+        var(--c-panel);
+      box-shadow: 0 4px 14px rgba(24, 42, 37, 0.05);
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+    }
+    .jy-person:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(24, 42, 37, 0.09);
     }
     .jy-person[data-tone="warm"] { --tone: #c95b42; }
     .jy-person[data-tone="quiet"] { --tone: #3c7399; }
@@ -931,13 +950,85 @@
     [data-calendar-events] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
     .jy-calendar-entry {
       display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 8px;
-      padding: 7px 9px; border: 1px solid var(--c-line); border-radius: 8px; background: var(--c-panel); overflow-wrap: anywhere;
+      padding: 8px 10px; border: 1px solid var(--c-line); border-radius: 9px; background: var(--c-panel); overflow-wrap: anywhere;
+      transition: border-color .15s ease, transform .14s ease;
     }
+    .jy-calendar-entry:hover { border-color: color-mix(in srgb, var(--c-primary) 42%, var(--c-line)); }
     .jy-calendar-entry[data-near] { border-color: var(--c-primary); background: color-mix(in srgb, var(--c-primary) 7%, var(--c-panel)); }
     .jy-month-stamp { padding: 4px 2px; border-radius: 6px; background: var(--c-wash); color: var(--c-accent); text-align: center; font-size: 10.5px; font-weight: 800; }
     .jy-event-window { color: var(--c-muted); font-size: 10.5px; margin-top: 1px; }
+    .jy-event-places { color: var(--c-soft); font-size: 10px; margin-top: 1px; }
+    .jy-cal-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
     .jy-event-state { padding: 2px 6px; border-radius: 999px; background: var(--c-wash); color: var(--c-muted); font-size: 10px; font-weight: 700; white-space: nowrap; }
-    .jy-calendar-entry[data-near] .jy-event-state { background: rgba(30, 86, 76, 0.14); color: var(--c-primary); }
+    .jy-calendar-entry[data-near] .jy-event-state { background: color-mix(in srgb, var(--c-primary) 15%, transparent); color: var(--c-primary); }
+
+    /* Quick Action Chips & Channel Pills & Side-Quest Cards */
+    .jy-person-actions {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; padding-top: 7px;
+      border-top: 1px dashed color-mix(in srgb, var(--c-line) 85%, transparent);
+    }
+    .jy-quick-chip {
+      display: inline-flex; align-items: center; gap: 4px; min-height: 25px;
+      padding: 2px 8px; border: 1px solid color-mix(in srgb, var(--c-primary) 26%, var(--c-line));
+      border-radius: 999px; background: color-mix(in srgb, var(--c-primary) 7%, var(--c-panel));
+      color: var(--c-primary); cursor: pointer; font: inherit; font-size: 10.5px; font-weight: 750;
+      transition: background .14s ease, border-color .14s ease, transform .12s ease;
+    }
+    .jy-quick-chip:hover {
+      background: color-mix(in srgb, var(--c-primary) 15%, var(--c-panel));
+      border-color: var(--c-primary);
+      transform: translateY(-1px);
+    }
+    .jy-quick-chip-subtle {
+      min-height: 22px; padding: 1px 7px; font-size: 10px;
+      border-color: var(--c-line); background: var(--c-wash); color: var(--c-muted);
+    }
+    .jy-quick-chip-subtle:hover { color: var(--c-primary); border-color: var(--c-primary); }
+
+    .jy-channel-pills {
+      display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 9px;
+    }
+    .jy-channel-pill {
+      min-height: 26px; padding: 2px 9px; border: 1px solid var(--c-line); border-radius: 999px;
+      background: var(--c-wash); color: var(--c-muted); cursor: pointer; font: inherit; font-size: 11px; font-weight: 750;
+      transition: background .14s ease, color .14s ease, border-color .14s ease;
+    }
+    .jy-channel-pill[aria-pressed="true"] {
+      border-color: var(--c-primary);
+      background: color-mix(in srgb, var(--c-primary) 13%, var(--c-panel));
+      color: var(--c-primary);
+    }
+
+    .jy-quest-head { margin-bottom: 9px; }
+    .jy-quest-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .jy-quest-card {
+      display: flex; flex-direction: column; justify-content: space-between; gap: 7px;
+      padding: 10px 11px; border: 1px solid var(--c-line); border-left: 3px solid var(--c-accent);
+      border-radius: 10px; background: var(--c-panel);
+      box-shadow: 0 3px 10px rgba(24, 42, 37, 0.04);
+      transition: transform .15s ease, border-color .15s ease;
+    }
+    .jy-quest-card:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--c-accent) 50%, var(--c-line)); }
+    .jy-quest-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; }
+    .jy-quest-tag {
+      padding: 1px 6px; border-radius: 5px;
+      background: color-mix(in srgb, var(--c-accent) 14%, transparent);
+      color: var(--c-accent); font-size: 10px; font-weight: 800;
+    }
+    .jy-quest-cast { color: var(--c-primary); font-size: 10.5px; font-weight: 750; }
+    .jy-quest-title { margin: 2px 0 0; font-size: 13px; font-weight: 850; color: var(--c-ink); }
+    .jy-quest-desc { margin: 0; color: var(--c-muted); font-size: 11.2px; line-height: 1.5; }
+    .jy-quest-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 4px; }
+    .jy-quest-loc { color: var(--c-soft); font-size: 10px; font-weight: 700; }
+
+    .jy-draft-toast {
+      margin: 0 12px 9px; padding: 7px 11px;
+      border: 1px solid color-mix(in srgb, var(--c-primary) 34%, var(--c-line));
+      border-radius: 9px;
+      background: color-mix(in srgb, var(--c-primary) 10%, var(--c-panel));
+      color: var(--c-primary); font-size: 11.5px; font-weight: 750;
+      animation: jyFadeIn .16s ease;
+    }
 
     .jy-forum-announcements { padding-bottom: 9px; margin-bottom: 9px; border-bottom: 1px dashed var(--c-line); }
     .jy-forum-edition { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 6px; color: var(--c-primary); font-size: 12.5px; font-weight: 800; }
@@ -964,6 +1055,7 @@
     .jy-feed-source { font-size: 10.5px; color: var(--c-muted); }
     .jy-moment-title { display: block; margin: 2px 0; font-size: 13px; font-weight: 800; color: var(--c-ink); }
     .jy-moment-body { margin: 0 0 4px; font-size: 12px; color: var(--c-ink); line-height: 1.5; }
+    .jy-moment-footer { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
     .jy-moment-footer small { color: var(--c-muted); font-size: 10.5px; }
     .jy-moment-interactions { margin-top: 5px; padding: 6px 8px; border-radius: 7px; background: var(--c-wash); border: 1px solid var(--c-line); font-size: 11px; display: grid; gap: 3px; }
     .jy-moment-likes { color: var(--c-cool); font-weight: 650; }
@@ -1165,17 +1257,107 @@
       background: linear-gradient(140deg, rgba(153, 46, 73, 0.16), rgba(229, 170, 102, 0.08));
     }
 
+    /* HKU Bauhinia & Victoria Harbour Editorial Skin ("紫荆晨曦 / 紫荆未眠") */
+    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"]) {
+      --c-ink: #1b192e;
+      --c-muted: #5a5778;
+      --c-soft: #8582a4;
+      --c-paper: #f7f6fb;
+      --c-panel: #ffffff;
+      --c-wash: #eeeaf8;
+      --c-line: rgba(91, 52, 136, 0.17);
+      --c-primary: #5b2e7a;
+      --c-accent: #c86a38;
+      --c-cool: #2c5b8e;
+      --c-crimson: #b8385c;
+      --shadow-panel: 0 14px 32px rgba(28, 18, 52, 0.11), 0 2px 6px rgba(28, 18, 52, 0.05);
+    }
+    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"]) .jy-shell {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(200, 106, 56, 0.09), transparent 38%),
+        radial-gradient(circle at 0% 0%, rgba(115, 35, 73, 0.09), transparent 36%),
+        var(--c-paper);
+    }
+    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"]) .jy-head {
+      background: linear-gradient(122deg, rgba(238, 232, 250, 0.94), rgba(251, 244, 247, 0.96));
+    }
+    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"]) .jy-badge {
+      background: linear-gradient(145deg, #732349, #3c2c7a);
+      box-shadow: 0 4px 12px rgba(72, 34, 96, 0.28), inset 0 0 0 2px rgba(245, 180, 97, 0.38);
+    }
+    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"]) .jy-loc-pill,
+    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"]) .jy-period,
+    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"]) .jy-stage-chip {
+      background: rgba(91, 46, 122, 0.1);
+    }
+    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"]) .jy-card-photo-frame {
+      background: #221d3a;
+    }
+    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"]) .jy-card-photo-stamp {
+      background: rgba(91, 46, 122, 0.9);
+    }
+    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"])[data-theme="dark"] {
+      --c-ink: #eef0fb;
+      --c-muted: #b3bbe0;
+      --c-soft: #858fbc;
+      --c-paper: #121426;
+      --c-panel: #191d36;
+      --c-wash: #222746;
+      --c-line: rgba(180, 146, 255, 0.24);
+      --c-primary: #c4a6ff;
+      --c-accent: #f5b461;
+      --c-cool: #8cc0ff;
+      --c-crimson: #f27c9c;
+      --rose-ink: #ffb8d6;
+      --rose-wash: #4b2442;
+      --rose-line: #8c4d78;
+      --shadow-panel: 0 16px 36px rgba(6, 7, 20, 0.52), 0 0 0 1px rgba(180, 146, 255, 0.1);
+      color: var(--c-ink);
+      color-scheme: dark;
+    }
+    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"])[data-theme="dark"] .jy-head {
+      background: linear-gradient(125deg, #1b183a, #321936);
+    }
+    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"])[data-theme="dark"] .jy-badge {
+      background: linear-gradient(145deg, #872b58, #483594);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36), inset 0 0 0 2px rgba(245, 180, 97, 0.42);
+    }
+    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"])[data-theme="dark"] :is(.jy-time, .jy-map-button, .jy-inventory-button) {
+      background: #222748;
+      border-color: var(--c-line);
+    }
+    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"])[data-theme="dark"] .jy-tabs {
+      background: rgba(13, 15, 32, 0.56);
+    }
+    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"])[data-theme="dark"] .jy-theme-track {
+      border-color: rgba(180, 146, 255, 0.36);
+      background: #1b1f3c;
+      color: #d6c8ff;
+    }
+    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"])[data-theme="dark"] .jy-theme-track::before {
+      background: #e2d8ff;
+    }
+    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"])[data-theme="dark"] .jy-student-card {
+      background: linear-gradient(135deg, #1a1e38 0%, #23284a 100%);
+    }
+    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"])[data-theme="dark"] .jy-person[data-tone="guard"] { --tone: #8fb4e8; }
+    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"])[data-theme="dark"] .jy-person[data-tone="warm"] { --tone: #f29b68; }
+    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"])[data-theme="dark"] .jy-person[data-tone="quiet"] { --tone: #74cfb8; }
+    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"])[data-theme="dark"] .jy-person[data-tone="silk"] { --tone: #cf9eff; }
+    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"])[data-theme="dark"] .jy-person[data-tone="principal"] { --tone: #84c9be; }
+
     .jy-status :is(button, input, select, summary):focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 
     @media (max-width: 640px) {
       .jy-status { width: min(100%, calc(100% - 8px)); margin: 8px auto; }
-      .jy-people, [data-calendar-events], .jy-cultivation-metrics { grid-template-columns: 1fr; }
-      .jy-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .jy-people, [data-calendar-events], .jy-cultivation-metrics, .jy-quest-grid { grid-template-columns: 1fr; }
+      .jy-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     @media (max-width: 420px) {
       .jy-head { padding: 10px 10px 9px; gap: 8px; }
       .jy-scene-tools { margin-left: auto; }
       .jy-panels { padding: 8px 9px 10px; }
+      .jy-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .jy-card-body { grid-template-columns: 1fr; }
       .jy-card-dossier-grid { padding-right: 0; }
     }
@@ -1248,6 +1430,107 @@
       --c-line: rgba(238, 148, 173, 0.26);
       --c-primary: #ee94ad;
       --c-accent: #e5aa66;
+    }
+    #jy-status-overlay-root[data-campus="香港大学"]:not([data-dlc-active="true"]) {
+      --c-ink: #1b192e;
+      --c-muted: #5a5778;
+      --c-paper: #f7f6fb;
+      --c-panel: #ffffff;
+      --c-wash: #eeeaf8;
+      --c-line: rgba(91, 52, 136, 0.18);
+      --c-primary: #5b2e7a;
+      --c-accent: #c86a38;
+    }
+    #jy-status-overlay-root[data-campus="香港大学"]:not([data-dlc-active="true"])[data-theme="dark"] {
+      --c-ink: #eef0fb;
+      --c-muted: #b3bbe0;
+      --c-paper: #121426;
+      --c-panel: #191d36;
+      --c-wash: #222746;
+      --c-line: rgba(180, 146, 255, 0.24);
+      --c-primary: #c4a6ff;
+      --c-accent: #f5b461;
+    }
+    .jy-hku-atlas {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 8.2;
+      min-height: 210px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--c-line);
+      background: linear-gradient(165deg, #131933 0%, #1d2549 52%, #2b2248 100%);
+      color: #eef0fb;
+    }
+    .jy-hku-atlas svg { display: block; width: 100%; height: 100%; }
+    .jy-hku-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border: 1px solid rgba(245, 180, 97, 0.55);
+      border-radius: 999px;
+      background: rgba(18, 20, 40, 0.88);
+      color: #f8f3ff;
+      font: inherit;
+      font-size: clamp(9.5px, 1.45vw, 11.5px);
+      font-weight: 750;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      transition: transform .14s ease, background .14s ease, border-color .14s ease;
+    }
+    .jy-hku-pin::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #f5b461;
+    }
+    .jy-hku-pin:hover,
+    .jy-hku-pin[data-current="true"] {
+      transform: translate(-50%, -50%) scale(1.06);
+      background: linear-gradient(135deg, #732349, #46328a);
+      border-color: #ffd48a;
+    }
+    .jy-hku-pin[data-current="true"]::before {
+      background: #7ef2c8;
+      box-shadow: 0 0 6px #7ef2c8;
+    }
+    .jy-hku-north-badge {
+      position: absolute;
+      right: 10px;
+      top: 9px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px dashed rgba(180, 146, 255, 0.45);
+      background: rgba(18, 22, 44, 0.78);
+      color: #d7cbff;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .jy-place-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin: 4px 0 8px;
+    }
+    .jy-place-go {
+      min-height: 27px;
+      padding: 3px 10px;
+      border: 1px solid var(--c-primary);
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--c-primary) 10%, var(--c-panel));
+      color: var(--c-primary);
+      cursor: pointer;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 750;
+    }
+    .jy-place-go:hover {
+      background: var(--c-primary);
+      color: #fff;
     }
     #jy-status-overlay-root *, #jy-status-overlay-root *::before, #jy-status-overlay-root *::after { box-sizing: border-box; }
     #jy-status-overlay-root [hidden] { display: none !important; }
@@ -1482,9 +1765,45 @@
   // ---------- 顶层单例弹窗宿主机 ----------
   let overlayRoot = null;
   let activeReturnFocus = null;
+  let activeSourceRoot = null;
   let activeAvatarEl = null;
   let activeAlbumKey = '';
   let avatarImportId = 0;
+  const toastTimers = new WeakMap();
+
+  function showDraftToast(root, message) {
+    if (!root) return;
+    const node = root.querySelector('[data-draft-toast]');
+    if (!node) return;
+    node.textContent = message;
+    node.hidden = false;
+    const prev = toastTimers.get(node);
+    if (prev) clearTimeout(prev);
+    const win = root.ownerDocument?.defaultView || hostWin;
+    toastTimers.set(node, win.setTimeout(() => { node.hidden = true; }, 2800));
+  }
+
+  function stagePromptToChat(promptText, sourceRoot) {
+    const clean = String(promptText || '').trim();
+    if (!clean) return false;
+    const doc = sourceRoot?.ownerDocument || hostDoc;
+    const textarea = hostDoc.getElementById('send_textarea') || doc.getElementById('send_textarea');
+    if (textarea) {
+      const existing = String(textarea.value || '');
+      if (!existing.trim()) {
+        textarea.value = clean;
+      } else if (!existing.includes(clean)) {
+        textarea.value = existing.replace(/\s+$/, '') + '\n' + clean;
+      }
+      const win = textarea.ownerDocument?.defaultView || hostWin;
+      try { textarea.dispatchEvent(new win.Event('input', { bubbles: true })); } catch (_) {}
+      try { textarea.focus({ preventScroll: false }); } catch (_) {}
+      showDraftToast(sourceRoot, `已填入输入框：「${clean}」`);
+      return true;
+    }
+    showDraftToast(sourceRoot, `草稿提示：「${clean}」`);
+    return false;
+  }
 
   function ensureOverlayStyle() {
     if (hostDoc.getElementById('jy-status-overlay-style')) return;
@@ -1496,10 +1815,13 @@
 
   function syncOverlayTheme(sourceRoot) {
     if (!overlayRoot) return;
+    if (sourceRoot) activeSourceRoot = sourceRoot;
     overlayRoot.dataset.theme = readTheme() === 'dark' ? 'dark' : 'light';
-    if (sourceRoot && sourceRoot.dataset) {
-      overlayRoot.dataset.dlcActive = sourceRoot.dataset.dlcActive === 'true' ? 'true' : 'false';
-      overlayRoot.dataset.intimateScene = String(sourceRoot.dataset.intimateScene || 'false').toLowerCase() === 'true' ? 'true' : 'false';
+    const refRoot = sourceRoot || activeSourceRoot;
+    if (refRoot && refRoot.dataset) {
+      overlayRoot.dataset.campus = refRoot.dataset.campus || '暨阳中学';
+      overlayRoot.dataset.dlcActive = refRoot.dataset.dlcActive === 'true' ? 'true' : 'false';
+      overlayRoot.dataset.intimateScene = String(refRoot.dataset.intimateScene || 'false').toLowerCase() === 'true' ? 'true' : 'false';
     }
   }
 
@@ -1522,6 +1844,16 @@
       p.textContent = note;
       details.append(p);
     }
+    const actionWrap = hostDoc.createElement('div');
+    actionWrap.className = 'jy-place-actions';
+    const goBtn = hostDoc.createElement('button');
+    goBtn.type = 'button';
+    goBtn.className = 'jy-place-go';
+    goBtn.dataset.action = 'stage-place-go';
+    goBtn.dataset.placeTarget = placeItem.place;
+    goBtn.textContent = '前往此处';
+    actionWrap.append(goBtn);
+    details.append(actionWrap);
     const img = hostDoc.createElement('img');
     img.className = 'jy-map-scene-image';
     img.alt = '';
@@ -1756,17 +2088,86 @@
     if (img && !img.hasAttribute('src')) img.src = img.dataset.initialSrc;
   }
 
+  const HKU_ATLAS_PINS = [
+    ['坚尼地城海旁与唐楼', '坚尼地城·唐楼', 13, 44],
+    ['西环石塘咀与茶餐厅', '石塘咀·茶餐厅', 29, 37],
+    ['百周年校园与智华馆', '百周年·智华馆', 28, 60],
+    ['薄扶林老牌舍堂Hall', '薄扶林·Hall', 19, 80],
+    ['钮鲁诗楼建筑Studio', '钮鲁诗·Studio', 42, 70],
+    ['本部大楼与陆佑堂', '本部·陆佑堂', 48, 54],
+    ['中环与兰桂坊', '中环·半山·兰桂坊', 70, 46],
+    ['铜锣湾与维港夜景', '铜锣湾·维港', 87, 34]
+  ];
+
+  function renderHkuAtlas(world) {
+    const wrap = hostDoc.createElement('div');
+    wrap.className = 'jy-hku-atlas';
+    wrap.innerHTML = `
+      <svg viewBox="0 0 640 328" aria-hidden="true">
+        <defs>
+          <linearGradient id="jyHkuSea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0f1734"/>
+            <stop offset="100%" stop-color="#1b2650"/>
+          </linearGradient>
+          <linearGradient id="jyHkuLand" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#252145"/>
+            <stop offset="100%" stop-color="#352449"/>
+          </linearGradient>
+        </defs>
+        <rect width="640" height="328" fill="url(#jyHkuSea)"/>
+        <path d="M0,128 Q95,115 182,102 T365,98 Q468,96 565,78 L640,72 L640,328 L0,328 Z" fill="url(#jyHkuLand)" stroke="rgba(196,166,255,0.34)" stroke-width="1.5"/>
+        <path d="M52,272 Q178,205 312,218 T542,196" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <path d="M78,144 L186,122 L292,126 L448,118 L566,104" fill="none" stroke="rgba(126,242,200,0.45)" stroke-width="2" stroke-dasharray="5 4"/>
+        <path d="M84,152 Q142,178 182,196 T308,176 Q388,162 448,150 T562,114" fill="none" stroke="#8cc0ff" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M448,150 L442,218" fill="none" stroke="#f5b461" stroke-width="2.2" stroke-dasharray="3 3"/>
+        <text x="26" y="34" fill="rgba(198,214,255,0.62)" font-size="11" font-weight="700" letter-spacing="2">VICTORIA HARBOUR · 维多利亚港</text>
+        <text x="415" y="236" fill="rgba(245,180,97,0.72)" font-size="10" font-weight="700">半山自动扶梯</text>
+        <text x="96" y="114" fill="rgba(126,242,200,0.7)" font-size="9.5">叮叮车电车线</text>
+        <text x="336" y="156" fill="rgba(140,192,255,0.82)" font-size="10" font-weight="700">港铁港岛线 MTR</text>
+      </svg>
+      <span class="jy-hku-north-badge">⇄ 深圳湾 / 福田口岸（周末北上圈）</span>
+    `;
+    for (const [place, shortLabel, x, y] of HKU_ATLAS_PINS) {
+      const btn = hostDoc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'jy-hku-pin';
+      btn.dataset.hkuPin = place;
+      btn.style.left = x + '%';
+      btn.style.top = y + '%';
+      btn.textContent = shortLabel;
+      btn.title = `定位查看：${place}`;
+      wrap.append(btn);
+    }
+    world.replaceChildren(wrap);
+    world.dataset.ready = 'true';
+  }
+
   function syncMapPhase(ov, active) {
     const phase = active ? 'after' : 'before';
-    if (phase === ov.dataset.mapPhase) return;
+    const campus = ov.dataset.mapCampus || '暨阳中学';
+    const renderKey = `${campus}:${phase}`;
     ov.dataset.mapPhase = phase;
-    const atlas = MAP_ATLASES[phase];
+    if (renderKey === ov.dataset.renderedAtlasKey) {
+      filterMapPlaces(ov);
+      return;
+    }
+    ov.dataset.renderedAtlasKey = renderKey;
     const details = ov.querySelector('.jy-map-picture');
     const world = details.querySelector('.jy-map-world');
     const mapCard = ov.querySelector('.jy-map-card');
     delete mapCard.dataset.imgMissing;
     delete world.dataset.ready;
     ov.querySelector('#jy-place-search').value = '';
+    if (campus === '香港大学' && phase === 'before') {
+      details.hidden = false;
+      details.querySelector('summary').textContent = '港岛中西区 · 港大与维港生活圈导览图（点击地标快速定位）';
+      details.open = true;
+      renderHkuAtlas(world);
+      filterMapPlaces(ov);
+      return;
+    }
+    details.hidden = false;
+    const atlas = MAP_ATLASES[phase];
     details.querySelector('summary').textContent = atlas.title;
     const img = hostDoc.createElement('img');
     img.className = 'jy-map-image';
@@ -1816,6 +2217,9 @@
       });
     });
     if (matched) matched.querySelector('.jy-place-current').hidden = false;
+    ov.querySelectorAll('[data-hku-pin]').forEach(pin => {
+      pin.dataset.current = String(Boolean(matched && pin.dataset.hkuPin === matched.dataset.place));
+    });
   }
 
   function bindOverlayEvents(ov) {
@@ -1836,6 +2240,29 @@
     const showNotice = msg => { if (avatarNotice) avatarNotice.textContent = msg; };
 
     ov.addEventListener('click', event => {
+      const hkuPin = event.target.closest('[data-hku-pin]');
+      if (hkuPin) {
+        const targetPlace = hkuPin.dataset.hkuPin || '';
+        const search = ov.querySelector('#jy-place-search');
+        if (search && search.value) {
+          search.value = '';
+          filterMapPlaces(ov);
+        }
+        const detail = [...ov.querySelectorAll('.jy-place')].find(el => el.dataset.place === targetPlace);
+        if (detail) {
+          detail.open = true;
+          detail.dispatchEvent(new hostWin.Event('toggle'));
+          try { detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+        }
+        return;
+      }
+      const goPlaceBtn = event.target.closest('[data-action="stage-place-go"]');
+      if (goPlaceBtn) {
+        const placeName = goPlaceBtn.dataset.placeTarget || '';
+        closeModal(mapModal);
+        if (placeName) stagePromptToChat(`动身前往「${placeName}」。`, activeSourceRoot);
+        return;
+      }
       const albumPhoto = event.target.closest('[data-action="open-album-photo"]');
       if (albumPhoto && activeAlbumKey) {
         photoImg.src = albumPhoto.dataset.photoSrc || '';
@@ -2064,19 +2491,122 @@
       kicker: '暨阳中学 v3.0 · 当前坐标',
       idCn: '浙江省暨阳高级中学 · 学生证',
       idEn: 'ZHEJIANG JIYANG SENIOR HIGH SCHOOL · CAMPUS PASS',
+      stamp: '教务验讫',
+      classLabel: '班级',
       seal: '<span>浙江省暨阳高级中学</span><span class="jy-card-seal-star">★</span><span>教务处学籍专用章</span>',
       footLeft: '浣江边的风还在走廊尽头',
-      footRight: 'CAMPUS LIFE · Jiyang High'
+      footRight: 'CAMPUS LIFE · Jiyang High',
+      mapTitle: '暨阳地点册',
+      mapSearch: '输入地点名或别名（如：奶茶店、听风亭、万风）'
     },
     '香港大学': {
       badge: '港<br>大',
       kicker: '香港大学 HKU v3.0 · 当前坐标',
       idCn: '香港大學 · 學生證',
-      idEn: 'THE UNIVERSITY OF HONG KONG · STUDENT CARD',
+      idEn: 'THE UNIVERSITY OF HONG KONG · STUDENT REGISTRATION CARD',
+      stamp: '注册有效',
+      classLabel: '院系',
       seal: '<span>香港大學 HKU</span><span class="jy-card-seal-star">★</span><span>教務處學籍專用章</span>',
-      footLeft: '薄扶林山风吹过百周年校园',
-      footRight: 'CAMPUS LIFE · HKU'
+      footLeft: '薄扶林山风吹过百周年校园与维港夜色',
+      footRight: 'CAMPUS LIFE · HKU',
+      mapTitle: '港大与港岛地点册',
+      mapSearch: '输入地点名或别名（如：智华馆、石塘咀、兰桂坊、天台）'
     }
+  };
+
+  const CAMPUS_QUESTS = {
+    '香港大学': [
+      {
+        tag: '人物暗线',
+        cast: '梁芷澄',
+        title: '半山夜梯与大状家宴',
+        loc: '中环扶梯 · 罗便臣道',
+        desc: '十点停梯后的半山长石阶偶有薄荷烟冷香，中环律所酒会与大状门第的审视暗流涌动。',
+        prompt: '夜里沿中环至半山自动扶梯往上走走，看看廊顶有没有熟悉的身影。'
+      },
+      {
+        tag: '市井支线',
+        cast: '周嘉欣',
+        title: '深水埗周记冰室危局',
+        loc: '深水埗北河街',
+        desc: '老街坊茶餐厅面临新业主大幅加租与晚市缺人，平日罩着所有人的组妈正独自对着账单发愁。',
+        prompt: '搭港铁去深水埗北河街探访周嘉欣家的「周记冰室」，看看店里忙不忙。'
+      },
+      {
+        tag: '港漂支线',
+        cast: '林清禾',
+        title: '西环黑中介与回南天惊魂',
+        loc: '坚尼地城科士街唐楼',
+        desc: '无良二房东借故克扣两个月按金，潮湿回南天老楼跳闸时她仍咬牙报喜不报忧。',
+        prompt: '去智华馆静音区或坚尼地城科士街一带留意林清禾这两天的动静。'
+      },
+      {
+        tag: '午夜奇遇',
+        cast: '顾以宁',
+        title: '天台暗房与废墟夜拍',
+        loc: '科士街天台 · 西环泳棚',
+        desc: '评图散场后的午夜海边旧泳棚与六楼天台红灯暗房，显影液里浮出没公开过的底片。',
+        prompt: '入夜后去钮鲁诗楼 Studio 或科士街唐楼天台找顾以宁，看看她在洗什么胶卷。'
+      },
+      {
+        tag: '师生暗涌',
+        cast: '沈砚秋',
+        title: '西半山红笔与评教风波',
+        loc: '逸夫楼 · 般咸道旧洋楼',
+        desc: '树洞突现针对年轻女讲师打分严苛的恶意节奏，续聘窗口与半山夜雨同时逼近。',
+        prompt: '留意近期关于通识课评教的传闻，去逸夫教学楼 Office Hour 探望沈砚秋。'
+      },
+      {
+        tag: '群像修罗场',
+        cast: '多角色交锋',
+        title: '兰桂坊暗流与天星夜渡',
+        loc: 'Soho 清吧 · 中环码头',
+        desc: '周五夜陈子轩攒局的洋酒游戏暗藏机锋，中途拉人逃上末班天星小轮吹海风最易破防。',
+        prompt: '周五晚上去中环兰桂坊与 Soho 斜街一带转转，看看熟人们攒了什么酒局。'
+      },
+      {
+        tag: '双城调剂',
+        cast: '深港反差',
+        title: '深圳湾过关北上周末',
+        loc: '深圳湾口岸 · 南山商圈',
+        desc: '过关北上吃平价牛肉火锅与夜市烧烤——港岛大小姐初次体验扫码点单，主客身份彻底倒转。',
+        prompt: '趁周末约上熟识的同伴经深圳湾口岸过关北上深圳吃顿火锅放松一下。'
+      }
+    ],
+    '暨阳中学': [
+      {
+        tag: '城市支线',
+        cast: '苏晚棠 · 陈芷汀',
+        title: '山下湖珍珠局与澹珠记',
+        loc: '青悦城 · 山下湖珠宝城',
+        desc: '原珠开蚌分级、冷白玫瑰晕彩鉴辨与长辈商务茶叙，看谁懂行话又不卑不亢。',
+        prompt: '周末去青悦城「澹珠记」门店或山下湖珍珠市场逛逛，看看原珠分级。'
+      },
+      {
+        tag: '山野奇缘',
+        cast: '温书语 · 周伯',
+        title: '老鹰山听风亭与旧书补遗',
+        loc: '图书馆三楼 · 老鹰山',
+        desc: '旧书库夹层里的清末地方游记与听风亭屋檐青铜铎，藏着暨阳山水的安静回响。',
+        prompt: '沿老鹰山步道走上听风亭歇歇脚，和守亭的周伯聊两句山里旧事。'
+      },
+      {
+        tag: '市井日常',
+        cast: '沈若微',
+        title: '遇见奶茶店放学短班',
+        loc: '校门外临街铺面',
+        desc: '晚自习前匆忙排班的放学高峰与老城窄巷归途，守信与分寸比追问更让人安心。',
+        prompt: '放学后去校门外的遇见奶茶店买杯喝的，看看今天是谁当班。'
+      },
+      {
+        tag: '夜场暗流',
+        cast: '陈芷汀',
+        title: '万风新天地夜场与地库',
+        loc: '城东万风 B1/B2',
+        desc: '晚自习散场后的商业街霓虹与地下车库暗角，精致伪装之下藏着高风险秘密。',
+        prompt: '傍晚或晚自习后去城东万风新天地商街与地下车库一带走走。'
+      }
+    ]
   };
 
   function resolveCampus(root, stat) {
@@ -2096,6 +2626,15 @@
     if (idCn) idCn.textContent = brand.idCn;
     const idEn = root.querySelector('[data-idcard-en]');
     if (idEn) idEn.textContent = brand.idEn;
+    const stamp = root.querySelector('[data-idcard-stamp]');
+    if (stamp) stamp.textContent = brand.stamp;
+    const classLabel = root.querySelector('[data-idcard-class-label]');
+    if (classLabel) classLabel.textContent = brand.classLabel;
+    const uidNode = root.querySelector('[data-idcard-uid]');
+    if (uidNode) {
+      const y = campusYear(sceneValue(root.querySelector('[data-start-year]')));
+      uidNode.textContent = campus === '香港大学' ? `3036${String(y).slice(-2)}0142` : `${y}020142`;
+    }
     const seal = root.querySelector('[data-idcard-seal]');
     if (seal) seal.innerHTML = brand.seal;
     const footLeft = root.querySelector('[data-campus-foot-left]');
@@ -2103,10 +2642,68 @@
     const footRight = root.querySelector('[data-campus-foot-right]');
     if (footRight) footRight.textContent = brand.footRight;
     if (overlayRoot) {
+      overlayRoot.dataset.campus = campus;
       overlayRoot.dataset.mapCampus = campus;
-      const mapPic = overlayRoot.querySelector('.jy-map-picture');
-      if (mapPic) mapPic.hidden = campus !== '暨阳中学';
+      const mapTitle = overlayRoot.querySelector('.jy-map-modal .jy-map-title');
+      if (mapTitle) mapTitle.textContent = brand.mapTitle;
+      const mapSearch = overlayRoot.querySelector('#jy-place-search');
+      if (mapSearch) mapSearch.placeholder = brand.mapSearch;
       filterMapPlaces(overlayRoot);
+    }
+  }
+
+  function renderQuestsInFrame(root, campus, dlcActive) {
+    const doc = root.ownerDocument;
+    const list = root.querySelector('[data-quest-list]');
+    const countNode = root.querySelector('[data-quest-count]');
+    const base = (CAMPUS_QUESTS[campus] || CAMPUS_QUESTS['暨阳中学']).slice();
+    if (campus === '暨阳中学' && dlcActive) {
+      base.unshift({
+        tag: '灵脉秘藏',
+        cast: '云清晏 · 谢昭宁',
+        title: '老鹰山归元眼与古宗遗迹',
+        loc: '老鹰山荒径 · 听风亭',
+        desc: '镇风青铜铎微鸣、图书馆《暨阳风物补遗》暗合阵图，封山荒径深处灵泉暗涌。',
+        prompt: '带着《暨阳风物补遗》的线索前往老鹰山听风亭后山荒径探查灵脉异动。'
+      });
+    }
+    if (countNode) countNode.textContent = String(base.length);
+    if (!list) return;
+    list.replaceChildren();
+    for (const q of base) {
+      const card = doc.createElement('article');
+      card.className = 'jy-quest-card';
+      const topWrap = doc.createElement('div');
+      const meta = doc.createElement('div');
+      meta.className = 'jy-quest-top';
+      const tag = doc.createElement('span');
+      tag.className = 'jy-quest-tag';
+      tag.textContent = q.tag;
+      const cast = doc.createElement('span');
+      cast.className = 'jy-quest-cast';
+      cast.textContent = q.cast;
+      meta.append(tag, cast);
+      const title = doc.createElement('h4');
+      title.className = 'jy-quest-title';
+      title.textContent = q.title;
+      const desc = doc.createElement('p');
+      desc.className = 'jy-quest-desc';
+      desc.textContent = q.desc;
+      topWrap.append(meta, title, desc);
+      const foot = doc.createElement('div');
+      foot.className = 'jy-quest-foot';
+      const loc = doc.createElement('span');
+      loc.className = 'jy-quest-loc';
+      loc.textContent = q.loc;
+      const btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'jy-quick-chip';
+      btn.dataset.action = 'stage-prompt';
+      btn.dataset.prompt = q.prompt;
+      btn.textContent = '探查此线';
+      foot.append(loc, btn);
+      card.append(topWrap, foot);
+      list.append(card);
     }
   }
 
@@ -2213,6 +2810,7 @@
       syncOverlayTheme(root);
     }
 
+    renderQuestsInFrame(root, campus, active);
     enhanceCharacters(root, doc);
   }
 
@@ -2275,6 +2873,45 @@
         if (ctrlPill) {
           ctrlPill.hidden = !(level === 'high' || level === 'critical');
           ctrlPill.textContent = level === 'critical' ? '高压共生' : '紧绷警戒';
+        }
+      }
+
+      // 角色卡片快捷行动条（在场搭话 / 不在场发消息与寻访）
+      const isPres = /^(?:true|1|是|在场)$/i.test((person.dataset.present || '').trim());
+      const locNode = person.querySelector('.jy-person-offsite-loc [data-scene-value]');
+      const knownLoc = sceneValue(locNode);
+      let actionRow = person.querySelector('.jy-person-actions');
+      if (!actionRow) {
+        actionRow = doc.createElement('div');
+        actionRow.className = 'jy-person-actions';
+        person.append(actionRow);
+      }
+      const sig = `${isPres ? '1' : '0'}:${knownLoc}`;
+      if (actionRow.dataset.sig !== sig && name) {
+        actionRow.dataset.sig = sig;
+        actionRow.replaceChildren();
+        if (isPres) {
+          const talk = doc.createElement('button');
+          talk.type = 'button';
+          talk.className = 'jy-quick-chip';
+          talk.dataset.action = 'stage-prompt';
+          talk.dataset.prompt = `走近${name}身边搭话。`;
+          talk.textContent = '上前搭话';
+          actionRow.append(talk);
+        } else {
+          const msg = doc.createElement('button');
+          msg.type = 'button';
+          msg.className = 'jy-quick-chip';
+          msg.dataset.action = 'stage-prompt';
+          msg.dataset.prompt = `给${name}发条消息问问她这会儿在忙什么。`;
+          msg.textContent = '发消息';
+          const seek = doc.createElement('button');
+          seek.type = 'button';
+          seek.className = 'jy-quick-chip jy-quick-chip-subtle';
+          seek.dataset.action = 'stage-prompt';
+          seek.dataset.prompt = knownLoc ? `动身前往「${knownLoc}」看看能不能遇见${name}。` : `去${name}平时常待的地方找找她。`;
+          seek.textContent = knownLoc ? '前往寻访' : '留意行踪';
+          actionRow.append(msg, seek);
         }
       }
     });
@@ -2424,10 +3061,28 @@
         when.className = 'jy-event-window';
         when.textContent = windowText;
         info.append(title, when);
+        if (activity.places) {
+          const places = doc.createElement('div');
+          places.className = 'jy-event-places';
+          places.textContent = activity.places;
+          info.append(places);
+        }
+        const rightCol = doc.createElement('div');
+        rightCol.className = 'jy-cal-right';
         const badge = doc.createElement('span');
         badge.className = 'jy-event-state';
         badge.textContent = state;
-        li.append(stamp, info, badge);
+        rightCol.append(badge);
+        if (!cancelled && state !== '已过') {
+          const actBtn = doc.createElement('button');
+          actBtn.type = 'button';
+          actBtn.className = 'jy-quick-chip jy-quick-chip-subtle';
+          actBtn.dataset.action = 'stage-prompt';
+          actBtn.dataset.prompt = `留意「${activity.name}」的近期安排与现场动向。`;
+          actBtn.textContent = '切入';
+          rightCol.append(actBtn);
+        }
+        li.append(stamp, info, rightCol);
         list.append(li);
       }
       if (!list.childElementCount) list.textContent = '本阶段暂无校历活动。';
@@ -2450,6 +3105,7 @@
     // 校园论坛渲染
     const panel = root.querySelector('[data-campus-messages]');
     const channel = panel?.querySelector('[data-campus-channel]');
+    const pillBar = panel?.querySelector('[data-channel-pills]');
     const cultivationChannel = channel?.querySelector('[data-cultivation-channel]');
     const messageList = panel?.querySelector('[data-campus-list]');
     const messageStatus = panel?.querySelector('[data-campus-status]');
@@ -2457,9 +3113,30 @@
     const announcementStatus = panel?.querySelector('[data-campus-announcement-status]');
     let readState = '正在读取本层消息…';
 
+    const syncChannelPills = () => {
+      if (!pillBar || !channel) return;
+      const dlcActive = root.dataset.dlcActive === 'true';
+      const opts = [...channel.options].filter(opt => dlcActive || !opt.hasAttribute('data-cultivation-channel'));
+      if (pillBar.childElementCount !== opts.length) {
+        pillBar.replaceChildren();
+        for (const opt of opts) {
+          const btn = doc.createElement('button');
+          btn.type = 'button';
+          btn.className = 'jy-channel-pill';
+          btn.dataset.channelPick = opt.value;
+          btn.textContent = opt.textContent;
+          pillBar.append(btn);
+        }
+      }
+      pillBar.querySelectorAll('[data-channel-pick]').forEach(btn => {
+        btn.setAttribute('aria-pressed', btn.dataset.channelPick === channel.value ? 'true' : 'false');
+      });
+    };
+
     const getAuthorProfile = item => {
       const source = String(item.来源 || '');
-      if (item.渠道 === '修士风闻') return { name: '暨阳风闻', initial: '闻', bg: '#554478' };
+      const isHku = (root.dataset.campus || activeCampus) === '香港大学';
+      if (item.渠道 === '修士风闻') return { name: isHku ? '香江秘闻' : '暨阳风闻', initial: '闻', bg: '#554478' };
       if (source.trim() === '俞嘉豪' || source.trim() === '嘉豪') {
         return { name: '俞嘉豪', initial: '俞', bg: '#535d6e', portrait: 'yujiahao.webp' };
       }
@@ -2467,6 +3144,16 @@
         if (source.includes(key) || source.trim() === prof.name) {
           return { ...prof, albumPortrait: HKU_PORTRAITS[key]?.[0] };
         }
+      }
+      if (isHku) {
+        if (item.渠道 === '公告') return { name: 'HKU 教务电邮通告', initial: '港', bg: '#5b2e7a' };
+        if (item.渠道 === '班群') return { name: source || 'Hall 宿生与课程群', initial: '群', bg: '#2e6b62' };
+        if (item.渠道 === '八卦') return { name: source ? `${source}投稿` : 'HKU Secrets 树洞', initial: '洞', bg: '#b45309' };
+        if (item.渠道 === '趣事') return { name: source || '西环街坊见闻', initial: '趣', bg: '#0891b2' };
+        if (item.渠道 === '余波') return { name: source ? `${source}热议` : '百周年课后热议', initial: '波', bg: '#b8385c' };
+        if (item.渠道 === '来信') return { name: source || '私信投递', initial: '信', bg: '#6d3596' };
+        if (item.渠道 === '朋友圈') return { name: source || 'IG Story 动态', initial: 'IG', bg: '#3c5778' };
+        return { name: source || '港大校园简讯', initial: '讯', bg: '#475569' };
       }
       if (item.渠道 === '公告') return { name: '暨中教务处公告', initial: '校', bg: '#1e564c' };
       if (item.渠道 === '班群') return { name: '班级群', initial: '班', bg: '#2e7d32' };
@@ -2485,6 +3172,7 @@
         cultivationChannel.hidden = cultivationChannel.disabled = !dlcActive;
         if (!dlcActive && channel.value === cultivationChannel.value) channel.value = '全部';
       }
+      syncChannelPills();
       messageList.replaceChildren();
       announcementList.replaceChildren();
       const announcements = campus.有效公告.slice().reverse();
@@ -2543,6 +3231,15 @@
         const meta = doc.createElement('small');
         meta.textContent = [item.日期, item.状态 !== '有效' ? item.状态 : ''].filter(Boolean).join(' · ');
         footer.append(meta);
+        if (item.标题) {
+          const followBtn = doc.createElement('button');
+          followBtn.type = 'button';
+          followBtn.className = 'jy-quick-chip jy-quick-chip-subtle';
+          followBtn.dataset.action = 'stage-prompt';
+          followBtn.dataset.prompt = `顺着论坛动态「${item.标题}」打听一下来龙去脉。`;
+          followBtn.textContent = '顺着打听';
+          footer.append(followBtn);
+        }
         box.append(header, title, body, footer);
 
         const rawLikes = Array.isArray(item.点赞) ? [...new Set(item.点赞.filter(v => typeof v === 'string').map(v => v.trim()).filter(Boolean))].slice(-6) : [];
@@ -2629,6 +3326,19 @@
     };
 
     root.addEventListener('click', event => {
+      const stageBtn = event.target.closest('[data-action="stage-prompt"]');
+      if (stageBtn) {
+        stagePromptToChat(stageBtn.dataset.prompt || '', root);
+        return;
+      }
+
+      const chanBtn = event.target.closest('[data-channel-pick]');
+      if (chanBtn && channel) {
+        channel.value = chanBtn.dataset.channelPick;
+        channel.dispatchEvent(new win.Event('change'));
+        return;
+      }
+
       const tabBtn = event.target.closest('[data-tab-target]');
       if (tabBtn) return switchTab(tabBtn.dataset.tabTarget);
 

@@ -1876,18 +1876,37 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.equal(restoredPlayer.style.right,'8px');
 
  restorer_check: {
-  const hkuDom=new JSDOM('<!doctype html><body><div id="hku-mount"></div></body>',{runScripts:'dangerously',url:'http://localhost:18971'});
+  const hkuDom=new JSDOM('<!doctype html><body><textarea id="send_textarea">原有草稿</textarea><div id="hku-mount"></div></body>',{runScripts:'dangerously',url:'http://localhost:18971'});
   const hw=hkuDom.window,hd=hw.document;
   try {
     hd.getElementById('hku-mount').innerHTML=html;
     hd.querySelector('[data-campus-source]').textContent='香港大学';
+    hd.querySelector('[data-start-year]').textContent='2024';
     hd.querySelector('[data-dlc-source]').textContent='{"已开启":false}';
     hw.eval(engineCode);
+    assert.match(hd.getElementById('jy-status-shared-style').textContent,/\.jy-status\[data-campus="香港大学"\]/);
     assert.match(hd.querySelector('[data-campus-badge]').innerHTML,/港.*大/);
     assert.match(hd.querySelector('[data-campus-kicker]').textContent,/香港大学 HKU v3\.0/);
     assert.match(hd.querySelector('[data-idcard-cn]').textContent,/香港大學/);
+    assert.equal(hd.querySelector('[data-idcard-uid]').textContent,'3036240142');
+    assert.equal(hd.querySelector('[data-idcard-class-label]').textContent,'院系');
+    assert.equal(hd.querySelector('[data-idcard-stamp]').textContent,'注册有效');
     assert.equal(hd.querySelectorAll('.jy-person:not([hidden])').length,5,'香港大学模式下应仅展示 5 位港大人物卡');
     assert.equal(hd.querySelector('[data-people-all-btn]').textContent,'全部角色 (5)');
+    assert.equal(hd.querySelector('[data-quest-count]').textContent,'7');
+    hd.querySelector('[data-tab-target="quests"]').click();
+    assert.equal(hd.querySelectorAll('[data-quest-list] .jy-quest-card').length,7);
+    assert.equal(hd.getElementById('send_textarea').value,'原有草稿','浏览页签不应改动草稿');
+    hd.querySelector('[data-quest-list] [data-action="stage-prompt"]').click();
+    assert.match(hd.getElementById('send_textarea').value,/^原有草稿\n夜里沿中环至半山自动扶梯/);
+    assert.equal(hd.querySelector('[data-draft-toast]').hidden,false);
+    hd.querySelector('[data-action="open-map"]').click();
+    assert.equal(hd.querySelectorAll('[data-hku-pin]').length,8,'港大模式应渲染 8 个可交互维港地标针');
+    hd.querySelector('[data-hku-pin="钮鲁诗楼建筑Studio"]').click();
+    assert.equal(hd.querySelector('[data-place="钮鲁诗楼建筑Studio"]').open,true);
+    hd.querySelector('[data-place="钮鲁诗楼建筑Studio"] [data-action="stage-place-go"]').click();
+    assert.equal(hd.querySelector('.jy-map-modal').dataset.open,'false');
+    assert.match(hd.getElementById('send_textarea').value,/动身前往「钮鲁诗楼建筑Studio」。$/);
   } finally {
     hw.__jyStatusEngineV1?.destroy?.();
     hw.close();

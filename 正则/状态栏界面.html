@@ -53,6 +53,7 @@
       <button class="jy-tab-btn" type="button" role="tab" data-tab-target="idcard" aria-selected="false"><span>学生证</span></button>
       <button class="jy-tab-btn" type="button" role="tab" data-tab-target="forum" aria-selected="false"><span>校园论坛</span></button>
       <button class="jy-tab-btn" type="button" role="tab" data-tab-target="calendar" aria-selected="false"><span>校历作息</span></button>
+      <button class="jy-tab-btn" type="button" role="tab" data-tab-target="quests" aria-selected="false"><span>风物奇遇</span><span class="jy-tab-count" data-quest-count>4</span></button>
     </nav>
 
     <div class="jy-panels">
@@ -294,7 +295,7 @@
             <div class="jy-card-photo-box">
               <div class="jy-card-photo-frame">
                 <img class="jy-avatar jy-me-avatar" data-avatar-key="主角" data-avatar-name="主角" alt="主角" role="button" tabindex="0" title="主角免冠学生照：点击导入本机图片" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 94' fill='%233a6073'><rect width='74' height='94' fill='%23213e38'/><circle cx='37' cy='36' r='18' fill='%23e0ece8'/><path d='M14 84 c0 -18 12 -28 23 -28 s23 10 23 28 Z' fill='%23e0ece8'/><text x='37' y='90' font-size='8' fill='%2388b0a5' text-anchor='middle' font-family='sans-serif'>一寸免冠照</text></svg>" data-default-src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 94' fill='%233a6073'><rect width='74' height='94' fill='%23213e38'/><circle cx='37' cy='36' r='18' fill='%23e0ece8'/><path d='M14 84 c0 -18 12 -28 23 -28 s23 10 23 28 Z' fill='%23e0ece8'/><text x='37' y='90' font-size='8' fill='%2388b0a5' text-anchor='middle' font-family='sans-serif'>一寸免冠照</text></svg>">
-                <span class="jy-card-photo-stamp">教务验讫</span>
+                 <span class="jy-card-photo-stamp" data-idcard-stamp>教务验讫</span>
               </div>
             </div>
             <div class="jy-card-info-table">
@@ -304,8 +305,8 @@
                 <span class="jy-me-tag" data-player-age data-scene-value>{{format_message_variable::stat_data.主角.年龄}}</span>
                 <span hidden data-player-birthday>{{format_message_variable::stat_data.主角.出生日期}}</span>
               </div>
-              <div class="jy-card-row"><b>学号</b><span class="jy-card-id-num"><span data-scene-value>{{format_message_variable::stat_data.世界.起始年份}}</span>020142</span></div>
-              <div class="jy-card-row"><b>班级</b><span><span data-player-class data-scene-value>{{format_message_variable::stat_data.主角.班级}}</span><span class="jy-me-dot">·</span><span data-scene-value>{{format_message_variable::stat_data.主角.当前位置}}</span></span></div>
+              <div class="jy-card-row"><b>学号</b><span class="jy-card-id-num" data-idcard-uid><span data-scene-value>{{format_message_variable::stat_data.世界.起始年份}}</span>020142</span></div>
+              <div class="jy-card-row"><b data-idcard-class-label>班级</b><span><span data-player-class data-scene-value>{{format_message_variable::stat_data.主角.班级}}</span><span class="jy-me-dot">·</span><span data-scene-value>{{format_message_variable::stat_data.主角.当前位置}}</span></span></div>
               <div class="jy-me-look" data-scene-value>{{format_message_variable::stat_data.主角.外貌}}</div>
             </div>
             <details class="jy-card-dossier jy-me-more" open>
@@ -354,6 +355,7 @@
             <p class="jy-forum-edition"><span aria-hidden="true"></span>校园动态</p>
             <label>栏目 <select data-campus-channel><option>全部</option><option>趣事</option><option>八卦</option><option>余波</option><option>朋友圈</option><option>公告</option><option>班群</option><option>来信</option><option data-cultivation-channel hidden disabled>修士风闻</option></select></label>
           </div>
+          <div class="jy-channel-pills" data-channel-pills role="group" aria-label="动态栏目快筛"></div>
           <p class="jy-page-note" data-campus-status role="status"></p>
           <ul class="jy-feed" data-campus-list></ul>
         </div>
@@ -370,10 +372,19 @@
             <p class="jy-page-note" data-calendar-context></p>
           </div>
           <ul class="jy-calendar-list" data-calendar-events></ul>
-          <p class="jy-page-note jy-calendar-foot">日期为预计窗口，以正式通知为准。</p>
+          <p class="jy-page-note jy-calendar-foot">日期为预计窗口，以正式通知为准；点「切入」可将行动草稿填入输入框。</p>
         </div>
       </details>
+
+      <section class="jy-tab-panel" data-tab-panel="quests" data-active="false">
+        <div class="jy-quest-head">
+          <p class="jy-page-note" data-quest-intro>当前舞台可自由触发的人物暗线与城市支线，点击即可将行动草稿填入输入框（不会自动发送）。</p>
+        </div>
+        <div class="jy-quest-grid" data-quest-list></div>
+      </section>
     </div>
+
+    <div class="jy-draft-toast" data-draft-toast role="status" aria-live="polite" hidden></div>
 
     <div class="jy-foot">
       <span data-campus-foot-left>浣江边的风还在走廊尽头</span>

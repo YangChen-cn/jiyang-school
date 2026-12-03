@@ -832,6 +832,27 @@
     const campusHint = player.querySelector('[data-role="campus-module-hint"]');
     const campusSyncBtn = player.querySelector('[data-action="campus-resync"]');
     const cKey = dlcCache.campus;
+    player.dataset.campus = cKey || '';
+    const brandNode = player.querySelector('.jy-music-brand');
+    if (brandNode) {
+      brandNode.textContent = cKey === 'hku' ? '紫荆未眠 · 多功能台' : cKey === 'jiyang' ? '青衿暨阳 · 多功能台' : '青春校园 · 多功能台';
+    }
+    const codexTabBtn = player.querySelector('[data-console-tab="codex"]');
+    if (codexTabBtn) {
+      codexTabBtn.textContent = (cKey === 'hku' && !active) ? '风物图鉴' : '灵脉图鉴';
+    }
+    if (!player.dataset.codexManual) {
+      const wantHkuCodex = cKey === 'hku' && !active;
+      const hkuList = player.querySelector('[data-codex-list="hku"]');
+      const immList = player.querySelector('[data-codex-list="immortal"]');
+      if (hkuList && immList) {
+        hkuList.hidden = !wantHkuCodex;
+        immList.hidden = wantHkuCodex;
+        player.querySelectorAll('[data-codex-pick]').forEach(btn => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.codexPick === (wantHkuCodex ? 'hku' : 'immortal')));
+        });
+      }
+    }
     if (campusLabel) {
       campusLabel.textContent = cKey === 'jiyang'
         ? `当前主舞台：暨阳中学（${(CAMPUS_ENTRY_NAMES.jiyang || []).length} 条）`
@@ -1041,6 +1062,13 @@
     style.textContent = `
       #${ROOT_ID}{--jy-progress:0%;--m-paper:#faf7f0;--m-panel:#ffffff;--m-wash:#f2ede1;--m-line:rgba(30,86,76,.22);--m-ink:#1e2a27;--m-muted:#5d6e68;--m-primary:#1e564c;--m-accent:#c97b36;--m-jade:#1f7a68;--m-gold:#c7963d;--m-bar:#e3e8df;position:fixed;z-index:2147483000;width:min(362px,calc(100vw - 16px));border:1px solid var(--m-line);border-radius:12px;background:var(--m-paper);color:var(--m-ink);box-shadow:0 16px 38px rgba(24,42,37,.22);font:12px/1.45 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden;user-select:none;transition:width .18s ease,height .18s ease,border-radius .18s ease,background .18s ease}
       #${ROOT_ID}[data-theme="dark"]{--m-paper:#131b17;--m-panel:#1a2620;--m-wash:#15201b;--m-line:rgba(143,190,167,.22);--m-ink:#e6ece6;--m-muted:#a3b6ab;--m-primary:#3c8f7e;--m-accent:#e3a35a;--m-jade:#54c4a4;--m-gold:#e2b862;--m-bar:#273830;box-shadow:0 18px 42px rgba(0,0,0,.46)}
+      #${ROOT_ID}[data-campus="hku"]:not([data-dlc-active="true"]){--m-paper:#f7f6fb;--m-panel:#ffffff;--m-wash:#eeeaf8;--m-line:rgba(91,52,136,.22);--m-ink:#1b192e;--m-muted:#5a5778;--m-primary:#5b2e7a;--m-accent:#c86a38;--m-jade:#5b2e7a;--m-gold:#c86a38;--m-bar:#e4dff2}
+      #${ROOT_ID}[data-campus="hku"]:not([data-dlc-active="true"])[data-theme="dark"]{--m-paper:#121426;--m-panel:#191d36;--m-wash:#222746;--m-line:rgba(180,146,255,.24);--m-ink:#eef0fb;--m-muted:#b3bbe0;--m-primary:#c4a6ff;--m-accent:#f5b461;--m-jade:#c4a6ff;--m-gold:#f5b461;--m-bar:#2a3058}
+      #${ROOT_ID}[data-campus="hku"]:not([data-dlc-active="true"]) .jy-music-head{background:linear-gradient(125deg,#732349,#3c2c7a)}
+      #${ROOT_ID}[data-campus="hku"]:not([data-dlc-active="true"])[data-collapsed="true"]{background:#3c2c7a;box-shadow:0 10px 25px rgba(60,44,122,.38)}
+      #${ROOT_ID} .jy-codex-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px;padding:2px;border:1px solid var(--m-line);border-radius:8px;background:var(--m-wash)}
+      #${ROOT_ID} .jy-codex-switch button{min-height:26px;border:0;border-radius:6px;background:transparent;color:var(--m-muted);cursor:pointer;font:inherit;font-size:11px;font-weight:750}
+      #${ROOT_ID} .jy-codex-switch button[aria-pressed="true"]{background:var(--m-panel);color:var(--m-primary);box-shadow:0 1px 4px rgba(0,0,0,.08)}
       #${ROOT_ID} *{box-sizing:border-box}
       #${ROOT_ID} [hidden]{display:none!important}
       #${ROOT_ID} .jy-music-head{display:flex;align-items:center;gap:6px;width:100%;min-height:40px;padding:0 12px;border:0;border-radius:0;appearance:none;font:inherit;text-align:left;touch-action:none;background:linear-gradient(125deg,#1a4a41,#266a5d);color:#f7f4ec;cursor:grab}
@@ -1220,7 +1248,18 @@
           </div>
         </div>
         <div data-panel="codex" hidden>
-          <div class="jy-codex-list">
+          <div class="jy-codex-switch" role="group" aria-label="图鉴卷宗切换">
+            <button type="button" data-codex-pick="hku" aria-pressed="false">港漂风物志</button>
+            <button type="button" data-codex-pick="immortal" aria-pressed="true">灵脉图鉴</button>
+          </div>
+          <div class="jy-codex-list" data-codex-list="hku" hidden>
+            <div class="jy-codex-card"><h4>双语断层 · 全英课堂与粤语江湖</h4><p>百周年讲堂与电邮一律全英，踏出课室进入 Hall 宵夜档、庄务与石塘咀茶餐厅即切换快语速粤语；破局从来不是迎合讨好，而是实力与分寸。</p></div>
+            <div class="jy-codex-card"><h4>老牌舍堂 · 组妈与老鬼潜规则</h4><p>薄扶林传统舍堂讲求 Ocamp、Dem Beat 与高桌黑袍礼仪，一年一评的续宿分握在庄员手中；周嘉欣镇守的三楼是少有能挡住陈子轩排外暗箭的避风港。</p></div>
+            <div class="jy-codex-card"><h4>西环与半山 · 两站港铁折叠人生</h4><p>从坚尼地城五楼无电梯的局促唐楼、科士街天台红灯暗房，到中环写字楼与罗便臣道半山豪宅，仅隔两站港岛线，却折叠着截然不同的冷暖心事。</p></div>
+            <div class="jy-codex-card"><h4>智华馆暗战 · Source 与分组博弈</h4><p>4.3 制 GPA 与中环暑期实习竞争白热化；小心叶咏诗式的礼貌粤语边缘化与 Free-rider 甩锅，善用阿浩的选课情报网与沈砚秋的 Office Hour 点拨。</p></div>
+            <div class="jy-codex-card"><h4>深港双城 · 周末过关换气口</h4><p>被高昂物价与逼仄劏房压得喘不过气时，周末经深圳湾或福田口岸北上吃一顿牛肉火锅、带港岛同伴体验扫码夜市，往往能擦出意想不到的反差火花。</p></div>
+          </div>
+          <div class="jy-codex-list" data-codex-list="immortal">
             <div class="jy-codex-card"><h4>越中潜龙 · 暨阳隐秘龙脉</h4><p>南干龙余脉入越主窍「归元眼」由老鹰山千年镇山古阵敛藏不泄；全校绝大多数师生均属不知内情的凡人，全周期延展至约四百日慢节奏，前中期考学、家业与现世秩序依然牢不可破。</p></div>
             <div class="jy-codex-card"><h4>太微云岫宗 · 老鹰山古史</h4><p>昔年东南名宗，末法灵竭后山门大阵自封沉渊，唯听风亭残基、屋檐镇风青铜铎与守灯执事周守山（周伯）守望当代。</p></div>
             <div class="jy-codex-card"><h4>灵潮暗涌 · 秘而不宣与仙凡两隔</h4><p>灵气复苏绝不面向公众与普通校方普及，特调仅在暗处单线接触极少数异常样本；真灵根万中无一，不预设其他人必然入道——留在凡俗时间流里的红尘故人，恰恰构成了长生路上沉重的「仙凡两隔」之问。</p></div>
@@ -1251,6 +1290,14 @@
     probeWorldbookDlc(true);
 
     player.addEventListener('click', event => {
+      const codexBtn = event.target.closest('[data-codex-pick]');
+      if (codexBtn) {
+        const pick = codexBtn.dataset.codexPick;
+        player.dataset.codexManual = '1';
+        player.querySelectorAll('[data-codex-pick]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.codexPick === pick)));
+        player.querySelectorAll('[data-codex-list]').forEach(l => { l.hidden = l.dataset.codexList !== pick; });
+        return;
+      }
       const tabBtn = event.target.closest('[data-console-tab]');
       if (tabBtn) { setConsoleTab(tabBtn.dataset.consoleTab); return; }
       const target = event.target.closest('[data-action], [data-index], [data-remove-index]');
