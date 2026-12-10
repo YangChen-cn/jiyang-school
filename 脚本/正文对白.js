@@ -7,6 +7,9 @@
   const doc = host.document;
   const KEY = '__jyDialogue';
   const AVATAR_EVENT = 'jy-avatar-changed';
+  const THEME_KEY = 'jy-status-theme';
+  const THEME_EVENT = 'jy-status-theme-changed';
+  const ALBUM_OPEN_EVENT = 'jy-open-character-album';
   host[KEY]?.destroy();
   // JY_SCENES_BEGIN
   const scenes = {"places":[["高二重点班教室",["八班","高二（8）班","高二(8)班","高三八班","高三教室","教学楼","教室"],"corridor",false,"暨阳中学"],["高二教师办公室（英语组）",["英语办公室","英语组","教师办公室"],"office",false,"暨阳中学"],["操场",["篮球场","跑道"],"sports",false,"暨阳中学"],["操场器材室",["操场器材室"],"equipment",false,"暨阳中学"],["音乐教室",["音乐教室"],"music",false,"暨阳中学"],["礼堂后台",["礼堂后台"],"arts",false,"暨阳中学"],["图书馆",["借还台","文学社长桌","旧书库"],"library",false,"暨阳中学"],["天台",["楼顶","天台铁门"],"roof",false,"暨阳中学"],["食堂",["小炒窗口","食堂后门"],"canteen",false,"暨阳中学"],["小花园",["鹅卵石路","花园长椅"],"garden",false,"暨阳中学"],["实验楼",["竞赛自习室","竞赛教室","物理实验室"],"lab",false,"暨阳中学"],["行政楼",["年级组会议室","家长接待室","校长室","校长办公室","教务处"],"admin",false,"暨阳中学"],["暨阳路校门口",["校门口","校门公交站","公交站","暨阳路"],"bus",false,"暨阳中学"],["雄风老商场",["雄风商场","老雄风","雄风"],"mall",false,"暨阳中学"],["KFC与正新鸡排",["肯德基","KFC","正新鸡排"],"kfc",false,"暨阳中学"],["青悦城",["无招牌咖啡馆","青悦城四楼"],"qing",false,"暨阳中学"],["遇见奶茶店",["遇见奶茶","遇见店"],"tea",false,"暨阳中学"],["晨光文具复印店",["晨光文具","复印店","文印店"],"copyshop",false,"暨阳中学"],["浣江步道",["浣江边","浦阳江","浦阳江边","河边步道","浣江路"],"river",false,"暨阳中学"],["老城生活圈",["老城窄巷","老城","艮塔公园","次坞打面"],"oldtown",false,"暨阳中学"],["西施故里与御江湾",["西施故里","御江湾"],"heritage",false,"暨阳中学"],["城东万风新天地",["万风新天地","万风"],"east",false,"暨阳中学"],["万达宝龙商圈",["万达广场","宝龙广场","万达","宝龙"],"wanda",false,"暨阳中学"],["老鹰山",["老鹰山步道","老鹰山山脚","听风亭","老鹰山观景台"],"mountain",false,"暨阳中学"],["暨阳站",["高铁站","暨阳火车站"],"station",false,"暨阳中学"],["老鹰山归元眼",["归元眼","太微云岫宗遗殿","太微云岫宗山门","听风归元窍","荒径枯井"],"guiyuan",true,"暨阳中学"],["浙江大学紫金港校区",["浙大紫金港","紫金港校区","浙大管理学院"],"zju",true,"暨阳中学"],["钱塘谢氏剑庐",["钱塘剑庐","谢氏剑庐","六和塔镇江古眼","镇江古眼","钱塘潮汐秘市","钱塘秘市"],"qtxie",true,"暨阳中学"],["西溪葛氏丹霞",["西溪葛氏","抱朴丹霞小洞天","葛氏丹霞","古方药庄"],"xixige",true,"暨阳中学"],["南屏法华禅院",["南屏古刹","法华禅院","南屏古寺"],"nanping",true,"暨阳中学"],["魔都苏氏水府",["沧溟水府","苏氏水府","魔都苏氏","东海苏家"],"shsufu",true,"暨阳中学"],["申城天星钟氏",["静安古钟阁","天星钟氏","申城钟氏"],"shzhong",true,"暨阳中学"],["崇明归墟海坛",["崇明归墟","崇明东滩海坛","东海蓬莱","蓬莱仙岛","方丈仙岛","瀛洲仙岛"],"penglai",true,"暨阳中学"],["四明赤水剑宗",["四明山","赤水剑宗","四明山赤水剑宗"],"siming",true,"暨阳中学"],["天台赤城洞天",["天台山","天台赤城","赤城洞天"],"tiantai",true,"暨阳中学"],["天目灵虚宫",["天目山","西天目山","灵虚宫"],"tianmu",true,"暨阳中学"],["茅山上清宗",["茅山","上清洞天","茅山山门","上清宗"],"maoshan",true,"暨阳中学"],["龙虎山天师府",["龙虎山","龙虎山张氏","天师府"],"longhu",true,"暨阳中学"],["武当山紫霄宫",["武当山","武当","紫霄宫"],"wudang",true,"暨阳中学"],["终南山楼观台",["终南山","楼观台","终南隐修地"],"zhongnan",true,"暨阳中学"],["青城山丈人洞天",["青城山","青城丈人峰","丈人洞天"],"qingcheng",true,"暨阳中学"],["西域昆仑祖脉",["昆仑祖脉","昆仑山","西域昆仑"],"kunlun",true,"暨阳中学"],["本部大楼与陆佑堂",["本部大楼","陆佑堂","Loke Yew Hall","Main Building","太古桥"],"hku-main-building",false,"香港大学"],["百周年校园与智华馆",["百周年校园","智华馆","Chi Wah","郑裕彤楼","主图书馆","HKU站","香港大学站"],"hku-chi-wah",false,"香港大学"],["钮鲁诗楼建筑Studio",["钮鲁诗楼","Knowles","Studio","建筑学院"],"hku-architecture-studio",false,"香港大学"],["薄扶林老牌舍堂Hall",["舍堂","Hall","Common Room","Dining Hall","宵夜档"],"hku-pok-fu-lam-hall",false,"香港大学"],["西环石塘咀与茶餐厅",["石塘咀","茶餐厅","冰室","大排档","熟食中心","皇后大道西","山道"],"hku-shek-tong-tsui",false,"香港大学"],["坚尼地城海旁与唐楼",["坚尼地城","科士街","旧唐楼","唐楼","天台房","海旁"],"hku-kennedy-town",false,"香港大学"],["中环与兰桂坊",["中环","兰桂坊","半山","自动扶梯","罗便臣道","Soho"],"hku-central-lan-kwai-fong",false,"香港大学"],["铜锣湾与维港夜景",["铜锣湾","时代广场","SOGO","诚品","维港","维多利亚港","湾仔"],"hku-victoria-harbour",false,"香港大学"]],"photos":{"office":["高二教师办公室（英语组）的场景照","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/office.webp"],"canteen":["食堂的场景照","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/canteen.webp"],"music":["音乐教室的场景照","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/music.webp"],"qing":["青悦城的场景照","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/qing.webp"],"mall":["雄风老商场的场景照","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/mall.webp"],"tea":["遇见奶茶店的场景照","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/tea.webp"],"heritage":["西施故里与御江湾的场景照","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/heritage.webp"],"admin":["行政楼的场景照","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/admin.webp"],"oldtown":["老城生活圈的场景照","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/oldtown.webp"],"river":["浣江步道的场景照","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/river.webp"],"station":["暨阳站的场景照","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/station.webp"],"equipment":["操场器材室的场景照","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/equipment.webp"],"garden":["小花园的场景照","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/garden.webp"],"lab":["实验楼的场景照","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/lab.webp"],"roof":["天台的场景照","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/roof.webp"],"east":["城东万风新天地的场景照","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/east.webp"],"wanda":["万达宝龙商圈的场景照","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/wanda.webp"],"kfc":["KFC与正新鸡排的场景照","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/kfc.webp"],"copyshop":["暑假午后的晨光文具复印店","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/copyshop.webp"],"arts":["艺术周彩排前从侧幕望向舞台","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/arts.webp"],"sports":["体育周开赛前的篮球场","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/sports.webp"],"mountain":["雨后老鹰山的听风亭与步道","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/mountain.webp"],"corridor":["雨后湿润的教学楼连廊","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/corridor.webp"],"library":["图书馆靠窗长桌，旧书上放着一张还书单","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/library.webp"],"bus":["傍晚亮起灯的校门公交站","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@e450d24017cd3fed4bb069b3699ec8f589f32382/statusbar/scenes/bus.webp"],"guiyuan":["老鹰山归元眼的场景插图","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/cultivation/guiyuan.webp"],"zju":["浙江大学紫金港校区的场景插图","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/cultivation/zju.webp"],"qtxie":["钱塘谢氏剑庐的场景插图","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/cultivation/qtxie.webp"],"xixige":["西溪葛氏丹霞的场景插图","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/cultivation/xixige.webp"],"nanping":["南屏法华禅院的场景插图","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/cultivation/nanping.webp"],"shsufu":["魔都苏氏水府的场景插图","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/cultivation/shsufu.webp"],"shzhong":["申城天星钟氏的场景插图","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/cultivation/shzhong.webp"],"penglai":["崇明归墟海坛的场景插图","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/cultivation/penglai.webp"],"siming":["四明赤水剑宗的场景插图","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/cultivation/siming.webp"],"tiantai":["天台赤城洞天的场景插图","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/cultivation/tiantai.webp"],"tianmu":["天目灵虚宫的场景插图","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/cultivation/tianmu.webp"],"maoshan":["茅山上清宗的场景插图","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/cultivation/maoshan.webp"],"longhu":["龙虎山天师府的场景插图","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/cultivation/longhu.webp"],"wudang":["武当山紫霄宫的场景插图","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/cultivation/wudang.webp"],"zhongnan":["终南山楼观台的场景插图","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/cultivation/zhongnan.webp"],"qingcheng":["青城山丈人洞天的场景插图","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/cultivation/qingcheng.webp"],"kunlun":["西域昆仑祖脉的场景插图","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/cultivation/kunlun.webp"],"hku-main-building":["香港大学本部大楼的红砖拱廊","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/hku/main-building.webp"],"hku-chi-wah":["黄昏的百周年校园与智华馆","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/hku/chi-wah.webp"],"hku-architecture-studio":["钮鲁诗楼的深夜建筑工作室","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/hku/architecture-studio.webp"],"hku-pok-fu-lam-hall":["薄扶林舍堂的交谊室","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/hku/pok-fu-lam-hall.webp"],"hku-shek-tong-tsui":["石塘咀茶餐厅与街外电车","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/hku/shek-tong-tsui.webp"],"hku-kennedy-town":["坚尼地城海旁日落","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/hku/kennedy-town.webp"],"hku-central-lan-kwai-fong":["入夜的中环斜街与兰桂坊","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/hku/central-lan-kwai-fong.webp"],"hku-victoria-harbour":["从湾仔海滨望向维港夜景","https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/statusbar/scenes/hku/victoria-harbour.webp"]},"portraits":{"梁芷澄":"albums/v1/hku/liangzhicheng.webp","周嘉欣":"albums/v1/hku/zhoujiaxin.webp","林清禾":"albums/v1/hku/linqinghe.webp","顾以宁":"albums/v1/hku/guyining.webp","沈砚秋":"albums/v1/hku/shenyanqiu.webp","叶咏诗":"albums/v1/hku/yeyongshi.webp","许浩然":"albums/v1/hku/xuhaoran.webp","陈子轩":"albums/v1/hku/chenzixuan.webp"}};
@@ -83,22 +86,38 @@
   style.dataset.jyDialogueStyle = '';
   style.textContent = `
     [data-jy-scene] { position:relative; display:block; overflow:hidden; isolation:isolate; margin:0 0 14px; height:clamp(92px, 18vw, 158px); border:1px solid rgba(30,86,76,.18); border-radius:12px; background:#243832; box-shadow:0 6px 18px rgba(24,42,37,.1); }
-    [data-jy-scene] img { display:block; width:100%; height:100%; object-fit:cover; margin:0; border:0; }
-    [data-jy-scene] figcaption { position:absolute; inset:auto 0 0; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:22px 13px 9px; color:#fff; background:linear-gradient(transparent,#152420e0); text-align:left; text-indent:0; font-size:.82em; font-weight:700; }
+    [data-jy-scene]::after { content:""; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .25s ease; }
+    [data-jy-scene][data-jy-mood="dawn"] img { filter:saturate(1.06) brightness(1.04) contrast(0.98); }
+    [data-jy-scene][data-jy-mood="dawn"]::after { opacity:1; background:linear-gradient(135deg, rgba(255,204,148,.22), transparent 55%, rgba(120,175,210,.14)); }
+    [data-jy-scene][data-jy-mood="dusk"] img { filter:saturate(1.16) sepia(.14) contrast(1.03); }
+    [data-jy-scene][data-jy-mood="dusk"]::after { opacity:1; background:linear-gradient(145deg, rgba(236,142,74,.28), rgba(140,58,88,.14) 58%, rgba(22,18,34,.28)); }
+    [data-jy-scene][data-jy-mood="night"] img { filter:brightness(.76) contrast(1.08) saturate(.94); }
+    [data-jy-scene][data-jy-mood="night"]::after { opacity:1; background:linear-gradient(180deg, rgba(16,24,52,.28), rgba(10,14,28,.48)); }
+    [data-jy-scene][data-jy-mood="rain"] img { filter:saturate(.82) brightness(.88) contrast(1.06); }
+    [data-jy-scene][data-jy-mood="rain"]::after { opacity:1; background:linear-gradient(165deg, rgba(114,148,176,.22), rgba(18,30,44,.34)); }
+    [data-jy-scene] img { display:block; width:100%; height:100%; object-fit:cover; margin:0; border:0; transition:filter .25s ease; }
+    [data-jy-scene] figcaption { position:absolute; z-index:1; inset:auto 0 0; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:22px 13px 9px; color:#fff; background:linear-gradient(transparent,#152420e0); text-align:left; text-indent:0; font-size:.82em; font-weight:700; }
     [data-jy-scene] .jy-scene-meta { padding:2px 8px; border-radius:999px; background:rgba(255,255,255,.16); font-size:.88em; font-weight:600; white-space:nowrap; }
     [data-jy-dialogue-source] { display:none!important; }
     [data-jy-dialogue-render] { display:block; }
     [data-jy-dialogue-row] { --jy-ink:#1e564c; --jy-edge:#c3d6cf; --jy-bg:#faf7f0; display:flex; align-items:flex-start; gap:12px; margin:18px 0; max-width:100%; min-width:0; text-indent:0; text-align:left; line-height:1.8; }
     [data-jy-dialogue-row] * { box-sizing:border-box; }
     [data-jy-dialogue-row][data-player=true] { flex-direction:row-reverse; --jy-ink:#8a562d; --jy-edge:#e3c9b0; --jy-bg:#fff8ef; }
-    [data-jy-dialogue-avatar] { flex:0 0 88px; width:88px; height:auto; position:relative; display:grid; place-items:center; overflow:hidden; border:1.5px solid var(--jy-edge); border-radius:10px; background:color-mix(in srgb, var(--jy-ink) 10%, #ffffff); color:var(--jy-ink); font-family:ui-serif,"Noto Serif SC","Songti SC",serif; font-size:24px; font-weight:800; box-shadow:0 4px 12px rgba(24,42,37,.09); }
+    [data-jy-dialogue-avatar] { flex:0 0 88px; width:88px; height:auto; position:relative; display:grid; place-items:center; overflow:hidden; border:1.5px solid var(--jy-edge); border-radius:10px; background:color-mix(in srgb, var(--jy-ink) 10%, #ffffff); color:var(--jy-ink); font-family:ui-serif,"Noto Serif SC","Songti SC",serif; font-size:24px; font-weight:800; box-shadow:0 4px 12px rgba(24,42,37,.09); cursor:pointer; transition:transform .16s ease, box-shadow .16s ease; }
+    [data-jy-dialogue-avatar]:hover { transform:scale(1.03); box-shadow:0 6px 16px rgba(24,42,37,.16); }
     [data-jy-dialogue-avatar]:not(:has(img)) { aspect-ratio:1; }
     [data-jy-dialogue-avatar]:has(img) [data-jy-dialogue-fallback] { display:none; }
     #chat [data-jy-dialogue-avatar] img { display:block; width:100%; height:auto; max-height:none; margin:0; border:0; border-radius:10px; }
-    [data-jy-dialogue-bubble] { display:block; min-width:0; max-width:min(680px, calc(100% - 100px)); padding:11px 16px 13px; background:var(--jy-bg); border:1px solid var(--jy-edge); border-radius:4px 14px 14px 14px; color:#1e2a27; overflow-wrap:anywhere; white-space:pre-wrap; font-size:1em; box-shadow:0 3px 10px rgba(24,42,37,.06); }
+    [data-jy-dialogue-bubble] { display:block; min-width:0; max-width:min(680px, calc(100% - 100px)); padding:11px 16px 13px; background:var(--jy-bg); border:1px solid var(--jy-edge); border-radius:4px 14px 14px 14px; color:#1e2a27; overflow-wrap:anywhere; white-space:pre-wrap; font-size:1em; box-shadow:0 3px 10px rgba(24,42,37,.06); transition:background .18s ease, border-color .18s ease, color .18s ease; }
     [data-player=true] [data-jy-dialogue-bubble] { background:#fff8ef; border-radius:14px 4px 14px 14px; }
     [data-jy-dialogue-name] { display:block; color:var(--jy-ink); font-size:.82em; font-weight:750; margin-bottom:3px; }
     [data-jy-dialogue-body] { display:block; }
+    html[data-jy-theme="dark"] [data-jy-scene] { border-color:rgba(164,192,216,.24); box-shadow:0 8px 24px rgba(0,0,0,.38); }
+    html[data-jy-theme="dark"] [data-jy-dialogue-avatar] { background:color-mix(in srgb, var(--jy-ink) 18%, #1a2130); border-color:color-mix(in srgb, var(--jy-ink) 42%, rgba(255,255,255,.16)); color:color-mix(in srgb, var(--jy-ink) 74%, #ffffff); box-shadow:0 5px 16px rgba(0,0,0,.36); }
+    html[data-jy-theme="dark"] [data-jy-dialogue-bubble] { background:color-mix(in srgb, var(--jy-ink) 14%, #141923); border-color:color-mix(in srgb, var(--jy-ink) 38%, rgba(255,255,255,.12)); border-left:3px solid var(--jy-ink); color:#edf2f7; box-shadow:0 4px 16px rgba(0,0,0,.34); }
+    html[data-jy-theme="dark"] [data-jy-dialogue-name] { color:color-mix(in srgb, var(--jy-ink) 72%, #ffffff); }
+    html[data-jy-theme="dark"] [data-jy-dialogue-row][data-player=true] [data-jy-dialogue-bubble] { background:#231e18; border-color:rgba(235,182,118,.34); border-left-width:1px; border-right:3px solid #e5a95c; color:#f6efe6; }
+    html[data-jy-theme="dark"] [data-jy-dialogue-row][data-player=true] [data-jy-dialogue-name] { color:#f2c484; }
     @media(max-width:480px) {
       [data-jy-dialogue-row] { gap:8px; margin:14px 0; }
       [data-jy-dialogue-avatar] { flex-basis:68px; width:68px; font-size:20px; }
@@ -106,6 +125,16 @@
     }
   `;
   doc.head.append(style);
+
+  function syncTheme() {
+    let theme = '';
+    try { theme = host.localStorage.getItem(THEME_KEY) || ''; } catch (_) {}
+    if (theme !== 'dark' && theme !== 'light') {
+      theme = host.matchMedia?.('(prefers-color-scheme: dark)')?.matches ? 'dark' : 'light';
+    }
+    doc.documentElement.dataset.jyTheme = theme;
+  }
+  syncTheme();
 
   function parseLine(raw) {
     const match = raw.trim().match(/^\{([^{}\n<>]{1,40})\}\s*「([^「」\n]+)」$/u);
@@ -163,12 +192,18 @@
     const match = placeAliases.find(entry => isCurrentStage(entry) && value === entry[0])
       || placeAliases.find(entry => isCurrentStage(entry) && entry[0].length >= 3 && value.includes(entry[0]));
     const photo = match && scenes.photos[match[1]];
-    const metaText = [state?.世界?.时间段 || state?.世界?.时段, state?.世界?.天气]
-      .map(v => (typeof v === 'string' ? v.trim() : ''))
+    const periodStr = String(state?.世界?.时间段 || state?.世界?.时段 || '').trim();
+    const weatherStr = String(state?.世界?.天气 || '').trim();
+    const mood = /雨|台风|风球|雾|雷/.test(weatherStr) ? 'rain'
+      : /夜晚|深夜|凌晨|晚自习|午夜/.test(periodStr) ? 'night'
+      : /黄昏|傍晚|日落|暮/.test(periodStr) ? 'dusk'
+      : /清晨|早自习|拂晓/.test(periodStr) ? 'dawn'
+      : 'day';
+    const metaText = [periodStr, weatherStr]
       .filter(Boolean)
       .join(' · ');
     const current = body.querySelector(':scope > [data-jy-scene]');
-    if (current && photo && current.dataset.jyScene === match[1] && current.dataset.jySceneLabel === label && current.dataset.jySceneMeta === metaText) return;
+    if (current && photo && current.dataset.jyScene === match[1] && current.dataset.jySceneLabel === label && current.dataset.jySceneMeta === metaText && current.dataset.jyMood === mood) return;
     if (current) {
       current.remove();
       scenery.delete(current);
@@ -178,6 +213,7 @@
     figure.dataset.jyScene = match[1];
     figure.dataset.jySceneLabel = label;
     figure.dataset.jySceneMeta = metaText;
+    figure.dataset.jyMood = mood;
     figure.contentEditable = 'false';
     const image = doc.createElement('img');
     image.alt = photo[0];
@@ -250,6 +286,7 @@
     const avatar = doc.createElement('span');
     avatar.dataset.jyDialogueAvatar = '';
     avatar.setAttribute('aria-hidden', 'true');
+    avatar.title = '点击查看角色相册 / 更换头像';
     const fallback = doc.createElement('span');
     fallback.dataset.jyDialogueFallback = '';
     fallback.textContent = Array.from(dialogue.name)[0];
@@ -358,6 +395,16 @@
   }
   function storageChanged(event) {
     if (event.key === null || event.key?.startsWith('jy-avatar:')) schedule();
+    if (event.key === null || event.key === THEME_KEY) syncTheme();
+  }
+  function onAvatarClick(event) {
+    const av = event.target?.closest?.('[data-jy-dialogue-avatar]');
+    if (!av) return;
+    const row = av.closest('[data-jy-dialogue-row]');
+    const canon = row?.dataset?.speakerCanon || row?.dataset?.speaker || '';
+    if (!canon) return;
+    try { host.__jyStatusEngineV1?.openCharacter?.(canon); } catch (_) {}
+    try { host.dispatchEvent(new host.CustomEvent(ALBUM_OPEN_EVENT, { detail: { name: canon } })); } catch (_) {}
   }
   function destroy() {
     if (stopped) return;
@@ -365,7 +412,9 @@
     observer.disconnect();
     host.clearTimeout(timer);
     host.removeEventListener(AVATAR_EVENT, schedule);
+    host.removeEventListener(THEME_EVENT, syncTheme);
     host.removeEventListener('storage', storageChanged);
+    doc.removeEventListener('click', onAvatarClick);
     window.removeEventListener('pagehide', destroy);
     for (const [p, source] of mounted) {
       if (source.parentNode === p) p.replaceChildren(...source.childNodes);
@@ -384,7 +433,9 @@
     }
   }
   host.addEventListener(AVATAR_EVENT, schedule);
+  host.addEventListener(THEME_EVENT, syncTheme);
   host.addEventListener('storage', storageChanged);
+  doc.addEventListener('click', onAvatarClick);
   window.addEventListener('pagehide', destroy, { once: true });
   function debug() {
     let keys = [];

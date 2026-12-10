@@ -92,6 +92,20 @@ $2
   @keyframes jyVarShimmer {
     100% { transform: translateX(100%); }
   }
+  html[data-jy-theme="dark"] .loading-details {
+    border-color: rgba(245, 180, 97, 0.32);
+    background: linear-gradient(135deg, rgba(27, 25, 38, 0.95), rgba(20, 20, 32, 0.95));
+  }
+  html[data-jy-theme="dark"] .loading-details summary { color: #f5c07a; }
+  html[data-jy-theme="dark"] .jy-var-sync-hint { color: #b8a58d; }
+  html[data-jy-theme="dark"] .shimmer-effect {
+    background: linear-gradient(90deg, transparent, rgba(245, 180, 97, 0.1), rgba(255, 255, 255, 0.14), rgba(245, 180, 97, 0.1), transparent);
+  }
+  html[data-jy-theme="dark"] .jy-var-pill-body {
+    border-top-color: rgba(245, 180, 97, 0.18);
+    background: rgba(14, 16, 26, 0.8);
+    color: #e4e8f2;
+  }
   @media (prefers-color-scheme: dark) {
     .loading-details {
       border-color: rgba(245, 180, 97, 0.32);

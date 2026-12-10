@@ -1188,7 +1188,16 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.equal(dw.document.querySelector('[mesid="3"] [data-jy-scene]').dataset.jyScene,'qtxie');
  assert.match(dw.document.querySelector('[mesid="3"] [data-jy-dialogue-avatar] img').src,/\/xiezhaoning\/campus\.webp$/);
  assert.equal(dw.document.querySelector('[mesid="4"] [data-jy-scene]').dataset.jyScene,'hku-architecture-studio');
+ assert.ok(['dawn','dusk','night','rain','day'].includes(dw.document.querySelector('[mesid="4"] [data-jy-scene]').dataset.jyMood));
  assert.match(dw.document.querySelector('[mesid="4"] [data-jy-dialogue-avatar] img').src,/\/albums\/v1\/hku\/guyining\.webp$/);
+ dw.localStorage.setItem('jy-status-theme','dark');
+ dw.dispatchEvent(new dw.CustomEvent('jy-status-theme-changed'));
+ assert.equal(dw.document.documentElement.dataset.jyTheme,'dark');
+ assert.match(dw.document.querySelector('style[data-jy-dialogue-style]').textContent,/html\[data-jy-theme="dark"\] \[data-jy-dialogue-bubble\]/);
+ let clickedAlbumName='';
+ dw.addEventListener('jy-open-character-album',e=>{clickedAlbumName=e.detail?.name||'';});
+ dw.document.querySelector('[mesid="4"] [data-jy-dialogue-avatar]').click();
+ assert.equal(clickedAlbumName,'顾以宁');
  assert.equal(dw.document.querySelector('[mesid="5"] [data-jy-scene]'),null);
  assert.equal(dw.document.querySelector('#send_textarea').value,'未发送');
  dw.__jyDialogue.destroy();
@@ -1958,11 +1967,49 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
     hd.querySelector('[data-place="钮鲁诗楼建筑Studio"] [data-action="stage-place-go"]').click();
     assert.equal(hd.querySelector('.jy-map-modal').dataset.open,'false');
     assert.match(hd.getElementById('send_textarea').value,/动身前往「钮鲁诗楼建筑Studio」。$/);
+
+    // F2/F4/F6: 关系星盘、纪事时间轴、随身手机与奇遇签 + 通知书/变量条暗色规则
+    assert.match(read('正则/开局档案通知书.html'),/data-opening-scene="\$11"[\s\S]*html\[data-jy-theme="dark"\]/);
+    assert.match(read('正则/变量更新美化.html'),/html\[data-jy-theme="dark"\] \.thinking-description/);
+    assert.match(read('正则/变量更新中美化.html'),/html\[data-jy-theme="dark"\] \.loading-details/);
+    hd.querySelector('[data-action="open-constellation"]').click();
+    assert.equal(hd.querySelector('.jy-constellation-modal').dataset.open,'true');
+    assert.equal(hd.querySelectorAll('[data-star-node]').length,5,'港大星盘应包含 5 位女主节点');
+    hd.querySelector('[data-star-node="梁芷澄"]').dispatchEvent(new hw.MouseEvent('click',{bubbles:true}));
+    assert.match(hd.querySelector('[data-constellation-detail]').textContent,/梁芷澄/);
+    hd.querySelector('[data-action="close-constellation"]').click();
+    hd.querySelector('[data-action="open-timeline"]').click();
+    assert.equal(hd.querySelector('.jy-timeline-modal').dataset.open,'true');
+    assert.ok(hd.querySelectorAll('.jy-timeline-item').length>=1);
+    hd.querySelector('[data-action="close-timeline"]').click();
+    hd.querySelector('[data-action="open-phone"]').click();
+    assert.equal(hd.querySelector('.jy-phone-modal').dataset.open,'true');
+    assert.match(hd.querySelector('[data-phone-app]').textContent,/WhatsApp \/ IG/);
+    hd.querySelector('[data-phone-tab="oracle"]').click();
+    hd.querySelector('[data-action="roll-oracle"]').click();
+    assert.equal(hd.querySelector('[data-action="stage-oracle"]').hidden,false);
+    const beforeOracle = hd.getElementById('send_textarea').value;
+    hd.querySelector('[data-action="stage-oracle"]').click();
+    assert.equal(hd.querySelector('.jy-phone-modal').dataset.open,'false');
+    assert.ok(hd.getElementById('send_textarea').value.length > beforeOracle.length);
   } finally {
     hw.__jyStatusEngineV1?.destroy?.();
     hw.close();
   }
  }
+
+ // F3/F5: 暨阳矢量水墨SVG地图针 + 悬浮球零外链氛围音
+ md.querySelector('[data-action="open-map"]').click();
+ assert.ok(md.querySelector('.jy-jiyang-svg-atlas'),'暨阳地图应渲染矢量水墨SVG底图');
+ assert.ok(md.querySelectorAll('[data-map-pin]').length>=5,'暨阳地图应提供可点击地标针');
+ md.querySelector('[data-map-pin="老鹰山归元眼"]').click();
+ assert.equal(md.querySelector('[data-place="老鹰山归元眼"]').open,true);
+ md.querySelector('[data-action="close-map"]').click();
+ assert.equal(mp.querySelectorAll('[data-ambient]').length,4,'悬浮球应提供4枚零外链氛围音胶囊');
+ mp.querySelector('[data-ambient="harbour"]').click();
+ assert.equal(mp.querySelector('[data-ambient="harbour"]').getAttribute('aria-pressed'),'true');
+ mp.querySelector('[data-ambient="harbour"]').click();
+ assert.equal(mp.querySelector('[data-ambient="harbour"]').getAttribute('aria-pressed'),'false');
 
  mw.__jiyangFloatingMusicPlayerV2.destroy();
  mw.__jyStatusEngineV1.destroy();

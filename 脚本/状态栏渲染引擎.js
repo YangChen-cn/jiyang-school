@@ -542,17 +542,34 @@
     .jy-status[data-theme="dark"] .jy-theme-track { border-color: #5b7268; background: #1a2822; color: #b7d3c2; }
     .jy-status[data-theme="dark"] .jy-theme-track::before { transform: translateX(24px); background: #d6e6d8; }
 
-    .jy-map-button, .jy-inventory-button {
+    .jy-map-button, .jy-phone-button, .jy-inventory-button {
       display: inline-flex; align-items: center; justify-content: center; gap: 5px;
       min-height: 34px; border: 1px solid rgba(30, 86, 76, 0.22); border-radius: 8px;
       background: rgba(255, 255, 255, 0.86); color: var(--c-primary);
       cursor: pointer; font: inherit; font-size: 12px; font-weight: 750;
       transition: transform .14s ease, background .14s ease, border-color .14s ease;
     }
-    .jy-map-button { padding: 0 10px; }
-    .jy-map-button svg, .jy-inventory-button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .jy-map-button, .jy-phone-button { padding: 0 10px; }
+    .jy-map-button svg, .jy-phone-button svg, .jy-inventory-button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
     .jy-inventory-button { position: relative; width: 34px; padding: 0; color: var(--c-accent); border-color: rgba(201, 123, 54, 0.28); }
-    .jy-map-button:hover, .jy-inventory-button:hover { transform: translateY(-1px); background: #fff; }
+    .jy-map-button:hover, .jy-phone-button:hover, .jy-inventory-button:hover { transform: translateY(-1px); background: #fff; }
+    .jy-mini-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .jy-mini-tool-btn {
+      min-height: 26px; padding: 2px 9px; border: 1px solid var(--c-line); border-radius: 999px;
+      background: color-mix(in srgb, var(--c-primary) 8%, var(--c-panel)); color: var(--c-primary);
+      cursor: pointer; font: inherit; font-size: 11px; font-weight: 750;
+      transition: transform .14s ease, background .14s ease, border-color .14s ease;
+    }
+    .jy-mini-tool-btn:hover { transform: translateY(-1px); border-color: var(--c-primary); background: color-mix(in srgb, var(--c-primary) 15%, var(--c-panel)); }
+    .jy-breakthrough-chip {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 1px 7px; border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--c-accent) 48%, transparent);
+      background: color-mix(in srgb, var(--c-accent) 16%, transparent);
+      color: var(--c-accent); font-size: 10px; font-weight: 800;
+      animation: jyPulseSoft 2.2s ease-in-out infinite;
+    }
+    @keyframes jyPulseSoft { 0%, 100% { opacity: 1; } 50% { opacity: .68; } }
     .jy-inventory-count {
       position: absolute; right: -5px; bottom: -5px; display: grid; place-items: center;
       min-width: 16px; height: 16px; padding: 0 3px; border: 1px solid #fff; border-radius: 999px;
@@ -1238,7 +1255,7 @@
       color: #f4deb0;
       border-color: rgba(223, 162, 82, 0.5);
     }
-    .jy-status[data-dlc-active="true"][data-theme="dark"] :is(.jy-time, .jy-map-button, .jy-inventory-button) {
+    .jy-status[data-dlc-active="true"][data-theme="dark"] :is(.jy-time, .jy-map-button, .jy-phone-button, .jy-inventory-button) {
       background: #23201a; border-color: var(--c-line);
     }
     .jy-status[data-dlc-active="true"][data-theme="dark"] .jy-student-card {
@@ -1349,7 +1366,7 @@
       background: linear-gradient(145deg, #872b58, #483594);
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36), inset 0 0 0 2px rgba(245, 180, 97, 0.42);
     }
-    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"])[data-theme="dark"] :is(.jy-time, .jy-map-button, .jy-inventory-button) {
+    .jy-status[data-campus="香港大学"]:not([data-dlc-active="true"])[data-theme="dark"] :is(.jy-time, .jy-map-button, .jy-phone-button, .jy-inventory-button) {
       background: #222748;
       border-color: var(--c-line);
     }
@@ -1608,18 +1625,53 @@
     .jy-avatar-notice { grid-column: 1 / -1; margin: 2px 0 0; color: var(--c-muted); font-size: 11.5px; }
     .jy-map-picture { margin: 0 0 10px; border: 1px solid var(--c-line); border-radius: 9px; padding: 6px 10px; background: var(--c-panel); }
     .jy-map-picture summary { cursor: pointer; font-weight: 750; color: var(--c-primary); }
-    .jy-map-world { position: relative; width: min(100%, 82vh); margin: 8px auto 0; }
-    .jy-map-image { display: block; width: 100%; height: auto; border-radius: 8px; }
-    .jy-map-pins { display: none; pointer-events: none; }
-    .jy-map-world[data-ready="true"] .jy-map-pins { display: block; }
-    .jy-map-pin {
-      position: absolute; transform: translate(-50%, -50%); white-space: nowrap;
-      border: 1px solid #e1c990; border-radius: 5px; padding: 1px 4px;
-      background: #193b35; color: #fff5d8; font-size: clamp(9px, 1.7vw, 13px); line-height: 1.3;
+    .jy-map-world { position: relative; width: min(100%, 82vh); margin: 8px auto 0; border-radius: 9px; overflow: hidden; }
+    .jy-jiyang-svg-atlas { display: block; width: 100%; height: auto; aspect-ratio: 640 / 340; border-radius: 8px; }
+    .jy-map-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; opacity: 0; transition: opacity .22s ease; pointer-events: none; }
+    .jy-map-world[data-ready="true"]:not([data-atlas-mode="svg"]) .jy-map-image { opacity: 1; }
+    .jy-map-atlas-toggle {
+      position: absolute; top: 8px; right: 8px; z-index: 4;
+      padding: 3px 8px; border: 1px solid rgba(255,255,255,.32); border-radius: 999px;
+      background: rgba(18, 36, 32, 0.78); color: #f6f0df; font: inherit; font-size: 10.5px; font-weight: 750; cursor: pointer;
     }
-    .jy-map-card[data-img-missing="true"] .jy-map-pins { display: none; }
-    .jy-map-unavailable { display: none; padding: 14px; text-align: center; color: var(--c-muted); }
+    .jy-map-pins { display: block; position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+    .jy-map-pin {
+      position: absolute; transform: translate(-50%, -50%); white-space: nowrap; pointer-events: auto; cursor: pointer;
+      border: 1px solid #e1c990; border-radius: 999px; padding: 2px 8px; font: inherit;
+      background: rgba(25, 59, 53, 0.9); color: #fff5d8; font-size: clamp(9.5px, 1.5vw, 11.5px); font-weight: 750; line-height: 1.3;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25); transition: transform .14s ease, background .14s ease;
+    }
+    .jy-map-pin:hover { transform: translate(-50%, -54%) scale(1.06); background: #266a5d; }
+    .jy-map-pin[data-current="true"] { background: #c97b36; border-color: #fff6dc; color: #fff; box-shadow: 0 0 0 3px rgba(201, 123, 54, 0.34); }
+    .jy-map-unavailable { display: none; padding: 8px 12px; text-align: center; color: var(--c-muted); font-size: 11px; }
     .jy-map-card[data-img-missing="true"] .jy-map-unavailable { display: block; }
+    .jy-constellation-svg-wrap { border: 1px solid var(--c-line); border-radius: 11px; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c-primary) 12%, var(--c-panel)), var(--c-paper)); overflow: hidden; }
+    .jy-constellation-svg { display: block; width: 100%; height: auto; }
+    .jy-star-node { cursor: pointer; }
+    .jy-star-detail { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--c-line); border-radius: 10px; background: var(--c-panel); display: grid; gap: 6px; }
+    .jy-star-detail-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+    .jy-timeline-list { display: grid; gap: 8px; max-height: 60vh; overflow-y: auto; padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--c-primary) 34%, transparent); }
+    .jy-timeline-item { position: relative; padding: 9px 11px; border: 1px solid var(--c-line); border-radius: 9px; background: var(--c-panel); }
+    .jy-timeline-item::before { content: ""; position: absolute; left: -18px; top: 14px; width: 9px; height: 9px; border-radius: 50%; background: var(--c-primary); border: 2px solid var(--c-paper); }
+    .jy-timeline-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11px; color: var(--c-muted); font-weight: 750; }
+    .jy-timeline-badge { padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, var(--c-accent) 15%, transparent); color: var(--c-accent); font-size: 10px; font-weight: 800; }
+    .jy-timeline-body { margin-top: 4px; font-size: 12px; color: var(--c-ink); }
+    .jy-phone-shell { display: grid; gap: 10px; }
+    .jy-phone-bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-radius: 9px; background: color-mix(in srgb, var(--c-primary) 12%, var(--c-panel)); color: var(--c-primary); font-size: 11.5px; font-weight: 800; }
+    .jy-phone-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .jy-phone-tab { min-height: 32px; border: 1px solid var(--c-line); border-radius: 8px; background: var(--c-panel); color: var(--c-muted); cursor: pointer; font: inherit; font-size: 12px; font-weight: 750; }
+    .jy-phone-tab[aria-selected="true"] { border-color: var(--c-primary); background: color-mix(in srgb, var(--c-primary) 14%, var(--c-panel)); color: var(--c-primary); }
+    .jy-phone-contacts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .jy-phone-contact { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid var(--c-line); border-radius: 9px; background: var(--c-panel); cursor: pointer; text-align: left; font: inherit; color: var(--c-ink); }
+    .jy-phone-contact[aria-pressed="true"] { border-color: var(--c-primary); background: color-mix(in srgb, var(--c-primary) 11%, var(--c-panel)); }
+    .jy-phone-contact img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
+    .jy-phone-contact-meta { min-width: 0; }
+    .jy-phone-contact-name { font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 4px; }
+    .jy-phone-contact-sub { font-size: 10.5px; color: var(--c-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .jy-phone-drafts { display: grid; gap: 6px; padding: 9px 10px; border: 1px dashed var(--c-line); border-radius: 9px; background: var(--c-wash); }
+    .jy-oracle-card { padding: 14px 13px; border: 1px solid color-mix(in srgb, var(--c-accent) 42%, var(--c-line)); border-radius: 11px; background: linear-gradient(145deg, color-mix(in srgb, var(--c-accent) 10%, var(--c-panel)), var(--c-panel)); display: grid; gap: 9px; }
+    .jy-oracle-text { margin: 0; font-size: 13px; line-height: 1.62; color: var(--c-ink); font-weight: 600; }
+    .jy-oracle-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .jy-place-directory label { display: block; font-weight: 750; margin-bottom: 5px; }
     .jy-place-directory input[type="search"] {
       width: 100%; min-height: 38px; padding: 6px 10px; margin-bottom: 10px;
@@ -1840,7 +1892,13 @@
     hostDoc.head.append(style);
   }
 
+  function syncHostTheme() {
+    try { hostDoc.documentElement.dataset.jyTheme = readTheme() === 'dark' ? 'dark' : 'light'; } catch (_) {}
+  }
+  syncHostTheme();
+
   function syncOverlayTheme(sourceRoot) {
+    syncHostTheme();
     if (!overlayRoot) return;
     if (sourceRoot) activeSourceRoot = sourceRoot;
     overlayRoot.dataset.theme = readTheme() === 'dark' ? 'dark' : 'light';
@@ -1970,6 +2028,56 @@
           <button class="jy-avatar-button" type="button" data-action="close-photo-viewer">关闭</button>
           <img class="jy-photo-viewer-image" alt="">
           <div class="jy-photo-viewer-caption"></div>
+        </div>
+      </div>
+      <div class="jy-ov-modal jy-constellation-modal" data-open="false" aria-hidden="true">
+        <div class="jy-ov-card" role="dialog" aria-modal="true" aria-label="关系羁绊星盘">
+          <div class="jy-map-head">
+            <span class="jy-map-title" data-constellation-title>关系羁绊星盘</span>
+            <button class="jy-avatar-button" type="button" data-action="close-constellation">关闭</button>
+          </div>
+          <div class="jy-constellation-svg-wrap" data-constellation-svg></div>
+          <div class="jy-star-detail" data-constellation-detail>点击星盘中任意角色节点，查看阶段进度与快捷互动。</div>
+        </div>
+      </div>
+      <div class="jy-ov-modal jy-timeline-modal" data-open="false" aria-hidden="true">
+        <div class="jy-ov-card" role="dialog" aria-modal="true" aria-label="青春纪事时间轴">
+          <div class="jy-map-head">
+            <span class="jy-map-title" data-timeline-title>青春纪事时间轴</span>
+            <button class="jy-avatar-button" type="button" data-action="copy-timeline-md">复制 Markdown</button>
+            <button class="jy-avatar-button" type="button" data-action="close-timeline">关闭</button>
+          </div>
+          <div class="jy-timeline-list" data-timeline-list></div>
+          <p class="jy-avatar-notice" data-timeline-notice role="status"></p>
+        </div>
+      </div>
+      <div class="jy-ov-modal jy-phone-modal" data-open="false" aria-hidden="true">
+        <div class="jy-ov-card" role="dialog" aria-modal="true" aria-label="随身手机与奇遇抽签">
+          <div class="jy-map-head">
+            <span class="jy-map-title" data-phone-title>随身手机</span>
+            <button class="jy-avatar-button" type="button" data-action="close-phone">关闭</button>
+          </div>
+          <div class="jy-phone-shell">
+            <div class="jy-phone-bar"><span data-phone-app>微讯 · 暨阳圈</span><span>5G · 100%</span></div>
+            <div class="jy-phone-tabs" role="tablist">
+              <button type="button" class="jy-phone-tab" data-phone-tab="contacts" aria-selected="true">联系人私信</button>
+              <button type="button" class="jy-phone-tab" data-phone-tab="oracle" aria-selected="false">突发奇遇签</button>
+            </div>
+            <div data-phone-panel="contacts">
+              <div class="jy-phone-contacts" data-phone-contacts></div>
+              <div class="jy-phone-drafts" data-phone-drafts style="margin-top:8px;">点选一位联系人，快速拟定发信或邀约草稿（不会自动发送）。</div>
+            </div>
+            <div data-phone-panel="oracle" hidden>
+              <div class="jy-oracle-card">
+                <span class="jy-timeline-badge" data-oracle-tag>随机突发引子</span>
+                <p class="jy-oracle-text" data-oracle-text>点击下方「摇一签」，按当前舞台与时段随机抽取一条自然环境或偶遇引子。</p>
+                <div class="jy-oracle-actions">
+                  <button type="button" class="jy-avatar-button" data-action="roll-oracle">🎲 摇一签</button>
+                  <button type="button" class="jy-avatar-button" data-action="stage-oracle" hidden>填入输入框</button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     `;
@@ -2169,6 +2277,59 @@
     world.dataset.ready = 'true';
   }
 
+  const JIYANG_PIN_TARGETS = {
+    '暨阳中学': '高二重点班教室',
+    '万风新天地': '城东万风新天地',
+    '旧城': '老城生活圈',
+    '浦阳江': '浣江步道',
+    '老鹰山': '老鹰山',
+    '青悦城': '青悦城',
+    '暨阳站': '暨阳站',
+    '昆仑祖脉': '西域昆仑祖脉',
+    '青城山': '青城山丈人洞天',
+    '终南山': '终南山楼观台',
+    '武当山': '武当山紫霄宫',
+    '龙虎山': '龙虎山天师府',
+    '江浙山门': '四明赤水剑宗',
+    '魔都': '魔都苏氏水府',
+    '杭城': '钱塘谢氏剑庐',
+    '暨阳': '老鹰山归元眼',
+    '东海': '崇明归墟海坛'
+  };
+
+  function buildJiyangSvgAtlas(phase) {
+    const svg = hostDoc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 640 340');
+    svg.setAttribute('class', 'jy-jiyang-svg-atlas');
+    svg.setAttribute('aria-hidden', 'true');
+    if (phase === 'after') {
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="jyDaoBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#172320"/><stop offset="100%" stop-color="#221c15"/></linearGradient>
+        </defs>
+        <rect width="640" height="340" fill="url(#jyDaoBg)"/>
+        <path d="M90,120 Q230,185 360,152 T560,215" fill="none" stroke="rgba(223,162,82,0.55)" stroke-width="2.4" stroke-dasharray="6 4"/>
+        <path d="M320,150 Q420,235 474,258 T556,214" fill="none" stroke="rgba(125,201,182,0.5)" stroke-width="2"/>
+        <circle cx="474" cy="258" r="18" fill="rgba(125,201,182,0.16)" stroke="#dfa252" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <text x="24" y="32" fill="rgba(244,222,176,0.72)" font-size="11" font-weight="700" letter-spacing="2">HUAXIA SPIRIT VEINS · 华夏灵脉堪舆图</text>
+      `;
+    } else {
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="jyInkBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#eef3ec"/><stop offset="100%" stop-color="#f7f1e3"/></linearGradient>
+          <linearGradient id="jyRiver" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8ec1c9"/><stop offset="100%" stop-color="#5d9aa8"/></linearGradient>
+        </defs>
+        <rect width="640" height="340" fill="url(#jyInkBg)"/>
+        <path d="M0,248 Q165,208 292,232 T640,186" fill="none" stroke="url(#jyRiver)" stroke-width="20" stroke-linecap="round" opacity="0.52"/>
+        <path d="M476,304 Q535,212 588,244 L640,304 Z" fill="rgba(30,86,76,0.16)"/>
+        <path d="M172,118 L294,170 L486,112" fill="none" stroke="rgba(30,86,76,0.25)" stroke-width="2" stroke-dasharray="4 4"/>
+        <text x="24" y="30" fill="rgba(30,86,76,0.68)" font-size="11" font-weight="700" letter-spacing="2">JIYANG INK ATLAS · 暨阳青绿水墨导览</text>
+        <text x="258" y="256" fill="rgba(30,86,76,0.62)" font-size="10" font-weight="700">浦阳江 · 浣江步道</text>
+      `;
+    }
+    return svg;
+  }
+
   function syncMapPhase(ov, active) {
     const phase = active ? 'after' : 'before';
     const campus = ov.dataset.mapCampus || '暨阳中学';
@@ -2184,6 +2345,7 @@
     const mapCard = ov.querySelector('.jy-map-card');
     delete mapCard.dataset.imgMissing;
     delete world.dataset.ready;
+    delete world.dataset.atlasMode;
     ov.querySelector('#jy-place-search').value = '';
     if (campus === '香港大学' && phase === 'before') {
       details.hidden = false;
@@ -2195,7 +2357,13 @@
     }
     details.hidden = false;
     const atlas = MAP_ATLASES[phase];
-    details.querySelector('summary').textContent = atlas.title;
+    details.querySelector('summary').textContent = atlas.title + '（点击地标快速定位）';
+    const svgBackdrop = buildJiyangSvgAtlas(phase);
+    const modeBtn = hostDoc.createElement('button');
+    modeBtn.type = 'button';
+    modeBtn.className = 'jy-map-atlas-toggle';
+    modeBtn.dataset.action = 'toggle-atlas-mode';
+    modeBtn.textContent = '切换矢量水墨';
     const img = hostDoc.createElement('img');
     img.className = 'jy-map-image';
     img.alt = atlas.title;
@@ -2209,16 +2377,19 @@
     guardImage(img);
     const pins = hostDoc.createElement('div');
     pins.className = 'jy-map-pins';
-    pins.setAttribute('aria-hidden', 'true');
-    for (const [label, x, y] of atlas.pins) {
-      const pin = hostDoc.createElement('span');
+    const extraPins = phase === 'before' ? [['青悦城', 61, 44], ['暨阳站', 14, 60]] : [];
+    for (const [label, x, y] of [...atlas.pins, ...extraPins]) {
+      const pin = hostDoc.createElement('button');
+      pin.type = 'button';
       pin.className = 'jy-map-pin';
+      pin.dataset.mapPin = JIYANG_PIN_TARGETS[label] || label;
       pin.textContent = label;
+      pin.title = `定位查看：${JIYANG_PIN_TARGETS[label] || label}`;
       pin.style.left = x + '%';
       pin.style.top = y + '%';
       pins.append(pin);
     }
-    world.replaceChildren(img, pins);
+    world.replaceChildren(svgBackdrop, img, pins, modeBtn);
     if (details.open) loadMapImage(details);
     filterMapPlaces(ov);
   }
@@ -2244,9 +2415,246 @@
       });
     });
     if (matched) matched.querySelector('.jy-place-current').hidden = false;
-    ov.querySelectorAll('[data-hku-pin]').forEach(pin => {
-      pin.dataset.current = String(Boolean(matched && pin.dataset.hkuPin === matched.dataset.place));
+    ov.querySelectorAll('[data-hku-pin], [data-map-pin]').forEach(pin => {
+      const target = pin.dataset.hkuPin || pin.dataset.mapPin || '';
+      pin.dataset.current = String(Boolean(matched && target === matched.dataset.place));
     });
+  }
+
+  const ORACLE_POOL = {
+    '暨阳中学': [
+      { tag: '校园突发', text: '走廊顶灯忽然闪了两下跳闸，教室瞬间安静下来，窗外雨声骤然清晰。' },
+      { tag: '雨天偶遇', text: '放学铃刚响，校门口突然下起急雨，屋檐下挤满了没带伞的学生。' },
+      { tag: '班群风声', text: '手机震了一下，班群里有人刚发出一张模糊的校园抓拍，几秒后又匆忙撤回。' },
+      { tag: '旧物线索', text: '翻开课桌抽屉或借来的参考书，夹页里掉出一张没有署名的便利贴。' },
+      { tag: '傍晚街角', text: '校门外奶茶店与老城巷口飘起晚饭烟火气，转角忽然传来熟悉的脚步声。' },
+      { tag: '晚自习间隙', text: '晚自习课间走廊吹过凉风，天台方向的铁门虚掩着一条缝。' }
+    ],
+    '香港大学': [
+      { tag: '维港骤雨', text: '香港天文台刚发出黄雨警告，百周年校园连廊与 HKU 站电梯口瞬间挤满避雨人群。' },
+      { tag: '电梯偶遇', text: '教学楼电梯在下行途中轻轻晃了一下，窄小轿厢里飘着熟悉的香水与咖啡味。' },
+      { tag: '树洞热帖', text: '手机弹出一条港大树洞热帖推送，评论区正暗暗议论着刚才某场课间或酒局的小插曲。' },
+      { tag: '深夜便利店', text: '凌晨的西环 7-Eleven 亮着暖白灯，微波炉叮的一声，门铃响起有人推门进来。' },
+      { tag: '海风渡轮', text: '末班天星小轮鸣笛离岸，维港两岸霓虹倒映在晃动海面上，甲板风势微凉。' },
+      { tag: '山城夜色', text: '半山自动扶梯刚过十点停运，长石阶灯影安静下来，远处隐约传来高跟鞋声。' }
+    ]
+  };
+
+  function collectHeroinesFromRoot(root) {
+    return [...root.querySelectorAll('.jy-person')].filter(p => !p.hidden).map(p => {
+      const name = p.querySelector('.jy-name')?.textContent.trim() || '';
+      const aff = Number(sceneValue(p.querySelector('.jy-bar[data-metric="affection"]')?.previousElementSibling?.querySelector('.jy-num'))) || 0;
+      const stage = sceneValue(p.querySelector('.jy-stage')) || '初识';
+      const present = /^(?:true|1|是|在场)$/i.test((p.dataset.present || '').trim());
+      const nsfw = String(p.dataset.intimacyUnlocked || '').toLowerCase() === 'true';
+      const loc = sceneValue(p.querySelector('.jy-person-offsite-loc [data-scene-value]')) || '行踪未明';
+      const mood = sceneValue(p.querySelector('.jy-mood')) || '平静';
+      const thought = sceneValue(p.querySelector('.jy-thought')) || '';
+      const avatarSrc = p.querySelector('.jy-avatar')?.src || '';
+      const thresholds = CHAR_THRESHOLDS[name] || [20, 50, 80, 90];
+      const breakthrough = thresholds.slice(1).includes(aff + 1);
+      return { name, aff, stage, present, nsfw, loc, mood, thought, avatarSrc, breakthrough };
+    });
+  }
+
+  let latestTimelineMarkdown = '';
+  let latestOracleText = '';
+
+  function renderConstellationOverlay(root) {
+    const ov = ensureOverlayRoot();
+    syncOverlayTheme(root);
+    const campus = root.dataset.campus || resolveCampus(root);
+    const heroines = collectHeroinesFromRoot(root);
+    const wrap = ov.querySelector('[data-constellation-svg]');
+    const detail = ov.querySelector('[data-constellation-detail]');
+    const title = ov.querySelector('[data-constellation-title]');
+    if (title) title.textContent = `${campus} · 关系羁绊星盘`;
+    const cx = 210, cy = 160;
+    const nodes = heroines.map((h, i) => {
+      const angle = (-Math.PI / 2) + (Math.PI * 2 * i) / Math.max(1, heroines.length);
+      const radius = 128 - Math.min(100, Math.max(0, h.aff)) * 0.86;
+      return { ...h, x: Math.round(cx + Math.cos(angle) * radius), y: Math.round(cy + Math.sin(angle) * radius) };
+    });
+    const tense = nodes.filter(n => n.present && n.aff >= 55);
+    let tensionArcs = '';
+    if (tense.length >= 2) {
+      for (let i = 0; i < tense.length - 1; i++) {
+        tensionArcs += `<line x1="${tense[i].x}" y1="${tense[i].y}" x2="${tense[i + 1].x}" y2="${tense[i + 1].y}" stroke="#d14c6a" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.78"/>`;
+      }
+    }
+    const spokes = nodes.map(n => `<line x1="${cx}" y1="${cy}" x2="${n.x}" y2="${n.y}" stroke="currentColor" stroke-opacity="${n.present ? '0.32' : '0.14'}" stroke-width="${n.present ? '1.6' : '1'}"/>`).join('');
+    const circles = nodes.map(n => `
+      <g class="jy-star-node" data-star-node="${escapeXml(n.name)}" tabindex="0" role="button" aria-label="${escapeXml(n.name)} 好感${n.aff}">
+        ${n.present ? `<circle cx="${n.x}" cy="${n.y}" r="18" fill="none" stroke="var(--c-primary)" stroke-width="1.5" opacity="0.45"/>` : ''}
+        ${n.breakthrough ? `<circle cx="${n.x}" cy="${n.y}" r="21" fill="none" stroke="var(--c-accent)" stroke-width="1.4" stroke-dasharray="3 2"/>` : ''}
+        <circle cx="${n.x}" cy="${n.y}" r="13" fill="${n.nsfw ? 'var(--rose-ink)' : 'var(--c-primary)'}" stroke="var(--c-paper)" stroke-width="2"/>
+        <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">${escapeXml(n.name.slice(-1))}</text>
+        <text x="${n.x}" y="${n.y + 27}" text-anchor="middle" fill="currentColor" font-size="10" font-weight="750">${escapeXml(n.name)} ${n.aff}${n.nsfw ? '♥' : ''}</text>
+      </g>
+    `).join('');
+    wrap.innerHTML = `
+      <svg class="jy-constellation-svg" viewBox="0 0 420 320">
+        <circle cx="${cx}" cy="${cy}" r="42" fill="none" stroke="currentColor" stroke-opacity="0.16" stroke-dasharray="3 4"/>
+        <circle cx="${cx}" cy="${cy}" r="85" fill="none" stroke="currentColor" stroke-opacity="0.14" stroke-dasharray="3 4"/>
+        <circle cx="${cx}" cy="${cy}" r="128" fill="none" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3 4"/>
+        ${spokes}${tensionArcs}
+        <circle cx="${cx}" cy="${cy}" r="16" fill="var(--c-accent)" stroke="var(--c-paper)" stroke-width="2.5"/>
+        <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="850">我</text>
+        ${circles}
+      </svg>
+    `;
+    const showDetail = item => {
+      if (!item || !detail) return;
+      detail.innerHTML = '';
+      const head = hostDoc.createElement('div');
+      head.className = 'jy-star-detail-head';
+      const strong = hostDoc.createElement('strong');
+      strong.textContent = `${item.name} · ${item.stage}（好感 ${item.aff}${item.nsfw ? ' ♥' : ''}）`;
+      const chip = hostDoc.createElement('span');
+      chip.className = 'jy-timeline-badge';
+      chip.textContent = item.breakthrough ? '临门突破 · 待事件跃迁' : (item.present ? '当前在场' : `最近位置：${item.loc}`);
+      head.append(strong, chip);
+      const p = hostDoc.createElement('div');
+      p.style.fontSize = '12px';
+      p.style.color = 'var(--c-muted)';
+      p.textContent = item.thought ? `「${item.thought}」` : `当前心情：${item.mood}`;
+      const act = hostDoc.createElement('button');
+      act.type = 'button';
+      act.className = 'jy-avatar-button';
+      act.dataset.action = 'stage-star-prompt';
+      act.dataset.prompt = item.breakthrough
+        ? `找个合适时机约${item.name}单独聊聊，借眼前的契机把这层关系再往前推进一步。`
+        : (item.present ? `走近${item.name}身边搭话。` : `给${item.name}发条消息问问她这会儿在忙什么。`);
+      act.textContent = item.breakthrough ? '填入突破邀约草稿' : (item.present ? '填入搭话草稿' : '填入发消息草稿');
+      detail.append(head, p, act);
+    };
+    ov._starMap = new Map(nodes.map(n => [n.name, n]));
+    if (nodes[0]) showDetail(nodes[0]);
+    ov._showStarDetail = showDetail;
+  }
+
+  function renderTimelineOverlay(root) {
+    const ov = ensureOverlayRoot();
+    syncOverlayTheme(root);
+    const list = ov.querySelector('[data-timeline-list]');
+    const notice = ov.querySelector('[data-timeline-notice]');
+    if (notice) notice.textContent = '';
+    const entries = [];
+    const readVars = hostWin.getVariables || hostWin.TavernHelper?.getVariables;
+    const msgNodes = [...hostDoc.querySelectorAll('#chat .mes[mesid]')];
+    if (typeof readVars === 'function' && msgNodes.length) {
+      const seenStages = new Map();
+      for (const node of msgNodes) {
+        const id = Number(node.getAttribute('mesid'));
+        if (!Number.isInteger(id)) continue;
+        try {
+          const stat = readVars({ type: 'message', message_id: id })?.stat_data;
+          if (!stat?.世界) continue;
+          const date = String(stat.世界.日期 || '').trim();
+          const place = String(stat.世界.当前位置 || '').trim();
+          const ev = String(stat.剧情?.当前事件 || '').trim();
+          const milestones = [];
+          for (const [k, v] of Object.entries(stat)) {
+            if (!v || typeof v !== 'object' || !('好感度' in v)) continue;
+            const prev = seenStages.get(k);
+            if (v.关系阶段 && prev && prev !== v.关系阶段) milestones.push(`${k} → ${v.关系阶段}`);
+            if (v.关系阶段) seenStages.set(k, v.关系阶段);
+          }
+          const sig = `${date}|${place}|${ev}|${milestones.join(',')}`;
+          if (!date && !place && !ev) continue;
+          if (entries.length && entries[entries.length - 1].sig === sig) continue;
+          entries.push({ sig, floor: id, date: date || `第${id}回`, place: place || '未知地点', ev: ev || '日常推进', milestones });
+        } catch (_) {}
+      }
+    }
+    if (!entries.length) {
+      const date = sceneValue(root.querySelector('.jy-date')) || '当前回合';
+      const place = sceneValue(root.querySelector('.jy-location')) || '当前舞台';
+      const ev = sceneValue(root.querySelector('[data-event-name]')) || '自由探索中';
+      entries.push({ sig: 'cur', floor: 0, date, place, ev, milestones: [] });
+    }
+    list.replaceChildren();
+    latestTimelineMarkdown = entries.map(e => `- **${e.date}** · ${e.place}：${e.ev}${e.milestones.length ? `（里程碑：${e.milestones.join('、')}）` : ''}`).join('\n');
+    for (const item of entries.slice(-24).reverse()) {
+      const card = hostDoc.createElement('article');
+      card.className = 'jy-timeline-item';
+      const top = hostDoc.createElement('div');
+      top.className = 'jy-timeline-top';
+      top.textContent = `${item.date} · ${item.place}`;
+      for (const m of item.milestones) {
+        const badge = hostDoc.createElement('span');
+        badge.className = 'jy-timeline-badge';
+        badge.textContent = m;
+        top.append(badge);
+      }
+      const body = hostDoc.createElement('div');
+      body.className = 'jy-timeline-body';
+      body.textContent = item.ev;
+      card.append(top, body);
+      list.append(card);
+    }
+  }
+
+  function renderPhoneOverlay(root) {
+    const ov = ensureOverlayRoot();
+    syncOverlayTheme(root);
+    const campus = root.dataset.campus || resolveCampus(root);
+    const appLabel = ov.querySelector('[data-phone-app]');
+    if (appLabel) appLabel.textContent = campus === '香港大学' ? 'WhatsApp / IG · HKU' : '微讯 · 暨阳圈';
+    const contactsBox = ov.querySelector('[data-phone-contacts]');
+    const draftsBox = ov.querySelector('[data-phone-drafts]');
+    const heroines = collectHeroinesFromRoot(root);
+    contactsBox.replaceChildren();
+    const showDraftsFor = h => {
+      draftsBox.replaceChildren();
+      const templates = campus === '香港大学'
+        ? [
+            { label: '约石塘咀宵夜', text: `给${h.name}发条 WhatsApp，问她今晚忙完要不要一起去石塘咀吃顿宵夜。` },
+            { label: '聊课业/借笔记', text: `给${h.name}发条消息，聊起最近的课程与小组进度顺便借份笔记参考。` },
+            { label: '关切近况', text: `在 IG 上回复了${h.name}的动态，顺手问问她今天在「${h.loc}」那边忙不忙。` },
+            { label: '深夜吹风试探', text: `夜里给${h.name}发了条消息，问她睡了没有、要不要出来吹吹海风散散步。` }
+          ]
+        : [
+            { label: '放学约小吃', text: `给${h.name}发条消息，问她放学后要不要顺路去校门外买杯喝的。` },
+            { label: '借笔记/问作业', text: `给${h.name}发条微讯，问问今天的作业进度顺便约个时间借笔记。` },
+            { label: '问候近况', text: `给${h.name}发了条消息，随口问问她在「${h.loc}」那边忙完了没有。` },
+            { label: '晚自习后散步', text: `晚自习前给${h.name}发了条私信，问她下课后要不要一起沿着浣江边走走。` }
+          ];
+      for (const tpl of templates) {
+        const b = hostDoc.createElement('button');
+        b.type = 'button';
+        b.className = 'jy-avatar-button';
+        b.style.textAlign = 'left';
+        b.dataset.action = 'stage-phone-draft';
+        b.dataset.prompt = tpl.text;
+        b.textContent = `✉ ${tpl.label}：${tpl.text}`;
+        draftsBox.append(b);
+      }
+    };
+    heroines.forEach((h, idx) => {
+      const btn = hostDoc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'jy-phone-contact';
+      btn.dataset.phoneContact = h.name;
+      btn.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false');
+      const img = hostDoc.createElement('img');
+      img.src = h.avatarSrc || fallbackAvatarUri(h.name);
+      img.alt = h.name;
+      const meta = hostDoc.createElement('div');
+      meta.className = 'jy-phone-contact-meta';
+      const nm = hostDoc.createElement('div');
+      nm.className = 'jy-phone-contact-name';
+      nm.textContent = `${h.name}${h.present ? ' · 在场' : ''}`;
+      const sub = hostDoc.createElement('div');
+      sub.className = 'jy-phone-contact-sub';
+      sub.textContent = `${h.stage} · ${h.loc}`;
+      meta.append(nm, sub);
+      btn.append(img, meta);
+      contactsBox.append(btn);
+    });
+    ov._phoneHeroines = new Map(heroines.map(h => [h.name, h]));
+    ov._showPhoneDrafts = showDraftsFor;
+    if (heroines[0]) showDraftsFor(heroines[0]);
   }
 
   function bindOverlayEvents(ov) {
@@ -2267,9 +2675,19 @@
     const showNotice = msg => { if (avatarNotice) avatarNotice.textContent = msg; };
 
     ov.addEventListener('click', event => {
-      const hkuPin = event.target.closest('[data-hku-pin]');
-      if (hkuPin) {
-        const targetPlace = hkuPin.dataset.hkuPin || '';
+      const atlasToggle = event.target.closest('[data-action="toggle-atlas-mode"]');
+      if (atlasToggle) {
+        const world = ov.querySelector('.jy-map-world');
+        if (world) {
+          const toSvg = world.dataset.atlasMode !== 'svg';
+          world.dataset.atlasMode = toSvg ? 'svg' : 'img';
+          atlasToggle.textContent = toSvg ? '切换手绘底图' : '切换矢量水墨';
+        }
+        return;
+      }
+      const mapPin = event.target.closest('[data-hku-pin], [data-map-pin]');
+      if (mapPin) {
+        const targetPlace = mapPin.dataset.hkuPin || mapPin.dataset.mapPin || '';
         const search = ov.querySelector('#jy-place-search');
         if (search && search.value) {
           search.value = '';
@@ -2280,6 +2698,72 @@
           detail.open = true;
           detail.dispatchEvent(new hostWin.Event('toggle'));
           try { detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+        }
+        return;
+      }
+      const starNode = event.target.closest('[data-star-node]');
+      if (starNode && ov._starMap) {
+        const item = ov._starMap.get(starNode.dataset.starNode);
+        if (item) ov._showStarDetail?.(item);
+        return;
+      }
+      const starPrompt = event.target.closest('[data-action="stage-star-prompt"]');
+      if (starPrompt) {
+        closeModal(ov.querySelector('.jy-constellation-modal'));
+        stagePromptToChat(starPrompt.dataset.prompt || '', activeSourceRoot);
+        return;
+      }
+      if (event.target.closest('[data-action="close-constellation"]')) return closeModal(ov.querySelector('.jy-constellation-modal'));
+      if (event.target.closest('[data-action="close-timeline"]')) return closeModal(ov.querySelector('.jy-timeline-modal'));
+      if (event.target.closest('[data-action="copy-timeline-md"]')) {
+        const notice = ov.querySelector('[data-timeline-notice]');
+        const done = msg => { if (notice) notice.textContent = msg; };
+        if (hostWin.navigator?.clipboard?.writeText) {
+          hostWin.navigator.clipboard.writeText(latestTimelineMarkdown || '').then(() => done('已复制 Markdown 回忆录到剪贴板。')).catch(() => done('复制受限，可手动选中时间轴内容。'));
+        } else {
+          done('已生成回忆录内容（当前环境不支持自动剪贴板）。');
+        }
+        return;
+      }
+      if (event.target.closest('[data-action="close-phone"]')) return closeModal(ov.querySelector('.jy-phone-modal'));
+      const phoneTab = event.target.closest('[data-phone-tab]');
+      if (phoneTab) {
+        const tab = phoneTab.dataset.phoneTab;
+        ov.querySelectorAll('[data-phone-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.phoneTab === tab)));
+        ov.querySelectorAll('[data-phone-panel]').forEach(p => { p.hidden = p.dataset.phonePanel !== tab; });
+        return;
+      }
+      const phoneContact = event.target.closest('[data-phone-contact]');
+      if (phoneContact && ov._phoneHeroines) {
+        const key = phoneContact.dataset.phoneContact;
+        ov.querySelectorAll('[data-phone-contact]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.phoneContact === key)));
+        const h = ov._phoneHeroines.get(key);
+        if (h) ov._showPhoneDrafts?.(h);
+        return;
+      }
+      const phoneDraft = event.target.closest('[data-action="stage-phone-draft"]');
+      if (phoneDraft) {
+        closeModal(ov.querySelector('.jy-phone-modal'));
+        stagePromptToChat(phoneDraft.dataset.prompt || '', activeSourceRoot);
+        return;
+      }
+      if (event.target.closest('[data-action="roll-oracle"]')) {
+        const campus = ov.dataset.campus || '暨阳中学';
+        const pool = ORACLE_POOL[campus] || ORACLE_POOL['暨阳中学'];
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        latestOracleText = pick.text;
+        const tagNode = ov.querySelector('[data-oracle-tag]');
+        const textNode = ov.querySelector('[data-oracle-text]');
+        const stageBtn = ov.querySelector('[data-action="stage-oracle"]');
+        if (tagNode) tagNode.textContent = `${campus} · ${pick.tag}`;
+        if (textNode) textNode.textContent = pick.text;
+        if (stageBtn) stageBtn.hidden = false;
+        return;
+      }
+      if (event.target.closest('[data-action="stage-oracle"]')) {
+        if (latestOracleText) {
+          closeModal(ov.querySelector('.jy-phone-modal'));
+          stagePromptToChat(latestOracleText, activeSourceRoot);
         }
         return;
       }
@@ -2950,7 +3434,26 @@
         }
       }
 
-      // 角色卡片快捷行动条（在场搭话 / 不在场发消息与寻访）
+      // 临门突破微标（卡在下一阶段门槛-1时亮起）
+      const affVal = Number(sceneValue(person.querySelector('.jy-bar[data-metric="affection"]')?.previousElementSibling?.querySelector('.jy-num')));
+      const isBreakthrough = Number.isFinite(affVal) && thresholds.slice(1).includes(affVal + 1);
+      const metaLine = person.querySelector('.jy-meta-line');
+      if (metaLine) {
+        let btChip = metaLine.querySelector('.jy-breakthrough-chip');
+        if (isBreakthrough) {
+          if (!btChip) {
+            btChip = doc.createElement('span');
+            btChip.className = 'jy-breakthrough-chip';
+            btChip.dataset.breakthrough = 'true';
+            btChip.textContent = '临门突破 · 待事件';
+            metaLine.append(btChip);
+          }
+        } else if (btChip) {
+          btChip.remove();
+        }
+      }
+
+      // 角色卡片快捷行动条（在场搭话 / 不在场发消息与寻访 / 临门突破推进）
       const isPres = /^(?:true|1|是|在场)$/i.test((person.dataset.present || '').trim());
       const locNode = person.querySelector('.jy-person-offsite-loc [data-scene-value]');
       const knownLoc = sceneValue(locNode);
@@ -2960,7 +3463,7 @@
         actionRow.className = 'jy-person-actions';
         person.append(actionRow);
       }
-      const sig = `${isPres ? '1' : '0'}:${knownLoc}`;
+      const sig = `${isPres ? '1' : '0'}:${knownLoc}:${isBreakthrough ? '1' : '0'}`;
       if (actionRow.dataset.sig !== sig && name) {
         actionRow.dataset.sig = sig;
         actionRow.replaceChildren();
@@ -2986,6 +3489,15 @@
           seek.dataset.prompt = knownLoc ? `动身前往「${knownLoc}」看看能不能遇见${name}。` : `去${name}平时常待的地方找找她。`;
           seek.textContent = knownLoc ? '前往寻访' : '留意行踪';
           actionRow.append(msg, seek);
+        }
+        if (isBreakthrough) {
+          const btBtn = doc.createElement('button');
+          btBtn.type = 'button';
+          btBtn.className = 'jy-quick-chip';
+          btBtn.dataset.action = 'stage-prompt';
+          btBtn.dataset.prompt = `找个合适时机约${name}单独聊聊，借眼前的契机把这层关系再往前推进一步。`;
+          btBtn.textContent = '推动突破';
+          actionRow.append(btBtn);
         }
       }
     });
@@ -3448,6 +3960,27 @@
         openModal(ov.querySelector('.jy-map-modal'), mapBtn, '[data-action="close-map"]');
         return;
       }
+      const phoneBtn = event.target.closest('[data-action="open-phone"]');
+      if (phoneBtn) {
+        const ov = ensureOverlayRoot();
+        renderPhoneOverlay(root);
+        openModal(ov.querySelector('.jy-phone-modal'), phoneBtn, '[data-action="close-phone"]');
+        return;
+      }
+      const starBtn = event.target.closest('[data-action="open-constellation"]');
+      if (starBtn) {
+        const ov = ensureOverlayRoot();
+        renderConstellationOverlay(root);
+        openModal(ov.querySelector('.jy-constellation-modal'), starBtn, '[data-action="close-constellation"]');
+        return;
+      }
+      const tlBtn = event.target.closest('[data-action="open-timeline"]');
+      if (tlBtn) {
+        const ov = ensureOverlayRoot();
+        renderTimelineOverlay(root);
+        openModal(ov.querySelector('.jy-timeline-modal'), tlBtn, '[data-action="close-timeline"]');
+        return;
+      }
       const invBtn = event.target.closest('[data-action="open-inventory"]');
       if (invBtn) return openInventoryFor(root, invBtn);
 
@@ -3527,12 +4060,27 @@
     });
   };
   const onThemeStorage = () => {
+    syncHostTheme();
     mountedFrames.forEach(root => { if (root.isConnected) syncThemeInFrame(root); });
     syncOverlayTheme();
+  };
+  function openCharacter(name) {
+    if (!name) return;
+    if (ALBUMS[name]) {
+      const ov = ensureOverlayRoot();
+      syncOverlayTheme();
+      renderAlbumOverlay(name);
+      openModal(ov.querySelector('.jy-album-modal'), null, '[data-action="close-album"]');
+    }
+  }
+  const onOpenCharacterAlbum = event => {
+    const name = event?.detail?.name;
+    if (name) openCharacter(name);
   };
 
   hostWin.addEventListener(AVATAR_EVENT, onAvatarChanged);
   hostWin.addEventListener(DLC_EVENT, onDlcChanged);
+  hostWin.addEventListener('jy-open-character-album', onOpenCharacterAlbum);
   hostWin.addEventListener('storage', event => {
     if (event.key === null || event.key?.startsWith(STORAGE_PREFIX)) onAvatarChanged();
     if (event.key === null || event.key === THEME_KEY) onThemeStorage();
@@ -3541,6 +4089,7 @@
   function destroy() {
     hostWin.removeEventListener(AVATAR_EVENT, onAvatarChanged);
     hostWin.removeEventListener(DLC_EVENT, onDlcChanged);
+    hostWin.removeEventListener('jy-open-character-album', onOpenCharacterAlbum);
     mountedFrames.clear();
     overlayRoot?.remove();
     overlayRoot = null;
@@ -3548,7 +4097,7 @@
     if (hostWin[ENGINE_KEY]?.destroy === destroy) delete hostWin[ENGINE_KEY];
   }
 
-  hostWin[ENGINE_KEY] = { mount, scan: scanHostIframes, destroy, version: 1 };
+  hostWin[ENGINE_KEY] = { mount, scan: scanHostIframes, openCharacter, destroy, version: 1 };
   try { hostWin.dispatchEvent(new hostWin.CustomEvent(READY_EVENT)); } catch (_) {}
   scanHostIframes();
 })();

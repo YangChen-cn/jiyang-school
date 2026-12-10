@@ -32,6 +32,7 @@
       <div class="jy-scene-tools">
         <button class="jy-theme-button" type="button" data-action="toggle-theme" aria-label="夜间模式" aria-pressed="false" title="切换夜间模式"><span class="jy-theme-track" aria-hidden="true"><span class="jy-theme-icon jy-theme-sun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M19.07 4.93l-1.42 1.42M6.35 17.65l-1.42 1.42"/></svg></span><span class="jy-theme-icon jy-theme-moon"><svg viewBox="0 0 24 24"><path d="M20 15.4A8 8 0 0 1 8.6 4a8 8 0 1 0 11.4 11.4Z"/></svg></span></span></button>
         <button class="jy-map-button" type="button" data-action="open-map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg><span>地图</span></button>
+        <button class="jy-phone-button" type="button" data-action="open-phone" aria-label="打开随身手机" title="随身手机与奇遇抽签"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18h4"/></svg><span>手机</span></button>
         <button class="jy-inventory-button" type="button" data-action="open-inventory" aria-label="打开物品栏" title="物品栏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="jy-inventory-count" data-inventory-count>0</span></button>
       </div>
     </header>
@@ -59,7 +60,10 @@
     <div class="jy-panels">
       <section class="jy-tab-panel" data-tab-panel="people" data-active="true">
         <div class="jy-people-bar">
-          <span class="jy-people-hint">点击头像可换图，右上角进入个人相册</span>
+          <div class="jy-mini-tools" role="group" aria-label="关系与纪事快捷工具">
+            <button class="jy-mini-tool-btn" type="button" data-action="open-constellation" title="查看当前舞台关系羁绊星盘">✦ 羁绊星盘</button>
+            <button class="jy-mini-tool-btn" type="button" data-action="open-timeline" title="回溯本段青春纪事时间轴">◷ 纪事轴</button>
+          </div>
           <div class="jy-filter-pills" role="group" aria-label="人物显示筛选">
             <button class="jy-filter-pill" type="button" data-people-filter="present" aria-pressed="true">仅看在场</button>
             <button class="jy-filter-pill" type="button" data-people-filter="all" aria-pressed="false" data-people-all-btn>全部角色 (7)</button>

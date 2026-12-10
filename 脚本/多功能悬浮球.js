@@ -832,7 +832,7 @@
     const campusHint = player.querySelector('[data-role="campus-module-hint"]');
     const campusSyncBtn = player.querySelector('[data-action="campus-resync"]');
     const cKey = dlcCache.campus;
-    player.dataset.campus = cKey || '';
+    player.dataset.campus = cKey === 'hku' ? '香港大学' : (cKey === 'jiyang' ? '暨阳中学' : '');
     const brandNode = player.querySelector('.jy-music-brand');
     if (brandNode) {
       brandNode.textContent = cKey === 'hku' ? '紫荆未眠 · 多功能台' : cKey === 'jiyang' ? '青衿暨阳 · 多功能台' : '青春校园 · 多功能台';
@@ -1177,6 +1177,13 @@
       #${DLC_OVERLAY_ID} .jy-seal-ring-outer{color:#7bd8ba;animation:jyMusicSpin 15s linear infinite}
       #${DLC_OVERLAY_ID} .jy-seal-ring-inner{color:#e6c06d;animation:jySealSpinCCW 10s linear infinite}
       #${DLC_OVERLAY_ID} .jy-seal-wave{position:absolute;inset:14%;border-radius:50%;border:2px solid rgba(123,216,186,.68);opacity:0;animation:jyWavePulse 1.5s cubic-bezier(.16,.8,.3,1) forwards}
+      #${ROOT_ID}[data-campus="香港大学"]:not([data-dlc-active="true"]){--m-accent:#6d358c;--m-accent-2:#a23b68;--m-jade:#c86a38;--m-border:rgba(109,53,140,.28)}
+      #${ROOT_ID}[data-campus="香港大学"][data-theme="dark"]:not([data-dlc-active="true"]){--m-bg:rgba(20,22,42,.95);--m-card:rgba(28,31,58,.94);--m-border:rgba(180,146,255,.26);--m-accent:#c4a6ff;--m-accent-2:#f5b461}
+      #${ROOT_ID} .jy-ambient-box{margin:8px 0;padding:8px 9px;border:1px solid var(--m-border);border-radius:10px;background:color-mix(in srgb,var(--m-card) 82%,transparent);display:grid;gap:6px}
+      #${ROOT_ID} .jy-ambient-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;color:var(--m-accent)}
+      #${ROOT_ID} .jy-ambient-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+      #${ROOT_ID} .jy-ambient-pill{min-height:26px;padding:3px 7px;border:1px solid var(--m-border);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
+      #${ROOT_ID} .jy-ambient-pill[aria-pressed="true"]{border-color:var(--m-accent);background:color-mix(in srgb,var(--m-accent) 18%,transparent);color:var(--m-accent)}
       #${DLC_OVERLAY_ID} .jy-seal-wave-2{border-color:rgba(230,192,109,.7);animation-delay:.35s}
       #${DLC_OVERLAY_ID} .jy-seal-core{position:relative;z-index:2;width:82px;height:82px;display:grid;place-items:center;border:2.5px solid #f0d084;border-radius:14px;background:linear-gradient(145deg,#a9352a,#781e17);color:#fff4dc;font-size:20px;font-weight:900;line-height:1.15;letter-spacing:.14em;white-space:pre-line;text-align:center;box-shadow:0 0 28px rgba(190,62,46,.55),inset 0 0 0 2px rgba(240,208,132,.42);animation:jySealStamp .68s cubic-bezier(.18,.89,.32,1.2) forwards}
       #${DLC_OVERLAY_ID}[data-mode="close"] .jy-seal-core{background:linear-gradient(145deg,#204941,#14302b);border-color:#97cbb8}
@@ -1214,6 +1221,16 @@
           <div class="jy-music-controls"><button type="button" data-action="mode" title="列表循环">↻</button><button type="button" data-action="previous" title="上一首">◀</button><button type="button" data-action="toggle" title="播放">▶</button><button type="button" data-action="next" title="下一首">▶</button></div>
           <div class="jy-music-mode-note" data-role="mode-label">列表循环</div>
           <label class="jy-music-volume"><span>音量</span><input type="range" min="0" max="100" value="${state.volume}" data-role="volume"><span data-role="volume-value">${state.volume}%</span></label>
+          <div class="jy-ambient-box">
+            <div class="jy-ambient-head"><span>零外链氛围混音</span><span data-role="ambient-status">未开启</span></div>
+            <div class="jy-ambient-grid" role="group" aria-label="氛围环境音">
+              <button type="button" class="jy-ambient-pill" data-ambient="rain" aria-pressed="false">夏雨滴檐</button>
+              <button type="button" class="jy-ambient-pill" data-ambient="fan" aria-pressed="false">晚自习风声</button>
+              <button type="button" class="jy-ambient-pill" data-ambient="harbour" aria-pressed="false">维港夜浪</button>
+              <button type="button" class="jy-ambient-pill" data-ambient="tinroof" aria-pressed="false">西环雨夜</button>
+            </div>
+            <label class="jy-music-volume"><span>氛围</span><input type="range" min="0" max="100" value="35" data-role="ambient-volume"><span data-role="ambient-volume-value">35%</span></label>
+          </div>
           <div class="jy-music-add"><input data-role="title-input" placeholder="歌曲标题"><input data-role="url-input" placeholder="https:// 音频直链"><button type="button" data-action="add" title="加入歌单">+</button></div>
           <div class="jy-music-add-extra"><input data-role="cover-input" placeholder="封面图片链接（可选）"></div>
           <div class="jy-music-list-head"><span>本卡歌单</span><span data-role="count">0</span></div><div class="jy-music-playlist" data-role="playlist"></div>
@@ -1291,6 +1308,11 @@
     probeWorldbookDlc(true);
 
     player.addEventListener('click', event => {
+      const ambBtn = event.target.closest('[data-ambient]');
+      if (ambBtn) {
+        toggleAmbient(ambBtn.dataset.ambient);
+        return;
+      }
       const codexBtn = event.target.closest('[data-codex-pick]');
       if (codexBtn) {
         const pick = codexBtn.dataset.codexPick;
@@ -1320,6 +1342,7 @@
       if (target.dataset.removeIndex !== undefined) removeTrack(Number(target.dataset.removeIndex));
     });
     player.querySelector('[data-role="volume"]').addEventListener('input', event => setVolume(event.target.value));
+    player.querySelector('[data-role="ambient-volume"]')?.addEventListener('input', event => setAmbientVolume(event.target.value));
     player.querySelector('[data-role="dlc-pace"]').addEventListener('change', event => applyDlcPaceChange(event.target.value));
     player.querySelector('[data-panel="relationship"]').addEventListener('submit', saveAffectionSettings);
 
@@ -1416,8 +1439,100 @@
     if (state.activeTab === 'relationship') renderAffectionSettings();
     return probeWorldbookDlc(true);
   });
+  let ambientCtx = null;
+  let ambientGain = null;
+  let ambientSrc = null;
+  let ambientLfo = null;
+  let activeAmbient = '';
+  let ambientVol = 0.35;
+  const AMBIENT_LABELS = { rain: '夏雨滴檐', fan: '晚自习风声', harbour: '维港夜浪', tinroof: '西环雨夜' };
+
+  function stopAmbient() {
+    try { ambientSrc?.stop?.(); } catch (_) {}
+    try { ambientLfo?.stop?.(); } catch (_) {}
+    try { ambientCtx?.close?.(); } catch (_) {}
+    ambientSrc = null;
+    ambientLfo = null;
+    ambientGain = null;
+    ambientCtx = null;
+    activeAmbient = '';
+  }
+
+  function syncAmbientUi(noteText) {
+    if (!player) return;
+    player.querySelectorAll('[data-ambient]').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.ambient === activeAmbient));
+    });
+    const st = player.querySelector('[data-role="ambient-status"]');
+    if (st) st.textContent = noteText || (activeAmbient ? `播放中 · ${AMBIENT_LABELS[activeAmbient] || activeAmbient}` : '未开启');
+  }
+
+  function setAmbientVolume(val) {
+    const num = Math.max(0, Math.min(100, Number(val) || 0));
+    ambientVol = num / 100;
+    const out = player?.querySelector('[data-role="ambient-volume-value"]');
+    if (out) out.textContent = `${num}%`;
+    if (ambientGain && ambientCtx) {
+      try { ambientGain.gain.setTargetAtTime(ambientVol * 0.24, ambientCtx.currentTime, 0.08); } catch (_) {}
+    }
+  }
+
+  function toggleAmbient(preset) {
+    if (!preset) return;
+    if (activeAmbient === preset) {
+      stopAmbient();
+      syncAmbientUi('未开启');
+      return;
+    }
+    stopAmbient();
+    activeAmbient = preset;
+    const AudioCtx = appWindow.AudioContext || appWindow.webkitAudioContext;
+    if (typeof AudioCtx !== 'function') {
+      syncAmbientUi(`已选 · ${AMBIENT_LABELS[preset] || preset}`);
+      return;
+    }
+    try {
+      ambientCtx = new AudioCtx();
+      const bufSize = ambientCtx.sampleRate * 2;
+      const buf = ambientCtx.createBuffer(1, bufSize, ambientCtx.sampleRate);
+      const ch = buf.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < bufSize; i++) {
+        const white = Math.random() * 2 - 1;
+        lastOut = (lastOut + 0.04 * white) / 1.04;
+        ch[i] = preset === 'rain' ? (white * 0.45 + lastOut * 1.4) : lastOut * 2.6;
+      }
+      ambientSrc = ambientCtx.createBufferSource();
+      ambientSrc.buffer = buf;
+      ambientSrc.loop = true;
+      const filter = ambientCtx.createBiquadFilter();
+      filter.type = preset === 'rain' ? 'bandpass' : 'lowpass';
+      filter.frequency.value = preset === 'rain' ? 1150 : preset === 'fan' ? 280 : preset === 'harbour' ? 420 : 620;
+      ambientGain = ambientCtx.createGain();
+      ambientGain.gain.value = ambientVol * 0.24;
+      if (preset === 'harbour') {
+        ambientLfo = ambientCtx.createOscillator();
+        const lfoGain = ambientCtx.createGain();
+        ambientLfo.frequency.value = 0.16;
+        lfoGain.gain.value = ambientVol * 0.09;
+        ambientLfo.connect(lfoGain);
+        lfoGain.connect(ambientGain.gain);
+        ambientLfo.start();
+      }
+      ambientSrc.connect(filter);
+      filter.connect(ambientGain);
+      ambientGain.connect(ambientCtx.destination);
+      ambientSrc.start();
+      syncAmbientUi();
+    } catch (_) {
+      stopAmbient();
+      syncAmbientUi('浏览器限制音频上下文');
+    }
+  }
+
   function destroyMusicPlayer() {
     ++dlcProbe;
+    stopAmbient();
     chatChange?.stop?.();
     appWindow.clearInterval(timer);
     clearSealOverlay();
