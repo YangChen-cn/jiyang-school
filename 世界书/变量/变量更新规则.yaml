@@ -1,5 +1,5 @@
 ---
-<%_ const _campusRule = String(getvar('stat_data.世界.当前校区', { defaults: '' }) || '').trim() || (getvar('stat_data.苏晚棠', { defaults: null }) ? '暨阳中学' : ''); const _isJiyangRule = _campusRule === '暨阳中学'; const _isHkuRule = _campusRule === '香港大学'; _%>
+<%_ const _campusRule = String(getvar('stat_data.世界.当前校区', { defaults: '' }) || '').trim() || (getvar('stat_data.梁芷澄', { defaults: null }) && !getvar('stat_data.苏晚棠', { defaults: null }) ? '香港大学' : (getvar('stat_data.苏晚棠', { defaults: null }) ? '暨阳中学' : '')); const _isJiyangRule = _campusRule === '暨阳中学'; const _isHkuRule = _campusRule === '香港大学'; _%>
 变量更新规则:
   核心原则:
     - 初始状态：开局除好感度/信任度外，变量一律为空/false；第一轮依据开场白与档案补齐已知时间地点与在场状态。

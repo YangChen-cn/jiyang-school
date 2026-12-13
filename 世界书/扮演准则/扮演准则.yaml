@@ -1,5 +1,4 @@
-
-<%_ const _jyRuleCampus = String(getvar('stat_data.世界.当前校区', { defaults: '' }) || '').trim() === '香港大学' ? '香港大学' : '暨阳中学'; _%>
+<%_ const _jyRuleCampus = (String(getvar('stat_data.世界.当前校区', { defaults: '' }) || '').trim() === '香港大学' || (Boolean(getvar('stat_data.梁芷澄', { defaults: null })) && !getvar('stat_data.苏晚棠', { defaults: null }))) ? '香港大学' : '暨阳中学'; _%>
 情绪:
 <%_ if (_jyRuleCampus === '香港大学') { _%>
   - 基调：维港海雾与薄扶林山城交织的大学纪事，鲜活烟火、都市夜色与阶层暗涌并存

@@ -790,10 +790,32 @@ function checkRelationshipPace(update) {
    const rulesTpl = read('世界书/扮演准则/扮演准则.yaml');
    const rulesJiyang = ejs.render(rulesTpl, { getvar: k => k === 'stat_data.世界.当前校区' ? '暨阳中学' : '' });
    const rulesHku = ejs.render(rulesTpl, { getvar: k => k === 'stat_data.世界.当前校区' ? '香港大学' : '' });
+   const rulesHkuFallback = ejs.render(rulesTpl, { getvar: k => k === 'stat_data.梁芷澄' ? { 好感度: 10 } : '' });
    assert.match(rulesJiyang, /虞淑婉=留意及以上\(好感≥40\)/);
    assert.doesNotMatch(rulesJiyang, /顾以宁=|沈砚秋=/);
    assert.match(rulesHku, /顾以宁=暧昧推拉及以上\(好感≥45[\s\S]*沈砚秋=动摇及以上\(好感≥55/);
    assert.doesNotMatch(rulesHku, /虞淑婉=|苏晚棠/);
+   assert.match(rulesHkuFallback, /维港海雾[\s\S]*梁芷澄=/);
+   const fmtTpl = read('世界书/扮演准则/正文对白格式.txt');
+   const fmtHku = ejs.render(fmtTpl, { getvar: k => k === 'stat_data.世界.当前校区' ? '香港大学' : '' });
+   const fmtJiyang = ejs.render(fmtTpl, { getvar: k => k === 'stat_data.世界.当前校区' ? '暨阳中学' : '' });
+   assert.match(fmtHku, /\{梁芷澄\}[\s\S]*\{周嘉欣\}|\{周嘉欣\}[\s\S]*\{梁芷澄\}/);
+   assert.doesNotMatch(fmtHku, /苏晚棠|温书语/);
+   assert.match(fmtJiyang, /\{苏晚棠\}[\s\S]*\{温书语\}/);
+   for (const hkuHeroine of ['梁芷澄', '周嘉欣', '林清禾', '顾以宁', '沈砚秋']) {
+     const base = read(`世界书/港大/角色/${hkuHeroine}/基础信息.yaml`);
+     const nsfw = read(`世界书/港大/角色/${hkuHeroine}/NSFW指导.yaml`);
+     assert.ok(base.length >= 2000, `${hkuHeroine} 基础信息应达到暨阳标杆精细度(>=2000字，当前${base.length})`);
+     assert.match(base, /性格基调:[\s\S]*语言风格与口癖:/);
+     assert.ok(nsfw.length >= 1800, `${hkuHeroine} NSFW指导应达到暨阳标杆精细度(>=1800字，当前${nsfw.length})`);
+     assert.equal(ejs.render(nsfw, { getvar: () => false }).trim(), '');
+   }
+   for (const hkuNpc of ['许浩然', '陈子轩', '叶咏诗']) {
+     const npcText = read(`世界书/港大/NPC/${hkuNpc}/基础信息.yaml`);
+     assert.ok(npcText.length >= 1200, `${hkuNpc} NPC档案应达到精细标准(>=1200字，当前${npcText.length})`);
+   }
+   assert.match(read('脚本/开局设定按钮绑定脚本.js'), /var CORE_RULE_ENTRIES = \[/);
+   assert.match(read('脚本/多功能悬浮球.js'), /const CORE_RULE_ENTRIES = \[/);
    assert.match(read('世界书/变量/变量更新规则.yaml'),/虞=留意及以上\(好感≥40\)/);
    assert.match(read('世界书/变量/变量更新规则.yaml'),/顾=暧昧推拉及以上\(好感≥45\)/);
  }

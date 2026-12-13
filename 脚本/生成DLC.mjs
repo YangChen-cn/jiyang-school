@@ -70,6 +70,18 @@ const campusModules = {
   jiyang: allManifestNames.filter(name => name.startsWith('[暨阳]')),
   hku: allManifestNames.filter(name => name.startsWith('[港大]')),
 };
+const CORE_RULE_KEYS = [
+  ['扮演准则', '扮演准则'],
+  ['扮演准则', '修罗场冲突'],
+  ['扮演准则', '正文对白格式'],
+];
+const coreRuleEntries = CORE_RULE_KEYS.map(([group, comment]) => {
+  const leaf = state?.entryManifest?.[group]?.[comment];
+  if (!leaf || !leaf.path) return null;
+  const fullPath = path.join(root, leaf.path);
+  if (!fs.existsSync(fullPath)) return null;
+  return { name: comment, content: fs.readFileSync(fullPath, 'utf8') };
+}).filter(Boolean);
 
 let playerSrc = fs.readFileSync(playerPath, 'utf8');
 const pattern = /(\/\*\s*JY_DLC_MANIFEST_BEGIN\s*\*\/)\s*[\s\S]*?(\s*\/\*\s*JY_DLC_MANIFEST_END\s*\*\/)/;
@@ -82,7 +94,10 @@ if (pattern.test(playerSrc)) {
 
 const campusPattern = /(\/\*\s*JY_CAMPUS_MANIFEST_BEGIN\s*\*\/)\s*[\s\S]*?(\s*\/\*\s*JY_CAMPUS_MANIFEST_END\s*\*\/)/;
 if (campusPattern.test(playerSrc)) {
-  const campusPayload = `const CAMPUS_ENTRY_NAMES = ${JSON.stringify(campusModules)};`;
+  const campusPayload = [
+    `const CAMPUS_ENTRY_NAMES = ${JSON.stringify(campusModules)};`,
+    `const CORE_RULE_ENTRIES = ${JSON.stringify(coreRuleEntries)};`,
+  ].join('\n  ');
   playerSrc = playerSrc.replace(campusPattern, (_, head, tail) => `${head}\n  ${campusPayload}\n  ${tail.trimStart()}`);
 }
 
@@ -97,6 +112,7 @@ if (fs.existsSync(openingPath)) {
     const namesPayload = [
       `var DLC_ENTRY_NAMES = ${JSON.stringify(namesList)};`,
       `var CAMPUS_ENTRY_NAMES = ${JSON.stringify(campusModules)};`,
+      `var CORE_RULE_ENTRIES = ${JSON.stringify(coreRuleEntries)};`,
     ].join('\n  ');
     const nextOpening = openingSrc.replace(namesPattern, (_, head, tail) => `${head}\n  ${namesPayload}\n  ${tail.trimStart()}`);
     fs.writeFileSync(openingPath, nextOpening, 'utf8');
