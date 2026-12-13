@@ -815,6 +815,9 @@ function checkRelationshipPace(update) {
      assert.ok(nsfw.length >= 1800, `${hkuHeroine} NSFW指导应达到暨阳标杆精细度(>=1800字，当前${nsfw.length})`);
      assert.equal(ejs.render(nsfw, { getvar: () => false }).trim(), '');
    }
+   assert.doesNotMatch(read('世界书/港大/角色/梁芷澄/基础信息.yaml'), /普通法判例|下周交 Tutorial/, '梁芷澄基础信息不应预设主角为法律系');
+   assert.doesNotMatch(read('世界书/港大/角色/梁芷澄/性格调色盘.yaml'), /普通法判例|下周交 Tutorial|模拟法庭或跨院小组里撞见<user>/, '梁芷澄性格调色盘不应预设主角为法律系');
+   assert.doesNotMatch(read('世界书/港大/角色/周嘉欣/性格调色盘.yaml'), /男朋友/, '周嘉欣性格调色盘不应写死主角性别');
    for (const hkuNpc of ['许浩然', '陈子轩', '叶咏诗']) {
      const npcText = read(`世界书/港大/NPC/${hkuNpc}/基础信息.yaml`);
      assert.ok(npcText.length >= 1000, `${hkuNpc} NPC档案应达到精细标准(>=1000字，当前${npcText.length})`);
