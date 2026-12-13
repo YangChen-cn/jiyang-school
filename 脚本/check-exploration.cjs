@@ -804,15 +804,21 @@ function checkRelationshipPace(update) {
    assert.match(fmtJiyang, /\{苏晚棠\}[\s\S]*\{温书语\}/);
    for (const hkuHeroine of ['梁芷澄', '周嘉欣', '林清禾', '顾以宁', '沈砚秋']) {
      const base = read(`世界书/港大/角色/${hkuHeroine}/基础信息.yaml`);
+     const pal = read(`世界书/港大/角色/${hkuHeroine}/性格调色盘.yaml`);
      const nsfw = read(`世界书/港大/角色/${hkuHeroine}/NSFW指导.yaml`);
      assert.ok(base.length >= 2000, `${hkuHeroine} 基础信息应达到暨阳标杆精细度(>=2000字，当前${base.length})`);
      assert.match(base, /性格基调:[\s\S]*语言风格与口癖:/);
+     assert.doesNotMatch(base, /关系设定:|与<user>关系:/, `${hkuHeroine} 不应包含关系设定块`);
+     assert.ok(pal.length >= 3600, `${hkuHeroine} 性格调色盘应达到暨阳标杆精细度(>=3600字，当前${pal.length})`);
+     assert.match(ejs.render(pal, { getvar: k => k.endsWith('是否在场') ? false : '' }), /不在场/);
+     assert.match(ejs.render(pal, { getvar: k => k.endsWith('是否在场') ? true : k.endsWith('当前nsfw') || k.endsWith('.NSFW') ? true : k.endsWith('关系阶段') ? '交付' : k.endsWith('好感度') ? 95 : '' }), /NSFW调色盘/);
      assert.ok(nsfw.length >= 1800, `${hkuHeroine} NSFW指导应达到暨阳标杆精细度(>=1800字，当前${nsfw.length})`);
      assert.equal(ejs.render(nsfw, { getvar: () => false }).trim(), '');
    }
    for (const hkuNpc of ['许浩然', '陈子轩', '叶咏诗']) {
      const npcText = read(`世界书/港大/NPC/${hkuNpc}/基础信息.yaml`);
-     assert.ok(npcText.length >= 1200, `${hkuNpc} NPC档案应达到精细标准(>=1200字，当前${npcText.length})`);
+     assert.ok(npcText.length >= 1000, `${hkuNpc} NPC档案应达到精细标准(>=1000字，当前${npcText.length})`);
+     assert.doesNotMatch(npcText, /关系设定:|人际关系网|与<user>关系:/, `${hkuNpc} 不应包含关系设定块`);
    }
    assert.match(read('脚本/开局设定按钮绑定脚本.js'), /var CORE_RULE_ENTRIES = \[/);
    assert.match(read('脚本/多功能悬浮球.js'), /const CORE_RULE_ENTRIES = \[/);
