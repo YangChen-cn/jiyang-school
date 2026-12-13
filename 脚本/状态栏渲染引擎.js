@@ -1083,7 +1083,8 @@
       padding: 9px 11px; border: 1px solid var(--c-line); border-radius: 10px; background: var(--c-panel); overflow-wrap: anywhere;
     }
     .jy-moment-avatar { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; color: #fff; font-size: 14px; font-weight: 800; overflow: hidden; }
-    .jy-moment-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .jy-moment-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+    .jy-moment-avatar img[src*="/albums/v1/hku/"] { object-position: 50% 0%; transform: scale(1.75); transform-origin: 50% 6%; }
     .jy-moment-box { min-width: 0; }
     .jy-feed-top { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 2px; }
     .jy-moment-user { font-size: 12.5px; font-weight: 800; color: var(--c-cool); }
@@ -1664,7 +1665,7 @@
     .jy-phone-contacts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
     .jy-phone-contact { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid var(--c-line); border-radius: 9px; background: var(--c-panel); cursor: pointer; text-align: left; font: inherit; color: var(--c-ink); }
     .jy-phone-contact[aria-pressed="true"] { border-color: var(--c-primary); background: color-mix(in srgb, var(--c-primary) 11%, var(--c-panel)); }
-    .jy-phone-contact img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
+    .jy-phone-contact img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; object-position: center top; flex: 0 0 auto; }
     .jy-phone-contact-meta { min-width: 0; }
     .jy-phone-contact-name { font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 4px; }
     .jy-phone-contact-sub { font-size: 10.5px; color: var(--c-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -1969,6 +1969,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
     assert.match(hd.getElementById('send_textarea').value,/动身前往「钮鲁诗楼建筑Studio」。$/);
 
     // F2/F4/F6: 关系星盘、纪事时间轴、随身手机与奇遇签 + 通知书/变量条暗色规则
+    assert.match(read('正则/开局设定界面.html'),/\.jy-opening-scene-thumb img[\s\S]*object-position:\s*center top[\s\S]*\/albums\/v1\/hku\/[\s\S]*scale\(1\.75\)/);
     assert.match(read('正则/开局档案通知书.html'),/data-opening-scene="\$11"[\s\S]*html\[data-jy-theme="dark"\]/);
     assert.match(read('正则/变量更新美化.html'),/html\[data-jy-theme="dark"\] \.thinking-description/);
     assert.match(read('正则/变量更新中美化.html'),/html\[data-jy-theme="dark"\] \.loading-details/);
