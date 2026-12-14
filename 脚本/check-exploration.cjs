@@ -35,6 +35,13 @@ vm.runInContext(engineSrc.slice(engineSrc.indexOf('  function dlcDayProgress('),
 assert.equal(dlcBox.progress('2020-09-01', '2020-09-12', 2020, '紧凑').stage, '灵潮初涌期');
 assert.equal(dlcBox.progress('2020-09-01', '2020-09-12', 2020, '慢热').stage, '微兆潜龙期');
 assert.equal(dlcBox.progress('2022-07-05', '2022-07-16', 2020, '极速').stage, '百宗出山期');
+for (const [file, fn] of [['开局设定按钮绑定脚本.js','computeOpeningDlcProgress'], ['多功能悬浮球.js','computeDlcProgress'], ['状态栏渲染引擎.js','dlcDayProgress'], ['Zod.txt','campusDlcProgress']]) {
+  const code = read('脚本/灵潮进度.js').trim().replace('campusDlcProgress',fn);
+  assert.ok(read('脚本/'+file).replace(/^  /gm,'').includes(code) || read('脚本/'+file).includes(code), file);
+}
+assert.equal(dlcBox.progress('2024年2月29日','2024-03-01',2023,'适中').dayNumber,2);
+assert.equal(dlcBox.progress('2023-02-29','2023-03-02',2022,'慢热').dayNumber,1);
+assert.equal(dlcBox.progress('2022-07-01','2022-06-30',2020,'慢热').totalDays,90);
 const schemaBox = {z,_}; vm.createContext(schemaBox);
 vm.runInContext(read('schema.ts').replace('export const Schema','const Schema').replace(/^export type .*$/gm,'')+'\nthis.schema = Schema;', schemaBox);
 const old = schemaBox.schema.parse({世界:{当前位置:'我找到的小巷'},主角:{姓名:'测试同学',重要物品:[{名称:'借书',描述:'已借未还'}]},苏晚棠:{好感度:17}});

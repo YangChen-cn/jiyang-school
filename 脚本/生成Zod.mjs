@@ -40,7 +40,22 @@ if (!/^export const Schema\s*=\s*z\.object\(/m.test(src)) {
   process.exit(1);
 }
 
-const campusHelpers = ['校园时间.js', '校园消息.js', '个人成长.js']
+// The four scripts run in separate frames. Inline the same standalone calendar function.
+const progress = fs.readFileSync(path.join(here, '灵潮进度.js'), 'utf8').trimEnd();
+for (const [file, name] of [
+  ['开局设定按钮绑定脚本.js', 'computeOpeningDlcProgress'],
+  ['多功能悬浮球.js', 'computeDlcProgress'],
+  ['状态栏渲染引擎.js', 'dlcDayProgress'],
+]) {
+  const target = path.join(here, file);
+  const text = fs.readFileSync(target, 'utf8');
+  const marker = /  \/\/ DLC_PROGRESS_BEGIN\n[\s\S]*?  \/\/ DLC_PROGRESS_END/g;
+  if (text.match(marker)?.length !== 1) throw Error(file + ' 灵潮进度标记错误');
+  const body = progress.replace('campusDlcProgress', name).replace(/^/gm, '  ');
+  fs.writeFileSync(target, text.replace(marker, () => '  // DLC_PROGRESS_BEGIN\n' + body + '\n  // DLC_PROGRESS_END'));
+}
+
+const campusHelpers = ['校园时间.js', '校园消息.js', '个人成长.js', '灵潮进度.js']
   .map(file => fs.readFileSync(path.join(here, file), 'utf8').trimEnd()).join('\n\n');
 const relationship = fs.readFileSync(path.join(here, '关系节奏.js'), 'utf8').trimEnd();
 const periods = JSON.parse(fs.readFileSync(path.join(root, '数据/学期.json'), 'utf8'));
@@ -102,31 +117,8 @@ const out = [
   '    const period = jiyang ? campusPeriod(periodDates, state?.世界?.日期, campusYear(state?.世界?.起始年份), state?.剧情?.学期) : hku ? campusPeriod(hkuPeriodDates, state?.世界?.日期, campusYear(state?.世界?.起始年份), state?.剧情?.学期) : null;',
   '    if (period && state?.剧情) state.剧情.学期 = period.id;',
   '    if (state?.剧情?.灵气复苏?.已开启) {',
-  '      const toMs = (raw) => {',
-  '        const m = String(raw || \'\').trim().match(/^(\\d{4})[-/年.](\\d{1,2})[-/月.](\\d{1,2})/);',
-  '        if (!m) return null;',
-  '        const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);',
-  '        return (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) ? Date.UTC(y, mo - 1, d) : null;',
-  '      };',
-  '      const oriRaw = state.剧情.灵气复苏.开启日期 || state?.世界?.日期;',
-  '      const ori = toMs(oriRaw) ?? toMs(state?.世界?.日期);',
-  '      const cur = toMs(state?.世界?.日期) ?? ori;',
-  '      if (ori !== null && cur !== null) {',
-  '        const oriYearMatch = String(oriRaw || \'\').trim().match(/^(\\d{4})/);',
-  '        const startYear = campusYear(state?.世界?.起始年份 ?? (oriYearMatch ? Number(oriYearMatch[1]) : 2020));',
-  '        const gradMs = Date.UTC(startYear + 2, 6, 1);',
-  '        const isPostGrad = ori >= gradMs;',
-  '        const remainDays = isPostGrad ? 0 : Math.floor((gradMs - ori) / 86400000);',
-  '        const baseTotal = isPostGrad ? 90 : Math.max(120, Math.min(400, Math.floor(remainDays * 0.92)));',
-  '        const paceRaw = String(state.剧情.灵气复苏.节奏 || \'\').trim();',
-  '        const paceScale = paceRaw.includes(\'适中\') ? 0.5 : paceRaw.includes(\'紧凑\') ? 0.25 : paceRaw.includes(\'极速\') ? 0.12 : 1;',
-  '        const totalDays = Math.max(8, Math.round(baseTotal * paceScale));',
-  '        const s1 = Math.max(1, Math.round(totalDays * 45 / 400));',
-  '        const s2 = Math.max(s1 + 1, Math.round(totalDays * 120 / 400));',
-  '        const s3 = Math.max(s2 + 1, Math.round(totalDays * 240 / 400));',
-  '        const dayNumber = Math.max(0, Math.floor((cur - ori) / 86400000)) + 1;',
-  "        state.剧情.灵气复苏.阶段 = dayNumber <= s1 ? '微兆潜龙期' : dayNumber <= s2 ? '灵潮初涌期' : dayNumber <= s3 ? '龙眼破禁期' : dayNumber <= totalDays ? '潜龙秘序期' : '百宗出山期';",
-  '      }',
+  '      const dlc = state.剧情.灵气复苏;',
+  '      if (dlc.开启日期 || state.世界?.日期) dlc.阶段 = campusDlcProgress(dlc.开启日期, state.世界?.日期, state.世界?.起始年份, dlc.节奏).stage;',
   '    }',
   '    if (state?.主角) {',
   '      const age = campusAgeAt(state.主角.出生日期, state.世界?.日期);',
