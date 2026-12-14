@@ -40,7 +40,7 @@ if (!/^export const Schema\s*=\s*z\.object\(/m.test(src)) {
   process.exit(1);
 }
 
-const campusHelpers = ['校园时间.js', '校园消息.js']
+const campusHelpers = ['校园时间.js', '校园消息.js', '个人成长.js']
   .map(file => fs.readFileSync(path.join(here, file), 'utf8').trimEnd()).join('\n\n');
 const relationship = fs.readFileSync(path.join(here, '关系节奏.js'), 'utf8').trimEnd();
 const periods = JSON.parse(fs.readFileSync(path.join(root, '数据/学期.json'), 'utf8'));
@@ -79,6 +79,7 @@ const out = [
   '  eventOn(Mvu.events.VARIABLE_UPDATE_ENDED, (variables, before) => {',
   '    let settings;',
   "    try { settings = getVariables({ type: 'chat' })?.jy_daily_affection_cap; } catch (_) {}",
+  '    settlePlayerGrowth(variables?.stat_data?.主角, before?.stat_data?.主角);',
   '    limitRelationshipGains(variables?.stat_data, before?.stat_data, settings);',
   '  });',
   '  eventOn(Mvu.events.BEFORE_MESSAGE_UPDATE, ({ variables }) => {',

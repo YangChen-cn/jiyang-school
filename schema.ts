@@ -286,6 +286,8 @@ export const Schema = z.object({
     当前位置: z.string().prefault(''),
     外貌: z.string().prefault(''),
     性格: z.string().prefault(''),
+    技能: z.record(z.string(), z.enum(['初步','熟练','大成','大师'])).optional(),
+    钱包: z.object({人民币: z.number().nonnegative().optional(), 港币: z.number().nonnegative().optional()}).optional(),
     擅长与学业: z.string().prefault(''),
     家庭背景: z.string().prefault(''),
     修行: z.object(PlayerCultivationFields).optional(),

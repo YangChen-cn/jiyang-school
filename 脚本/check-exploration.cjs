@@ -2054,3 +2054,16 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
 
  console.log('PASS: 学期边界/自定义年份、EJS分期输出、旧存档缺字段、别名配置、只读DOM交互、Bento面板、多功能灵枢控制台/古风特效/世界书注入与云清晏DLC联动全部通过。');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+{
+ const box = {};
+ vm.runInNewContext(read('脚本/个人成长.js'), box);
+ const prior = {技能:{摄影:'初步',粤语:'熟练'},钱包:{人民币:10,港币:100}};
+ const next = {技能:{摄影:'大师',粤语:'大成',绘画:'初步'},钱包:{人民币:-5,港币:90.567}};
+ box.settlePlayerGrowth(next,prior);
+ box.settlePlayerGrowth(next,prior);
+ assert.deepEqual(JSON.parse(JSON.stringify(next)),{技能:{摄影:'初步',粤语:'大成',绘画:'初步'},钱包:{人民币:10,港币:90.57}});
+ assert.equal(prior.钱包.港币,100);
+ box.settlePlayerGrowth(next,{});
+ assert.deepEqual(next,{});
+}

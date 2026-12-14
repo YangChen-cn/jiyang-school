@@ -290,6 +290,8 @@ export const Schema = z.object({
     当前位置: z.string().prefault(''),
     外貌: z.string().prefault(''),
     性格: z.string().prefault(''),
+    技能: z.record(z.string(), z.enum(['初步','熟练','大成','大师'])).optional(),
+    钱包: z.object({人民币: z.number().nonnegative().optional(), 港币: z.number().nonnegative().optional()}).optional(),
     擅长与学业: z.string().prefault(''),
     家庭背景: z.string().prefault(''),
     修行: z.object(PlayerCultivationFields).optional(),
@@ -411,6 +413,32 @@ function normalizeCampus(value, today, activityIds) {
     });
   return {有效公告: announcements, 动态流: feed, 日程: schedule};
 }
+
+// 可选模块以开局快照为准。按目标余额写入，重复应用同一补丁不会二次扣款。
+function settlePlayerGrowth(player, previous) {
+  if (!player || !previous) return;
+  const levels = ['初步','熟练','大成','大师'];
+  if (previous.技能) {
+    const skills = {...previous.技能};
+    for (const [name, level] of Object.entries(player.技能 || {})) {
+      if (!/^[\p{L}\p{N} ·_-]{1,24}$/u.test(name) || name in Object.prototype) continue;
+      const rank = levels.indexOf(level);
+      const old = levels.indexOf(skills[name]);
+      if (rank >= 0 && rank === old + 1) skills[name] = level;
+    }
+    player.技能 = skills;
+  } else delete player.技能;
+  if (previous.钱包) {
+    const wallet = {...previous.钱包};
+    for (const key of ['人民币','港币']) {
+      const amount = player.钱包?.[key];
+      if (Number.isFinite(wallet[key]) && Number.isFinite(amount) && amount >= 0 && Number.isSafeInteger(Math.round(amount * 100))) {
+        wallet[key] = Math.round(amount * 100) / 100;
+      }
+    }
+    player.钱包 = wallet;
+  } else delete player.钱包;
+}
 const relationshipMetrics = [
   ['苏晚棠', '好感度'],
   ['温书语', '好感度'],
@@ -504,6 +532,7 @@ $(async () => {
   eventOn(Mvu.events.VARIABLE_UPDATE_ENDED, (variables, before) => {
     let settings;
     try { settings = getVariables({ type: 'chat' })?.jy_daily_affection_cap; } catch (_) {}
+    settlePlayerGrowth(variables?.stat_data?.主角, before?.stat_data?.主角);
     limitRelationshipGains(variables?.stat_data, before?.stat_data, settings);
   });
   eventOn(Mvu.events.BEFORE_MESSAGE_UPDATE, ({ variables }) => {
