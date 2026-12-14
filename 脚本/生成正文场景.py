@@ -78,3 +78,12 @@ updated, count = re.subn(
 if count != 1:
     raise ValueError('正文场景生成标记数量必须为一')
 script.write_text(updated, encoding='utf-8')
+
+# 手册静态模板只嵌入一次，楼层值由浏览器按节点填入。
+book = (root / '正则/校园手册.html').read_text(encoding='utf8')
+book = re.sub(r'\{\{format_message_variable::stat_data\.([^{}]+)\}\}', r'【MVU.\1】', book)
+source = root / '脚本/状态栏渲染引擎.js'
+start, end = '// HANDBOOK_BEGIN', '// HANDBOOK_END'
+before, rest = source.read_text().split(start)
+_, after = rest.split(end)
+source.write_text(before + start + '\n  const handbookHTML = ' + json.dumps(book, ensure_ascii=False) + ';\n  ' + end + after)

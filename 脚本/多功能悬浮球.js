@@ -930,6 +930,7 @@
     if (!syncBook || !bookName) return;
     try {
       if (dlcCache.campus) await ensureCampusModuleEntries(bookName, dlcCache.campus);
+      if (probe !== dlcProbe || live.chatId !== currentChatId()) return;
       await ensureDlcEntries(bookName, dlcCache.enabled);
     } catch (error) {
       if (probe === dlcProbe && live.chatId === currentChatId()) warn(error.message);
@@ -1220,6 +1221,7 @@
     player.innerHTML = `
       <button type="button" class="jy-music-head" data-role="drag-handle" aria-label="青春校园多功能悬浮球" aria-controls="${ROOT_ID}-body"><span class="jy-music-brand">青春校园 · 多功能台</span><span class="jy-head-dlc-pill" data-role="head-dlc-pill" hidden>灵脉已启</span><span class="jy-music-head-tip">点击收起</span><span class="jy-music-ball">校园</span></button>
       <div class="jy-music-body" id="${ROOT_ID}-body">
+        <button type="button" data-book-launch style="width:100%;min-height:44px;margin-bottom:8px">打开校园手册　↗</button>
         <div class="jy-console-tabs" role="tablist" aria-label="多功能控制台页签">
           <button type="button" class="jy-console-tab" role="tab" data-console-tab="music" aria-selected="true">随身广播</button>
           <button type="button" class="jy-console-tab" role="tab" data-console-tab="dlc" aria-selected="false">模块/灵枢</button>
@@ -1317,6 +1319,10 @@
     renderDlcPanel();
     probeWorldbookDlc(true);
 
+    player.querySelector('[data-book-launch]').onclick = () => {
+      setCollapsed(true);
+      appWindow.__jyStatusEngineV1?.openLatest?.();
+    };
     player.addEventListener('click', event => {
       const ambBtn = event.target.closest('[data-ambient]');
       if (ambBtn) {

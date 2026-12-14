@@ -124,7 +124,29 @@
       [data-jy-dialogue-bubble] { max-width:calc(100% - 76px); padding:9px 11px; }
     }
   `;
+  style.textContent += `
+    #chat [data-jy-dialogue-row]{align-items:flex-start;gap:12px;margin:1.25em 0}
+    #chat [data-jy-dialogue-avatar]{width:48px;height:48px;flex:0 0 48px;border-radius:50%;overflow:hidden}
+    #chat [data-jy-dialogue-avatar] img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
+    #chat [data-jy-dialogue-bubble]{background:transparent!important;color:inherit!important;box-shadow:none;border:0;padding:0;line-height:1.85;max-width:calc(100% - 60px)}
+    #chat [data-jy-dialogue-name]{font-weight:600;font-size:.88em;margin-bottom:3px;color:inherit;opacity:.8}
+    html[data-jy-reading=raw] #chat [data-jy-dialogue-source]{display:inline!important}
+    html[data-jy-reading=raw] #chat [data-jy-dialogue-render],html[data-jy-photo=no] #chat [data-jy-scene],html[data-jy-avatar=no] #chat [data-jy-dialogue-avatar],#chat [data-jy-repeat=true]{display:none!important}
+    html[data-jy-motion=no] #chat :is([data-jy-dialogue-row],[data-jy-scene],[data-jy-dialogue-avatar]){animation:none!important;transition:none!important;transform:none!important}
+  `;
   doc.head.append(style);
+  function readingPrefs() {
+    const d = doc.documentElement.dataset;
+    try {
+      const pref = key => host.localStorage.getItem('jy-cinema:'+key);
+      d.jyReading = pref('reading') || 'cinema';
+      d.jyPhoto = d.jyReading === 'cinema' ? pref('photo') || 'yes' : 'no';
+      d.jyAvatar = d.jyReading === 'cinema' ? pref('avatar') || 'yes' : 'no';
+      d.jyMotion = host.matchMedia?.('(prefers-reduced-motion:reduce)')?.matches ? 'no' : pref('motion') || 'yes';
+    } catch (_) {}
+  }
+  readingPrefs();
+  host.addEventListener('jy-reading-changed',readingPrefs);
 
   function syncTheme() {
     let theme = '';
@@ -375,12 +397,17 @@
       for (const figure of scenery) if (!figure.isConnected) scenery.delete(figure);
       const stream = host.SillyTavern?.getContext()?.streamingProcessor;
       const streamingId = stream && !stream.isFinished && !stream.isStopped ? String(stream.messageId) : null;
+      let previousScene = '';
       doc.querySelectorAll('#chat .mes[is_user="false"] .mes_text').forEach(body => {
         const message = body.closest('.mes');
         // Each stream update can replace the message DOM, even after the prose tag closes.
         if (streamingId !== null && message.getAttribute('mesid') === streamingId) return;
         const state = messageState(message);
         decorateScene(body, state);
+        const still = body.querySelector(':scope > [data-jy-scene]');
+        const scene = still ? [state?.世界?.日期,still.dataset.jyScene,still.dataset.jyMood].join('|') : '';
+        if (still) still.dataset.jyRepeat = String(scene === previousScene);
+        previousScene = scene;
         const names = playerNames(state);
         // Only ordinary prose paragraphs; no descent into another extension's panel.
         body.querySelectorAll(':scope > p, :scope > content > p, :scope > main > p').forEach(p => decorate(p, names));
@@ -414,6 +441,8 @@
     host.removeEventListener(AVATAR_EVENT, schedule);
     host.removeEventListener(THEME_EVENT, syncTheme);
     host.removeEventListener('storage', storageChanged);
+    host.removeEventListener('jy-reading-changed',readingPrefs);
+    for (const key of ['jyReading','jyAvatar','jyPhoto','jyMotion']) delete doc.documentElement.dataset[key];
     doc.removeEventListener('click', onAvatarClick);
     window.removeEventListener('pagehide', destroy);
     for (const [p, source] of mounted) {
