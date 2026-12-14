@@ -28,6 +28,10 @@ async function run() {
  assert.equal(b.querySelector('[onerror]'),null);
  assert.equal(b.defaultView.getComputedStyle(b.querySelector('.jy-thought')).display,'none');
  assert.match(b.querySelector('.jy-panels').textContent,/开学典礼/);
+ assert.match(b.querySelector('.book-now button').textContent,/苏晚棠/);
+ b.querySelector('.book-now button').click();
+ assert.equal(b.querySelector('.jy-status').dataset.page,'people');
+ assert.equal(b.querySelector('.book-now').hidden,true);
  b.querySelector('[data-to=idcard]').click();
  assert.match(b.querySelector('.book-growth').parentElement.textContent,/港币　0.00/);
  assert.match(b.querySelector('[data-tab-panel=idcard]').textContent,/摄影 · 熟练/);

@@ -4110,6 +4110,11 @@
       .book-prefs select{border:1px solid #8885;border-radius:6px}
       .book-prefs label{display:flex;align-items:center;gap:4px;min-height:40px}
       .book-growth{padding:14px 16px;line-height:2;font-size:15px;border-bottom:1px solid #8884}
+      .book-now img{display:block;width:100%;aspect-ratio:2.5;object-fit:cover;border-radius:8px;margin-bottom:12px}
+      .book-now strong{display:block;font:600 20px/1.6 "Songti SC",serif;margin-bottom:8px}
+      .book-now button{display:block;width:100%;border:0;border-block-start:1px solid #8884;cursor:pointer;background:transparent;color:inherit;text-align:left;min-height:48px;padding:10px 0;font:inherit}
+      .book-now button b{color:var(--book);margin-right:12px}
+      .jy-status[data-page=now] [data-tab-panel=people]{display:none!important}
       .book-growth:empty,.jy-status .jy-tabs,.jy-status .jy-foot,.jy-status .jy-scene-tools .jy-map-button{display:none!important}
       .jy-status .jy-head{padding:16px!important}
       .jy-status .jy-person{box-shadow:none!important;border-radius:7px!important}
@@ -4168,8 +4173,16 @@
       root.querySelector('[data-people-empty]').textContent = '暂无主要角色在场';
     }
     const now = doc.createElement('section');
-    now.className = 'book-growth';
-    const summary = doc.createElement('div');
+    now.className = 'book-growth book-now';
+    const photo = win.frameElement?.closest('.mes')?.querySelector('[data-jy-scene] img');
+    if (photo?.naturalWidth && preference('photo','yes') === 'yes' && preference('reading','cinema') === 'cinema') {
+      const still = doc.createElement('img');
+      still.alt = stat.世界.当前位置 || '';
+      still.onerror = () => still.remove();
+      still.src = photo.currentSrc || photo.src;
+      now.append(still);
+    }
+    const summary = doc.createElement('strong');
     summary.textContent = [stat.剧情?.当前事件,stat.剧情?.校园活动].filter(v=>v && v!=='无').join(' · ') || '校园日常';
     now.append(summary);
     for (const item of (stat.校园?.有效公告 || []).slice(-3)) {
@@ -4177,12 +4190,27 @@
       headline.textContent = '公告　' + item.标题;
       now.append(headline);
     }
+    for (const card of root.querySelectorAll('.jy-person[data-present=true]:not([hidden])')) {
+      const name = card.querySelector('.jy-name')?.textContent.trim();
+      if (!name || !stat[name]) continue;
+      const row = doc.createElement('button');
+      const label = doc.createElement('b');
+      label.textContent = name;
+      row.append(label, stat[name].动作 || '在场', '　›');
+      row.onclick = () => {
+        visit('people');
+        card.scrollIntoView?.({block:'nearest'});
+        card.querySelector('button')?.focus({preventScroll:true});
+      };
+      now.append(row);
+    }
     root.querySelector('.jy-panels').prepend(now);
     function visit(page) {
       if (page === 'map') { root.querySelector('[data-action=open-map]').click(); return; }
       const campus = ['forum','calendar','quests'].includes(page);
       header.querySelector('[data-life]').hidden = !campus;
       for (const b of header.querySelectorAll('[data-to]')) b.setAttribute('aria-pressed',String(b.dataset.to === (campus && !b.closest('[data-life]') ? 'forum' : page)));
+      root.dataset.page = page;
       now.hidden = page !== 'now';
       root.querySelector('[data-tab-target="'+(page==='now'?'people':page)+'"]').click();
       root.querySelector('[data-people-filter="'+(page==='people' && full?'all':'present')+'"]').click();
