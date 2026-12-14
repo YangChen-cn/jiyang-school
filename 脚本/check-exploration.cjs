@@ -261,6 +261,16 @@ async function checkOpeningArchives() {
    assert.equal(field('灵潮节奏').value, '慢热');
    assert.equal(w.localStorage.length, 2);
 
+   field('姓名').value='未完成草稿';
+   field('姓名').dispatchEvent(new w.Event('input',{bubbles:true}));
+   assert.equal(w.sessionStorage.length,1);
+   get('main').innerHTML = openingHtml;
+   w.__jiyangOpeningSetupControllerV7.bind();
+   assert.equal(get('[data-action=resume-form]').hidden,false);
+   click('resume-form');
+   assert.equal(field('姓名').value,'未完成草稿');
+   click('clear');
+   assert.equal(w.sessionStorage.length,0);
    // Remount the actual opening in a new chat. The archive belongs to the site, independent of either form.
    get('main').innerHTML = openingHtml;
    w.__jiyangOpeningSetupControllerV7.bind();

@@ -852,6 +852,67 @@
     panel.querySelector('[data-action="delete-archive"]').disabled = !entries.length;
   }
 
+  function captureForm(root, name) {
+    var fields = Object.fromEntries(fieldElements(root).map(function (field) {
+      return [field.dataset.field, field.value];
+    }));
+    var savedAt = Date.now();
+    return {
+      name: name.slice(0, 60), savedAt: savedAt, fields: fields,
+      campus: getCampus(root),
+      mode: getMode(root), greeting: getGreetingIndex(root),
+      dlc: isDlcEnabled(root),
+      story: root.querySelector('[data-custom-opening]').value,
+      action: root.querySelector('[data-opening-action]').value
+    };
+  }
+
+  function restoreForm(root, selected) {
+    root.__jyUserEditing = true;
+    closePreview(root);
+    fieldElements(root).forEach(function (field) {
+      var value = selected.fields[field.dataset.field];
+      field.value = typeof value === 'string' ? value : (DEFAULT_FIELDS[field.dataset.field] || '');
+    });
+    var loadedCampus = CAMPUS_META[selected.campus] ? selected.campus : DEFAULT_CAMPUS;
+    setCampus(root, loadedCampus, { keepFields: true, enterForm: true, animate: true });
+    setMode(root, selected.mode === 'custom' ? 'custom' : 'preset');
+    var greeting = selected.greeting;
+    var validGreeting = Number.isInteger(greeting) && greeting >= 1 && greeting < GREETING_NAMES.length ? greeting : 1;
+    setGreetingIndex(root, validGreeting);
+    setDlcEnabled(root, loadedCampus === '暨阳中学' && (Boolean(selected.dlc) || (selected.mode !== 'custom' && validGreeting === 9)));
+    root.querySelector('[data-custom-opening]').value = typeof selected.story === 'string' ? selected.story : '';
+    root.querySelector('[data-opening-action]').value = typeof selected.action === 'string' ? selected.action : '';
+    updateIdPreview(root);
+    updateDlcHint(root);
+  }
+
+  function formDraft(root, operation) {
+    try {
+      const chat = window.top.SillyTavern?.getContext?.()?.getCurrentChatId?.();
+      if (!chat) return;
+      const key = ARCHIVE_PREFIX + 'draft:' + chat;
+      const store = window.top.sessionStorage;
+      const button = root.querySelector('[data-action="resume-form"]');
+      if (operation === 'mount') {
+        root.__jyDraftKey = key;
+        button.hidden = !readArchive(store, key);
+        return;
+      }
+      if (key !== root.__jyDraftKey) return;
+      if (operation === 'save') {
+        store.setItem(key, JSON.stringify(captureForm(root, '建档草稿')));
+      } else if (operation === 'restore') {
+        const draft = readArchive(store, key);
+        if (draft) {
+          restoreForm(root, draft);
+          showSheet(root, 'profile');
+        }
+      } else if (operation === 'clear') store.removeItem(key);
+      button.hidden = true;
+    } catch (_) { /* Session storage can be disabled by the browser. */ }
+  }
+
   function archiveAction(root, panel, action) {
     var status = panel.querySelector('[data-archive-status]');
     var select = panel.querySelector('[data-archive-select]');
@@ -870,18 +931,8 @@
           status.dataset.error = 'true';
           return;
         }
-        var fields = Object.fromEntries(fieldElements(root).map(function (field) {
-          return [field.dataset.field, field.value];
-        }));
-        var savedAt = Date.now();
-        var record = {
-          name: name.slice(0, 60), savedAt: savedAt, fields: fields,
-          campus: getCampus(root),
-          mode: getMode(root), greeting: getGreetingIndex(root),
-          dlc: isDlcEnabled(root),
-          story: root.querySelector('[data-custom-opening]').value,
-          action: root.querySelector('[data-opening-action]').value
-        };
+        var record = captureForm(root, name);
+        var savedAt = record.savedAt;
         key = ARCHIVE_PREFIX + savedAt + '-' + window.crypto.getRandomValues(new Uint32Array(2)).join('-');
         storage.setItem(key, JSON.stringify(record));
         nameInput.value = '';
@@ -892,23 +943,7 @@
           status.textContent = '这份档案已不可用。';
           status.dataset.error = 'true';
         } else if (action === 'load-archive') {
-          root.__jyUserEditing = true;
-          closePreview(root);
-          fieldElements(root).forEach(function (field) {
-            var value = selected.fields[field.dataset.field];
-            field.value = typeof value === 'string' ? value : (DEFAULT_FIELDS[field.dataset.field] || '');
-          });
-          var loadedCampus = CAMPUS_META[selected.campus] ? selected.campus : DEFAULT_CAMPUS;
-          setCampus(root, loadedCampus, { keepFields: true, enterForm: true, animate: true });
-          setMode(root, selected.mode === 'custom' ? 'custom' : 'preset');
-          var greeting = selected.greeting;
-          var validGreeting = Number.isInteger(greeting) && greeting >= 1 && greeting < GREETING_NAMES.length ? greeting : 1;
-          setGreetingIndex(root, validGreeting);
-          setDlcEnabled(root, loadedCampus === '暨阳中学' && (Boolean(selected.dlc) || (selected.mode !== 'custom' && validGreeting === 9)));
-          root.querySelector('[data-custom-opening]').value = typeof selected.story === 'string' ? selected.story : '';
-          root.querySelector('[data-opening-action]').value = typeof selected.action === 'string' ? selected.action : '';
-          updateIdPreview(root);
-          updateDlcHint(root);
+          restoreForm(root, selected);
           status.textContent = '已填入「' + selected.name + '」，可继续编辑。';
         } else if (window.top.confirm('删除本地档案「' + selected.name + '」？')) {
           storage.removeItem(key);
@@ -1831,6 +1866,7 @@
         if (!sent) throw new Error('酒馆未把开局动作加入聊天。请检查发送状态或模型连接后重试。');
       }
 
+      formDraft(root, 'clear');
       if (WRITE_LEGACY_WORLDBOOK) {
         try { await legacySaveWorldbook(worldbookProfile(formData)); } catch (error) { console.warn('[暨阳开局] 旧版世界书写入失败', error); }
       }
@@ -1887,6 +1923,7 @@
     if (submitting) { event.preventDefault(); return; }
     var request = (root.__jyPreviewRequest || 0) + 1;
     root.__jyPreviewRequest = request;
+    if (action === 'resume-form') return formDraft(root, 'restore');
     if (action === 'select-campus') {
       event.preventDefault();
       root.__jyUserEditing = true;
@@ -1953,6 +1990,7 @@
       updateDlcHint(root);
       editor.focus();
     } else if (action === 'clear') {
+      formDraft(root, 'clear');
       event.preventDefault();
       root.__jyUserEditing = true;
       var activeMeta = CAMPUS_META[getCampus(root)] || CAMPUS_META[DEFAULT_CAMPUS];
@@ -1994,8 +2032,15 @@
     if (root.__jyOpeningBoundV7) return;
     root.__jyOpeningBoundV7 = true;
     activeRoot = root;
+    formDraft(root, 'mount');
     showSheet(root,"scene");
-    var onClick = function (event) { handleClick(root, event); };
+    var onClick = function (event) {
+      var action = event.target.closest?.('[data-action]')?.dataset.action;
+      handleClick(root, event);
+      if (!submitting && ['select-mode','select-greeting','apply-template','rewrite-preview','load-archive'].includes(action)) {
+        formDraft(root, 'save');
+      }
+    };
     var onSubmit = function (event) { handleSubmit(root, event); };
     var onKeydown = function (event) {
       if (event.key !== 'Escape') return;
@@ -2011,6 +2056,7 @@
     archives?.addEventListener('toggle', refreshArchives);
     var markEditing = function (event) {
       if (!event.target.closest('[data-opening-archives]')) {
+        formDraft(root, 'save');
         root.__jyUserEditing = true;
         updateIdPreview(root);
         updateDlcHint(root);
@@ -2025,6 +2071,7 @@
         toast(root, '已关闭修仙 DLC，并从「云清晏」切回「开学第一天」开场。', 'info');
       }
       updateDlcHint(root);
+      formDraft(root, 'save');
     };
     var onAvatarChanged = function () {
       updateIdPreview(root);
