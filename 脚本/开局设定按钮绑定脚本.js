@@ -1039,7 +1039,7 @@
 
   function parseLetter(text) {
     var data = { 当前舞台: DEFAULT_CAMPUS, 灵根资质: '', 体质: '', 灵潮节奏: '慢热' };
-    var labels = ['姓名', '年龄', '性别或称谓', '班级或身份', '外貌', '性格', '擅长与学业', '家庭背景', '重要物品', '开局心事', '当前舞台', '当前开场', '开始年份', '修仙DLC', '灵潮节奏', '开场日期', '开场地点', '开场时段', '自定义开局', '开局行动'].concat(Object.keys(OPENING_CULTIVATION_DEFAULTS));
+    var labels = ['姓名', '年龄', '性别或称谓', '班级或身份', '外貌', '性格', '擅长与学业', '家庭背景', '重要物品', '开局心事', '当前舞台', '当前开场', '开始年份', '技能成长', '起始技能', '人民币', '港币', '修仙DLC', '灵潮节奏', '开场日期', '开场地点', '开场时段', '自定义开局', '开局行动'].concat(Object.keys(OPENING_CULTIVATION_DEFAULTS));
     var stop = labels.concat(['连续性优先级']).join('|');
     var source = String(text || '');
     labels.forEach(function (label) {
@@ -1119,6 +1119,47 @@
   function sceneHeading(data) {
     var scene = customScene(data);
     return [scene.date, scene.time, scene.location].filter(Boolean).join(' · ');
+  }
+
+  function growthFields(data) {
+    const raw = key => data[key] && data[key] !== '未设定' ? data[key].trim() : '';
+    const growth = {};
+    if (raw('技能成长') === '开启' || raw('起始技能')) {
+      growth.技能 = {};
+      for (const line of raw('起始技能').split(/[,，、；;\n]/).filter(x => x.trim())) {
+        const pair = line.trim().match(/^([\p{L}\p{N} ·_-]{1,24})[：:]\s*(初步|熟练|大成|大师)$/u);
+        if (!pair || pair[1].trim() in growth.技能) throw Error('技能请按「摄影：熟练」填写，每项只填一次。');
+        growth.技能[pair[1].trim()] = pair[2];
+      }
+    }
+    for (const key of ['人民币','港币']) {
+      const value = raw(key);
+      if (!value) continue;
+      if (!/^\d{1,12}(\.\d{1,2})?$/.test(value)) throw Error(key + '请填写非负金额，最多两位小数。');
+      (growth.钱包 ??= {})[key] = Number(value);
+    }
+    return growth;
+  }
+
+  function showSheet(root, page) {
+    const form = root.querySelector('form');
+    if (page === 'review') {
+      const data = readForm(root);
+      try { growthFields(data); } catch (err) { toast(root,err.message,'error'); return; }
+      const custom = getMode(root) === 'custom';
+      const index = getGreetingIndex(root);
+      const scene = custom ? [sceneHeading(data),readText(root,'[data-custom-opening]')].join(' ') : GREETING_NAMES[index] + ' · ' + GREETING_SCENES[index].location;
+      const lines = [getCampus(root) + '　' + scene, isDlcEnabled(root) ? '灵气复苏已选' : '校园日常', ''];
+      for (const [key,value] of Object.entries(data)) {
+        if (value === '未设定' || (!custom && key.startsWith('开场')) ||
+          (!isDlcEnabled(root) && (key in OPENING_CULTIVATION_DEFAULTS || key === '灵潮节奏'))) continue;
+        lines.push(key + '　' + value);
+      }
+      lines.push('',readText(root,'[data-opening-action]') || '等待第一幕','',chatLetter() ? '更新首楼与已有档案。' : '确认后同步舞台世界书，写入首楼并发送开局档案。');
+      root.querySelector('[data-review]').textContent = lines.join('\n');
+    }
+    form.dataset.pageNow = page;
+    for (const btn of form.querySelectorAll('.jy-steps button')) btn.setAttribute('aria-current',btn.dataset.page === page ? 'step' : 'false');
   }
 
   function buildMvuPatches(formData, mode, scene, options) {
@@ -1380,6 +1421,9 @@
     next.stat_data.主角 = Object.assign({
       姓名: '', 年龄: '', 出生日期: '', 性别: '', 班级: '', 当前位置: '', 外貌: '', 性格: '', 擅长与学业: '', 家庭背景: '', 重要物品: []
     }, next.stat_data.主角 || {});
+    delete next.stat_data.主角.技能;
+    delete next.stat_data.主角.钱包;
+    Object.assign(next.stat_data.主角, growthFields(formData));
     var ensureCampusChars = function (activeNames, inactiveNames) {
       activeNames.forEach(function (name) {
         var existing = next.stat_data[name] && typeof next.stat_data[name] === 'object' ? next.stat_data[name] : {};
@@ -1533,6 +1577,9 @@
     lines.push('当前舞台: ' + activeCampus);
     lines.push('当前开场: ' + selectedGreeting);
     lines.push('开始年份: ' + data['开始年份']);
+    for (const key of ['技能成长','起始技能','人民币','港币']) {
+      if (data[key] && data[key] !== '未设定') lines.push(key + ': ' + data[key]);
+    }
     lines.push('修仙DLC: ' + (enableDlc ? '开启（已于开局启封灵气复苏）' : '关闭（纯校园日常）'));
     if (enableDlc) {
       Object.keys(OPENING_CULTIVATION_DEFAULTS).forEach(function (key) {
@@ -1836,6 +1883,8 @@
 
   // ---------- 事件 ----------
   async function handleClick(root, event) {
+    const page = event.target.closest?.('[data-page]')?.dataset.page;
+    if (page && !submitting) { showSheet(root,page); return; }
     var target = event.target && event.target.closest ? event.target.closest('[data-action]') : null;
     if (!target || !root.contains(target)) return;
     var action = target.getAttribute('data-action');
@@ -1846,6 +1895,7 @@
       event.preventDefault();
       root.__jyUserEditing = true;
       closePreview(root);
+      showSheet(root,'scene');
       setCampus(root, target.getAttribute('data-campus-choice'), { enterForm: true, animate: true });
     } else if (action === 'back-portal') {
       event.preventDefault();
@@ -1896,7 +1946,7 @@
         var scene = GREETING_SCENES[getGreetingIndex(root)];
         editor.value = readText(root, '[data-preview-content]');
         fillForm(root, {
-          '开场日期': scene.date.replace(/^2020/, /^\d{4}$/.test(data['开始年份']) ? data['开始年份'] : '2020').replaceAll('/', '-'),
+          '开场日期': scene.date.replace(/^\d{4}/, /^\d{4}$/.test(data['开始年份']) ? data['开始年份'] : CAMPUS_META[getCampus(root)].defaultYear).replaceAll('/', '-'),
           '开场时段': scene.time,
           '开场地点': scene.location
         });
@@ -1925,11 +1975,13 @@
     } else if (action === 'close-preview' || action === 'use-preview') {
       event.preventDefault();
       closePreview(root);
+      if (action === 'use-preview') { showSheet(root,'profile'); return; }
       var selected = root.querySelector('[data-action="select-greeting"][data-selected="true"]');
       if (selected) selected.focus();
     } else if (action === 'reset-opening') {
       event.preventDefault();
       resetToEditing(root);
+      showSheet(root,"profile");
       updateIdPreview(root);
     }
   }
@@ -1938,6 +1990,7 @@
     if (!event.target || !root.contains(event.target)) return;
     event.preventDefault();
     event.stopPropagation();
+    if (event.target.dataset.pageNow !== 'review') return showSheet(root,'review');
     submitOpening(root);
   }
 
@@ -1945,6 +1998,7 @@
     if (root.__jyOpeningBoundV7) return;
     root.__jyOpeningBoundV7 = true;
     activeRoot = root;
+    showSheet(root,"scene");
     var onClick = function (event) { handleClick(root, event); };
     var onSubmit = function (event) { handleSubmit(root, event); };
     var onKeydown = function (event) {

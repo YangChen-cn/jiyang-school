@@ -314,16 +314,22 @@ async function checkOpeningArchives() {
    get('[data-opening-action]').value = '递过一叠新课本并示意旁边的空位。';
    let dlcEvents = 0;
    w.addEventListener('jy-aura-dlc-changed', () => { dlcEvents++; });
+   field('起始技能').value='摄影：熟练';
+   field('港币').value='0';
    const fullWorldbook = mockWorldbook;
    mockWorldbook = fullWorldbook.filter(e => e.name !== '云清晏_基础信息');
+   get('[data-page="review"]').click();
    click('confirm');
    await new Promise(r => w.setTimeout(r, 40));
    assert.equal(writes, 0, '缺失必需 DLC 条目时不提交首楼');
    assert.match(d.body.textContent, /当前世界书缺少修仙条目/);
    mockWorldbook = fullWorldbook;
+   get('[data-page="review"]').click();
    click('confirm');
    await new Promise(r => w.setTimeout(r, 250));
    assert.equal(writes, 1);
+   assert.equal(savedFloorZero.stat_data.主角.技能.摄影,'熟练');
+   assert.equal(savedFloorZero.stat_data.主角.钱包.港币,0);
    assert.equal(dlcEvents > 0, true);
    assert.match(sentLetter, /当前开场: 云清晏[\s\S]*修仙DLC: 开启/);
    assert.match(sentLetter, /灵根资质: 水灵根\n体质: 寒潭灵体\n灵潮节奏: 紧凑/);
@@ -363,6 +369,7 @@ async function checkOpeningArchives() {
    await new Promise(r => w.setTimeout(r, 40));
    click('rewrite-preview');
    assert.match(get('[data-custom-opening]').value, /云清晏。请多指教/);
+   get('[data-page="review"]').click();
    click('confirm');
    await new Promise(r => w.setTimeout(r, 40));
    assert.equal(writes, 2);
@@ -374,6 +381,7 @@ async function checkOpeningArchives() {
    field('开场日期').value = '2022-06-30';
    field('开场日期').dispatchEvent(new w.Event('input', { bubbles: true }));
    assert.match(get('[data-opening-dlc-hint]').textContent, /高三自适应120日线.*第 121 日起百宗出山/);
+   get('[data-page="review"]').click();
    click('confirm');
    await new Promise(r => w.setTimeout(r, 40));
    assert.equal(writes, 3);
@@ -401,6 +409,7 @@ async function checkOpeningArchives() {
    get('[data-action="select-greeting"][data-greeting="12"]').click();
    await new Promise(r => w.setTimeout(r, 40));
    get('[data-action="close-preview"]').click();
+   get('[data-page="review"]').click();
    click('confirm');
    await new Promise(r => w.setTimeout(r, 250));
    assert.equal(writes, 4);
