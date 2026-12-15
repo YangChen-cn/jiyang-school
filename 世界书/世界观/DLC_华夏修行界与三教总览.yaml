@@ -1,4 +1,4 @@
-<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true) { _%>
+<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>
 [DLC｜华夏修行界与三教总览]
 三教并流与仙道诸途:
   里世界以「道、佛、儒」三教正统与上古杂流立世，表层守现代法治：

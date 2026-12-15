@@ -1,4 +1,4 @@
-<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true) { _%>
+<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>
 [DLC｜世家_申城天星钟氏]
 宗族渊源:
   魔都隐世四大门庭之一，承上古道门**太乙星算、奇门遁甲与空间阵法**一脉。表面执掌沪上顶级安保、精密测绘与老洋房私人艺术基金「静安古钟阁」，暗中与苏氏互为制衡盟友。

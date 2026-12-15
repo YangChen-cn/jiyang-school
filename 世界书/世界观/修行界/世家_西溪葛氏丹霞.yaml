@@ -1,4 +1,4 @@
-<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true) { _%>
+<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>
 [DLC｜世家_西溪葛氏丹霞]
 宗族渊源:
   道门正统**丹鼎仙宗支脉**，祖承东晋丹道祖师葛洪（抱朴子）炼丹服食余绪。门庭隐在杭城西溪烟水深处，以大型生态秘园与非遗古方药庄掩人耳目，实则整片湿地下伏一座「抱朴丹霞小洞天」。

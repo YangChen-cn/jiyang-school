@@ -1,4 +1,4 @@
-<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true) { _%>
+<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>
 [DLC｜仙宗_终南山楼观台]
 宗门渊源:
   秦岭终南深处，道门相传**老子说经传道之「天下第一福地」**，亦为全真内丹清修派与隐士高人之总归处。千百年来山林幽深，纵逢改朝换代亦少受惊扰。

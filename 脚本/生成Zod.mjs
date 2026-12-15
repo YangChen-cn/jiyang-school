@@ -55,7 +55,7 @@ for (const [file, name] of [
   fs.writeFileSync(target, text.replace(marker, () => '  // DLC_PROGRESS_BEGIN\n' + body + '\n  // DLC_PROGRESS_END'));
 }
 
-const campusHelpers = ['校园时间.js', '校园消息.js', '个人成长.js', '灵潮进度.js']
+const campusHelpers = ['校园时间.js', '校园消息.js', '个人成长.js', '灵潮进度.js', '修行隔离.js']
   .map(file => fs.readFileSync(path.join(here, file), 'utf8').trimEnd()).join('\n\n');
 const relationship = fs.readFileSync(path.join(here, '关系节奏.js'), 'utf8').trimEnd();
 const periods = JSON.parse(fs.readFileSync(path.join(root, '数据/学期.json'), 'utf8'));
@@ -94,6 +94,7 @@ const out = [
   '  eventOn(Mvu.events.VARIABLE_UPDATE_ENDED, (variables, before) => {',
   '    let settings;',
   "    try { settings = getVariables({ type: 'chat' })?.jy_daily_affection_cap; } catch (_) {}",
+  '    preserveCultivation(variables?.stat_data, before?.stat_data);',
   '    settlePlayerGrowth(variables?.stat_data?.主角, before?.stat_data?.主角);',
   '    limitRelationshipGains(variables?.stat_data, before?.stat_data, settings);',
   '  });',
@@ -116,7 +117,7 @@ const out = [
   '    delete state?.剧情?.上次焦点角色;',
   '    const period = jiyang ? campusPeriod(periodDates, state?.世界?.日期, campusYear(state?.世界?.起始年份), state?.剧情?.学期) : hku ? campusPeriod(hkuPeriodDates, state?.世界?.日期, campusYear(state?.世界?.起始年份), state?.剧情?.学期) : null;',
   '    if (period && state?.剧情) state.剧情.学期 = period.id;',
-  '    if (state?.剧情?.灵气复苏?.已开启) {',
+  '    if (!hku && state?.剧情?.灵气复苏?.已开启 === true) {',
   '      const dlc = state.剧情.灵气复苏;',
   '      if (dlc.开启日期 || state.世界?.日期) dlc.阶段 = campusDlcProgress(dlc.开启日期, state.世界?.日期, state.世界?.起始年份, dlc.节奏).stage;',
   '    }',

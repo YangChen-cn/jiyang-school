@@ -1,4 +1,4 @@
-<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true) { _%>
+<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>
 <%_ {
 const relationshipStage = getvar('stat_data.谢昭宁.关系阶段', { defaults: '观风' });
 const stageCaps = { "试锋": 49, "折腰": 79, "同袍": 89, "执剑": 100 };

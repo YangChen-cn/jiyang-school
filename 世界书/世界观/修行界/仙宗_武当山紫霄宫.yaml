@@ -1,4 +1,4 @@
-<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true) { _%>
+<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>
 [DLC｜仙宗_武当山紫霄宫]
 宗门渊源:
   鄂西武当七十二峰之巅、真武大帝护法道场，奉行华夏修行界独树一帜的**「先以武入道、终返先天太极」**大道真传，在世俗与里世界均享有泰山北斗之尊位。

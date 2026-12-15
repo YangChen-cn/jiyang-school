@@ -1,4 +1,4 @@
-<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true) { _%>
+<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>
 [DLC｜世家_钱塘谢氏剑庐]
 宗族渊源:
   盘踞钱塘潮畔近千年的**儒道兼修剑道世家**，祖上乃南宋护驾渡江的儒修剑仙一脉，外示江南清望门庭、学术基金与藏书大家，实为名动浙北的高门仙族。

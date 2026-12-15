@@ -1,4 +1,4 @@
-<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true) { _%>
+<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>
 [DLC｜仙宗_天目灵虚宫]
 宗门渊源:
   坐落浙西天目山苍崖古杉间的**道门净明忠孝道大宗**，不彻底隔绝人间香火，历代既修内丹真功亦奉家国济世大义，乃是近代最早与官方达成高层契约的名山大派。

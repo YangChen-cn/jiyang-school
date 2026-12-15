@@ -1319,6 +1319,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.equal((catalogOn.match(/姓名: 云清晏/g)??[]).length,1);
  for (const [name,entry] of dlcEntries) {
    assert.ok(entry, '卡内缺 DLC 条目 ' + name);
+   assert.equal(render(entry.content,{...enabled,'stat_data.世界.当前校区':'香港大学'}).trim(),'',name+' 港大串线');
    assert.equal(entry.enabled,false);
    assert.equal(render(entry.content).trim(),'',name + ' 在无 DLC 的聊天应为空');
    assert.equal(render(entry.content,{'stat_data.剧情.灵气复苏.已开启':false}).trim(),'',name + ' 在封缄的聊天应为空');
@@ -1390,6 +1391,10 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.equal(schemaBox.schema.parse({校园:forumCampus}).校园.动态流[1].渠道,'修士风闻');
  const snapshotTpl=read('世界书/变量/变量列表.txt');
  const forumSnapshot=(active)=>render(snapshotTpl,{stat_data:{校园:forumCampus,剧情:{灵气复苏:{已开启:active}}}});
+ const staleHku={世界:{当前校区:'香港大学'},剧情:{灵气复苏:{已开启:true}},主角:{修行:{境界:'筑基'}},云清晏:{是否在场:true},校园:forumCampus};
+ assert.doesNotMatch(render(snapshotTpl,{stat_data:staleHku}),/修行|灵气复苏|山顶青光|云清晏/);
+ assert.equal(staleHku.主角.修行.境界,'筑基');
+ assert.equal(render(updateRulesTpl,{...enabled,'stat_data.世界.当前校区':'香港大学'}),rulesHku);
  assert.match(forumSnapshot(true),/山顶青光/);
  assert.doesNotMatch(forumSnapshot(false),/山顶青光/);
  assert.match(forumSnapshot(false),/暑假自习/);
@@ -1403,6 +1408,23 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.equal(plainParsed.苏晚棠.当前境界,undefined);
  assert.equal(plainParsed.苏晚棠.灵根,undefined);
  const dlcSave={世界:{日期:'2020-10-18'},剧情:{灵气复苏:{已开启:true,开启日期:'2020-09-03',阶段:'旧值'}},主角:{修行:{境界:'筑基初期',灵气感应:35,功法与秘术:['太微引气篇']}},苏晚棠:{好感度:35,当前境界:'炼气二层',灵根:'先天沧溟水脉'},云清晏:{已入班:true,是否在场:true,好感度:22,关系阶段:'问道',当前境界:'炼气大圆满（轮回重修）'},谢昭宁:{是否在场:true,好感度:18,关系阶段:'观风',当前境界:'筑基中期'}};
+ const sealedSave=structuredClone(dlcSave);
+ sealedSave.剧情.灵气复苏.已开启=false;
+ const leaked=structuredClone(dlcSave);
+ leaked.苏晚棠.好感度++;
+ leaked.苏晚棠.当前境界='金丹';
+ leaked.主角.修行.境界='金丹';
+ leaked.云清晏.好感度=99;
+ callbackBox.pace({stat_data:leaked},{stat_data:sealedSave});
+ assert.equal(leaked.剧情.灵气复苏.已开启,false);
+ assert.equal(leaked.主角.修行.境界,'筑基初期');
+ assert.equal(leaked.云清晏.是否在场,false);
+ assert.equal(leaked.云清晏.好感度,22);
+ assert.equal(leaked.苏晚棠.当前境界,'炼气二层');
+ assert.equal(leaked.苏晚棠.好感度,36);
+ assert.equal(sealedSave.云清晏.是否在场,true);
+ sealedSave.剧情.灵气复苏.已开启='false';
+ assert.equal(schemaBox.schema.parse(sealedSave).剧情.灵气复苏.已开启,false);
  const dlcParsed=schemaBox.schema.parse(dlcSave);
  assert.equal(dlcParsed.云清晏.好感度,22);
  assert.equal(dlcParsed.谢昭宁.好感度,18);

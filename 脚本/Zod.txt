@@ -64,7 +64,7 @@ export const Schema = z.object({
     校园活动: z.string().prefault(''),
     学期: z.string().prefault(''),       // 高二上 | 高二下 | 暑假 | 高三上 | 高三下 | 已毕业
     当日好感增量: z.object({ 日期: z.string(), 已用: z.record(z.string(), z.number().int().min(0).max(100)) }).optional(),
-    灵气复苏: z.object({ 已开启: z.coerce.boolean(), 开启日期: z.string(), 阶段: z.string(), 节奏: z.string().optional() }).optional(),
+    灵气复苏: z.object({ 已开启: z.preprocess(v => v === true || v === 'true' || v === 1, z.boolean()), 开启日期: z.string(), 阶段: z.string(), 节奏: z.string().optional() }).optional(),
   }).prefault({}),
 
   校园: z.object({
@@ -476,6 +476,30 @@ function campusDlcProgress(originRaw, currentRaw, startYearRaw, paceRaw) {
     : `${pace} · ${totalDays}日线`;
   return { originDate, currentDate, dayNumber, stageIndex, stageName, stage: stageName, totalDays, s1, s2, s3, s4, isPostGradOrigin, pace, modeLabel };
 }
+
+// 模型写回只结算剧情。开关、起点与节奏归开局和控制台管理。
+function preserveCultivation(state, previous) {
+  if (!state || !previous) return;
+  function restore(target, source, key) {
+    if (!target) return;
+    if (source?.[key] === undefined) delete target[key];
+    else target[key] = JSON.parse(JSON.stringify(source[key]));
+  }
+  const config = previous.剧情?.灵气复苏;
+  if (config) state.剧情 ??= {};
+  restore(state.剧情, previous.剧情, '灵气复苏');
+  if (config?.已开启 === true && String(state.世界?.当前校区 || previous.世界?.当前校区).trim() !== '香港大学') return;
+
+  for (const name of ['云清晏','谢昭宁']) {
+    restore(state, previous, name);
+    if (state[name]) state[name].是否在场 = false;
+  }
+  if (previous.主角?.修行) state.主角 ??= {};
+  restore(state.主角, previous.主角, '修行');
+  for (const name of ['苏晚棠','温书语','沈若微','慕佳芊','陈芷汀','虞淑婉','许念安']) {
+    for (const key of ['当前境界','灵根']) restore(state[name], previous[name], key);
+  }
+}
 const relationshipMetrics = [
   ['苏晚棠', '好感度'],
   ['温书语', '好感度'],
@@ -569,6 +593,7 @@ $(async () => {
   eventOn(Mvu.events.VARIABLE_UPDATE_ENDED, (variables, before) => {
     let settings;
     try { settings = getVariables({ type: 'chat' })?.jy_daily_affection_cap; } catch (_) {}
+    preserveCultivation(variables?.stat_data, before?.stat_data);
     settlePlayerGrowth(variables?.stat_data?.主角, before?.stat_data?.主角);
     limitRelationshipGains(variables?.stat_data, before?.stat_data, settings);
   });
@@ -591,7 +616,7 @@ $(async () => {
     delete state?.剧情?.上次焦点角色;
     const period = jiyang ? campusPeriod(periodDates, state?.世界?.日期, campusYear(state?.世界?.起始年份), state?.剧情?.学期) : hku ? campusPeriod(hkuPeriodDates, state?.世界?.日期, campusYear(state?.世界?.起始年份), state?.剧情?.学期) : null;
     if (period && state?.剧情) state.剧情.学期 = period.id;
-    if (state?.剧情?.灵气复苏?.已开启) {
+    if (!hku && state?.剧情?.灵气复苏?.已开启 === true) {
       const dlc = state.剧情.灵气复苏;
       if (dlc.开启日期 || state.世界?.日期) dlc.阶段 = campusDlcProgress(dlc.开启日期, state.世界?.日期, state.世界?.起始年份, dlc.节奏).stage;
     }

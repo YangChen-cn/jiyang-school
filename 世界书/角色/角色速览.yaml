@@ -49,7 +49,7 @@
     开局身份: 暨阳中学校长
     备注: 克制利落的成熟御姐，已婚六年但婚姻名存实亡（丈夫性无能且出轨），没有孩子是隐秘遗憾。将全部精力投入工作填补空虚——铠甲般的克制之下藏着多年未被触碰的渴望。
 
-<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true) { _%>
+<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>
 <%_
   const _yRaw = Number(getvar('stat_data.世界.起始年份', { defaults: '' }));
   const _yBase = (Number.isInteger(_yRaw) && _yRaw >= 1000 && _yRaw <= 9900) ? _yRaw : 2020;

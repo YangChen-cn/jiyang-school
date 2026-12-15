@@ -3287,7 +3287,7 @@
     });
     const dlc = stat ? stat.剧情?.灵气复苏 : parseJsonVar(root.querySelector('[data-dlc-source]'));
     const cult = stat ? stat.主角?.修行 : parseJsonVar(root.querySelector('[data-cultivation-source]'));
-    const active = dlc?.已开启 === true;
+    const active = campus !== '香港大学' && dlc?.已开启 === true;
     root.dataset.dlcActive = String(active);
 
     const curDate = stat?.世界?.日期 || sceneValue(root.querySelector('.jy-date'));
@@ -4242,7 +4242,7 @@
         root.dataset.night = String(readTheme() === 'dark');
         root.querySelector('small').textContent = [world.日期,world.星期,world.时间段,world.天气].filter(Boolean).join(' · ');
         root.querySelector('b').textContent = world.当前位置 || '场景待定';
-        root.querySelector('main div').textContent = Object.keys(CHAR_THRESHOLDS).filter(k=>stat[k]?.是否在场 === true && (!['云清晏','谢昭宁'].includes(k) || stat.剧情?.灵气复苏?.已开启)).join('、');
+        root.querySelector('main div').textContent = Object.keys(CHAR_THRESHOLDS).filter(k=>stat[k]?.是否在场 === true && (!['云清晏','谢昭宁'].includes(k) || (world.当前校区 !== '香港大学' && stat.剧情?.灵气复苏?.已开启 === true))).join('、');
         if (open) openBook(root,win,id,stat);
       } catch (err) {
         root.querySelector('small').textContent = '本楼场记暂不可用，点手册重试';

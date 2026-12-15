@@ -1,4 +1,4 @@
-<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true) { _%>
+<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>
 [DLC｜仙宗_茅山上清宗]
 宗门渊源:
   江南道门至高祖庭之一，占大茅、中茅、小茅三峰**上清洞天福地**，上溯魏华存、陶弘景真传，乃道门**上清宗正统与符箓、灵宝禁制之渊薮**。

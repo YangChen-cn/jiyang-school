@@ -1,4 +1,4 @@
-<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true) { _%>
+<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>
 [DLC｜仙宗_天台赤城洞天]
 宗门渊源:
   位列华夏道教「三十六小洞天之第六洞天」的浙东祖庭级大宗，与天台山国清寺佛脉千年同山而治，亦与老鹰山**太微云岫宗**、四明山**赤水剑宗**并称昔日「浙东古宗三壁」。

@@ -1,4 +1,4 @@
-<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true) { _%>
+<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>
 <%_ {
 const relationshipStage = getvar('stat_data.云清晏.关系阶段', { defaults: '观澜' });
 const stageCaps = { "问道": 49, "动念": 79, "同参": 89, "道侣": 100 };

@@ -1,4 +1,4 @@
-<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true) { _%>
+<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>
 [DLC｜仙宗_四明赤水剑宗]
 宗门渊源:
   盘踞浙东四明山绝壁云瀑之后的**极道纯剑修仙宗**，昔年与天台赤城、老鹰山太微云岫并立浙东三壁，自唐末剑仙遗脉延续至今，门风傲骨铮铮、宁折不弯。

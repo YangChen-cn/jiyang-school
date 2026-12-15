@@ -1,4 +1,4 @@
-<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true) { _%>
+<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>
 [DLC｜仙宗_东海蓬莱与崇明归墟]
 地理枢纽与宗门渊源:
   魔都崇明东滩最深处，长江尾闾龙脉入海处隐有一座逢潮汐大落方才露角的**「崇明归墟海坛」**——它是连接神州内陆与东海海外**蓬莱、方丈、瀛洲三仙岛**的唯一已知潮汐门户。

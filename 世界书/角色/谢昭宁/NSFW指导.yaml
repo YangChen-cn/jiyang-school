@@ -1,4 +1,4 @@
-<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true) { _%>
+<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>
 <%_
 const present = v => v === true || v === 'true' || v === 1;
 if ((getvar('stat_data.剧情.当前nsfw', { defaults: false }) === true) && (getvar('stat_data.谢昭宁.NSFW', { defaults: false }) === true) && present(getvar('stat_data.谢昭宁.是否在场', { defaults: false }))) { _%>

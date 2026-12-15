@@ -1,4 +1,4 @@
-<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true) { _%>
+<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>
 [DLC｜仙宗_龙虎山天师府]
 宗门渊源:
   赣北龙虎山云台之上，**正一盟威大道万法祖庭**，张氏天师世袭正统道脉之所在，执华夏正统道门敕封与法度号令之尊位。

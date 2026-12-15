@@ -1,4 +1,4 @@
-<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true) { _%>
+<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>
 [DLC｜仙宗_南屏法华禅院]
 宗门渊源:
   杭城南屏古刹深后禁地之中，与前端喧闹香客彻底隔绝的**佛门天台宗止观苦禅一脉**，传承可溯至隋唐智者大师天台三大部真传，非寻常佛寺僧众，而是专修元神与大定的隐世佛宗。

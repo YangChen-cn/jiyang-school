@@ -1,4 +1,4 @@
-<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true) { _%>
+<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>
 [DLC｜世家_魔都苏氏水府]
 宗族渊源与骇人底蕴:
   魔都乃至全江南隐世修仙世家之巅，先祖乃上古得道海上水剑散仙。外显产业横跨沪上远洋航运、高新资本与外滩老楼，真核心却深藏于东海近海孤屿与浦江海底灵窍相连的**「沧溟水府」洞天**。

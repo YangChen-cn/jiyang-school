@@ -1,4 +1,4 @@
-<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true) { _%>
+<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>
 [DLC｜仙宗_西域昆仑祖脉]
 宗门渊源与至高神格:
   神州万山之宗、天下龙脉发源总枢所在。华夏南干龙余脉折返越地化为暨阳「越中潜龙·归元眼」，追根溯源皆系于西域巍巍昆仑。
