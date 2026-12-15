@@ -777,7 +777,7 @@
 
     const titleMain = enable ? '太虚启封 · 潜龙脉动' : '灵枢合匣 · 复归凡常';
     const titleSub = enable
-      ? `自 ${originDate} 始 · ${isGraduated ? '灵潮初生 · 随缘相逢' : '次日起可遇云清晏'}`
+      ? `自 ${originDate} 始 · ${isGraduated ? '灵潮初生 · 随缘相逢' : '班级日常中可遇云清晏'}`
       : '尘封世界线，静待他日重开';
     overlay.innerHTML = `
       <div class="jy-seal-backdrop"></div>
@@ -831,6 +831,7 @@
     const startYear = live.stat?.世界?.起始年份;
     const yearBase = /^\d{4}$/.test(String(startYear || '')) ? String(startYear) : '2020';
     const currentDate = live.stat?.世界?.日期 || (yearBase + '-09-01');
+    const pendingPace = live.chatId && live.chatId === dlcCache.chatId && dlc?.已开启 !== true ? dlcCache.pendingPace : null;
     const keptPace = (live.chatId && live.chatId === dlcCache.chatId && dlcCache.pace) ? normalizeDlcPace(dlcCache.pace) : '慢热';
     dlcCache = {
       chatId: live.chatId,
@@ -839,7 +840,8 @@
       originDate: dlc?.开启日期 || currentDate,
       currentDate,
       startYear,
-      pace: dlc?.节奏 ? normalizeDlcPace(dlc.节奏) : keptPace,
+      pendingPace,
+      pace: pendingPace || (dlc?.节奏 ? normalizeDlcPace(dlc.节奏) : keptPace),
       bookName,
     };
     renderDlcPanel();
@@ -921,7 +923,7 @@
       });
     } else {
       if (statusPill) statusPill.textContent = '尘封中 · 纯日常校园线';
-      if (timelineEl) timelineEl.textContent = `若此刻启封将走${progress.modeLabel}（仅作用于当前聊天，可随时暂停）。`;
+      if (timelineEl) timelineEl.textContent = `此刻启封 · ${progress.modeLabel} · 第 ${progress.dayNumber} 日（${progress.stageName}）。封缄保留修为，重开按原基准日推算。`;
         if (toggleBtn) toggleBtn.textContent = dlcBusy ? '正在准备 DLC…' : '太虚启封 · 开启修仙 DLC';
       if (resyncBtn) resyncBtn.hidden = true;
       if (replayBtn) replayBtn.hidden = true;
@@ -977,7 +979,7 @@
       }
       const startYear = live.stat.世界?.起始年份;
       const currentDate = formatIsoDay(live.stat.世界?.日期, dlcCache.currentDate || `${startYear || 2020}-09-01`);
-      const pace = normalizeDlcPace(live.stat.剧情?.灵气复苏?.节奏 || dlcCache.pace);
+      const pace = normalizeDlcPace(dlcCache.pendingPace || live.stat.剧情?.灵气复苏?.节奏 || dlcCache.pace);
       const progress = computeDlcProgress(live.stat.剧情?.灵气复苏?.开启日期 || currentDate, currentDate, startYear, pace);
       await syncMvuDlcVariables(wantEnable, progress, live);
       if (live.chatId !== currentChatId() || !player?.isConnected) return;
@@ -1002,7 +1004,7 @@
     const pace = normalizeDlcPace(nextPace);
     const initial = readLiveStatData();
     if (resolveCampusFromStat(initial.stat) === 'hku') return;
-    dlcCache = { ...dlcCache, chatId: initial.chatId, pace };
+    dlcCache = { ...dlcCache, chatId: initial.chatId, pace, pendingPace: initial.stat?.剧情?.灵气复苏?.已开启 === true ? null : pace };
     renderDlcPanel();
     const active = initial.stat?.剧情?.灵气复苏?.已开启 === true;
     if (!active) {
@@ -1311,12 +1313,14 @@
             <div class="jy-codex-card"><h4>维港暗涌 · 午夜后巷与私密边界</h4><p>入夜后的兰桂坊后巷与 VIP 卡座、科士街薄墙唐楼与红灯暗房、薄扶林舍堂深夜走廊及般咸道夜雨旧洋楼各有隐秘声色；顾以宁（好感≥45）与沈砚秋（好感≥55）在私密张力到位时更易破防，梁芷澄、周嘉欣与林清禾则在试探/暧昧期先有边缘擦火、满 80 方才彻底交付。</p></div>
           </div>
           <div class="jy-codex-list" data-codex-list="immortal">
-            <div class="jy-codex-card"><h4>越中潜龙 · 暨阳隐秘龙脉</h4><p>南干龙余脉入越主窍「归元眼」由老鹰山千年镇山古阵敛藏不泄；全校绝大多数师生均属不知内情的凡人，全周期延展至约四百日慢节奏，前中期考学、家业与现世秩序依然牢不可破。</p></div>
-            <div class="jy-codex-card"><h4>太微云岫宗 · 老鹰山古史</h4><p>昔年东南名宗，末法灵竭后山门大阵自封沉渊，唯听风亭残基、屋檐镇风青铜铎与守灯执事周守山（周伯）守望当代。</p></div>
-            <div class="jy-codex-card"><h4>灵潮暗涌 · 秘而不宣与仙凡两隔</h4><p>灵气复苏绝不面向公众与普通校方普及，特调仅在暗处单线接触极少数异常样本；真灵根万中无一，不预设其他人必然入道——留在凡俗时间流里的红尘故人，恰恰构成了长生路上沉重的「仙凡两隔」之问。</p></div>
-            <div class="jy-codex-card"><h4>云岫圣女 · 云清晏与仙凡之问</h4><p>第 2 日起可在合适的到校场景入班。昔年末法金丹巅峰强冲元婴反噬，触发《太微玉女轮回经》封心跌境重修（常驻炼气大圆满，留金丹神识；绝境可耗损修为短暂「极尽升华」），宁可独修百年亦不苟合将就，唯有真正命定道侣方可共渡长生与仙凡两隔之问。</p></div>
-            <div class="jy-codex-card"><h4>杭城与魔都 · 三教隐世巨室</h4><p>钱塘谢氏剑庐（嫡系小公主谢昭宁亦在浙大读工商管理）与西溪葛氏丹霞各有金丹供奉闭关镇族；魔都「苏氏沧溟水府」有金丹乃至准元婴老祖压阵，暨阳苏家乃其百年前断传承分家，苏晚棠虽在骨血中隐存那一缕水灵根，日常仍只是不知情的凡俗千金，与自家「澹珠记」珍珠生意毫无干系。</p></div>
-            <div class="jy-codex-card"><h4>阵内避世 · 自适应周期出山</h4><p>末法年代外界灵气破碎枯竭、出阵必损道行，宗门老怪只得深锁大阵减息死关。高二开启走约四百日慢节奏，高三开启至少一百二十日，可跨毕业继续推进；毕业后首次开启走九十日紧凑进程。前四阶段结束后，各大隐门宿老相继出山。支持在太虚灵枢切换慢热/适中/紧凑/极速四档节奏。</p></div>
+            <div class="jy-codex-card"><h4>越中潜龙 · 暨阳隐秘龙脉</h4><p>山上人说听风亭以前叫听泉亭。图书馆三楼有本《暨阳风物补遗》，夹页里那张旧路图上，亭子离今天的位置差了半里。</p></div>
+            <div class="jy-codex-card"><h4>老鹰山 · 七口井</h4><p>山脚茶摊的七只碗，各刻了一个井名。校刊正征集地名旧闻，带一份手绘步道图回去就能交稿。想追问老照片的来历，晴天早晚可去值守屋找周伯。</p></div>
+            <div class="jy-codex-card"><h4>灵潮暗涌 · 秘而不宣与仙凡两隔</h4><p>同一阵风，山下只听见檐钩轻响。同行的人会记得自己看见的细节，知情多少各有不同。修行占用故事里的时间，约定和考试仍按校历走。</p></div>
+            <details class="jy-codex-card"><summary>人物与宗门旧事 · 含剧透</summary>
+              <h4>太微云岫宗 · 云清晏</h4><p>守灯人周伯记得山门旧事。云清晏带着轮回旧伤重修，在校时可由班主任引荐，毕业后随行程相遇。</p>
+              <h4>杭城与魔都 · 三教隐世巨室</h4><p>谢昭宁在浙大读工商管理。钱塘谢氏与西溪葛氏轮值潮汐秘市。魔都「苏氏沧溟水府」有一房百年前迁到暨阳，苏晚棠的家系与自家「澹珠记」珍珠生意毫无干系。认亲和受传各有选择。</p>
+            </details>
+            <div class="jy-codex-card"><h4>阵内避世 · 自适应周期出山</h4><p>慢热档从高二开学起约四百日，高三开启至少一百二十日，可跨毕业继续推进。毕业后首次开启走九十日紧凑进程。切换节奏会按原基准日重算阶段。</p></div>
           </div>
         </div>
         <form data-panel="relationship" hidden>

@@ -1973,6 +1973,24 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.equal(mockChats.B.stat_data.云清晏.所在位置,'待剧情安排相遇');
  assert.match(mockChats.B.stat_data.云清晏.当前上装,/长衫/);
 
+ assert.equal(mp.querySelector('[data-codex-list=immortal] details').open,false);
+ toggle(); await settle(); dismissSeal();
+ mockChats.B.stat_data.世界.日期='2022/07/15';
+ await onChatChanged();
+ paceSel.value='紧凑';
+ paceSel.dispatchEvent(new mw.Event('change',{bubbles:true}));
+ await settle();
+ toggle(); await settle(); dismissSeal();
+ assert.equal(mockChats.B.stat_data.剧情.灵气复苏.节奏,'紧凑');
+ assert.equal(mockChats.B.stat_data.剧情.灵气复苏.开启日期,'2022-07-05');
+ assert.equal(mockChats.B.stat_data.剧情.灵气复苏.阶段,'龙眼破禁期');
+ mockChats.B.stat_data.世界.当前校区='香港大学';
+ await onChatChanged();
+ assert.equal(mp.querySelector('[data-action=dlc-toggle]').disabled,true);
+ assert.equal(paceSel.disabled,true);
+ assert.equal(mp.dataset.dlcActive,'false');
+ delete mockChats.B.stat_data.世界.当前校区;
+ await onChatChanged();
  const launcher=mp.querySelector('[data-role="drag-handle"]');
  Object.defineProperties(mp,{
    offsetWidth:{get:()=>mp.dataset.dock ? 26 : mp.dataset.collapsed==='true' ? 64 : 364},
