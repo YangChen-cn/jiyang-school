@@ -1551,7 +1551,24 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  }
  const plot=cardEntries.find(entry=>entry.comment==='[mvu_plot]剧情推动器').content;
  assert.doesNotMatch(render(plot),/修仙暗线/);
- assert.match(render(plot,enabled),/修仙暗线优先交织在校内外既有日常与城乡边缘/);
+ assert.match(render(plot,enabled),/修仙暗线[\s\S]*搁置后沿原事推进[\s\S]*实物、证人或旧约/);
+ const mountain = dlcEntries.get('[DLC]老鹰山灵脉与古宗秘藏').content;
+ const mountainAt = phase=>render(mountain,{...enabled,'stat_data.剧情.灵气复苏.阶段':phase});
+ assert.match(mountainAt('微兆潜龙期'),/七只刻井名/);
+ assert.doesNotMatch(mountainAt('微兆潜龙期'),/葛氏药师/);
+ assert.match(mountainAt('龙眼破禁期'),/葛氏药师/);
+ assert.doesNotMatch(mountainAt('龙眼破禁期'),/七只刻井名/);
+ for (const name of ['苏晚棠','温书语','沈若微','陈芷汀','慕佳芊','虞淑婉','许念安']) {
+   const tpl=worldbookByName.get(`[暨阳]${name}_基础信息`).content;
+   for (const root of ['未测','无灵根','未觉醒']) {
+     assert.equal(render(tpl,{...enabled,[`stat_data.${name}.当前境界`]:'未引气（凡躯）',[`stat_data.${name}.灵根`]:root}),render(tpl,enabled));
+   }
+ }
+ for (const pace of ['慢热','适中','紧凑','极速']) {
+   const vars={...enabled,'stat_data.世界.日期':'2024-03-01','stat_data.剧情.灵气复苏.节奏':pace};
+   const expected=dlcBox.progress(undefined,'2024-03-01',undefined,pace);
+   assert.ok(render(dlcMaster,vars).includes('第 1 日（'+expected.stage+'）｜本档前四期共 '+expected.totalDays+' 日'));
+ }
  const realm=dlcEntries.get('[DLC]境界描述');
  assert.ok(realm.keys.includes('神识') && realm.keys.includes('灵压'));
  const realmText=render(realm.content,enabled);

@@ -2,7 +2,7 @@
   const _dlcOn = getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学';
   const _realm = String(getvar('stat_data.温书语.当前境界', { defaults: '' }) || '').trim();
   const _root = String(getvar('stat_data.温书语.灵根', { defaults: '' }) || '').trim();
-  const _cultivated = _dlcOn && ((Boolean(_realm) && !['凡人', '未引气', '无'].includes(_realm)) || Boolean(_root));
+  const _cultivated = _dlcOn && (!/^(?:凡人|凡躯|未引气(?:（凡躯）)?|未测|未明|无)?$/.test(_realm) || !/^(?:未测|未明|未知|未觉醒|无灵根|无)?$/.test(_root));
 _%>
 角色档案:
   基本信息:
@@ -13,7 +13,7 @@ _%>
 <%_ if (!_cultivated) { _%>
     开局身份: 暨阳中学高二重点班学生，文学社社长，语文课代表
 <%_ } else { _%>
-    当前身份: 暨阳中学高二重点班学生，文学社社长兼语文课代表（暗里已因缘踏入修行：<%= _root || '后天机缘灵根' %>｜<%= _realm || '初入修行' %>；对外严守普通文艺女生伪装）
+    当前身份: 暨阳中学高二重点班学生，文学社社长兼语文课代表（私下修行进度：<%= _root || '灵根未测' %>｜<%= _realm || '尚无境界记录' %>；对外严守普通文艺女生伪装）
 <%_ } _%>
     家庭: 父亲是中学历史老师，母亲在暨阳市图书馆工作
 

@@ -3339,11 +3339,13 @@
       if (!realmPill) return;
       const realmVal = roleStat?.当前境界 || sceneValue(realmPill);
       const rootVal = roleStat?.灵根 || (rootNode ? sceneValue(rootNode) : '');
-      const awakened = active && ((realmVal && realmVal !== '凡人' && realmVal !== '未引气') || Boolean(rootVal));
+      const trained = !/^(?:凡人|凡躯|未引气(?:（凡躯）)?|未测|未明|无)?$/.test(String(realmVal || '').trim());
+      const known = !/^(?:未测|未明|未知|未觉醒|无灵根|无)?$/.test(String(rootVal || '').trim());
+      const awakened = active && (trained || known);
       realmPill.hidden = !awakened;
       if (awakened) {
-        realmPill.textContent = (realmVal && realmVal !== '凡人' && realmVal !== '未引气') ? realmVal : `灵根·${rootVal}`;
-        realmPill.title = rootVal ? `灵根：${rootVal}` : '';
+        realmPill.textContent = trained ? realmVal : `灵根·${rootVal}`;
+        realmPill.title = known ? `灵根：${rootVal}` : '';
       } else {
         realmPill.title = '';
       }

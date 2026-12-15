@@ -40,9 +40,10 @@ if (!/^export const Schema\s*=\s*z\.object\(/m.test(src)) {
   process.exit(1);
 }
 
-// The four scripts run in separate frames. Inline the same standalone calendar function.
+// The scripts and worldbook run in separate contexts. Inline the same standalone calendar function.
 const progress = fs.readFileSync(path.join(here, '灵潮进度.js'), 'utf8').trimEnd();
 for (const [file, name] of [
+  ['../世界书/世界观/DLC_灵气复苏总纲与异象日程.yaml', 'campusDlcProgress'],
   ['开局设定按钮绑定脚本.js', 'computeOpeningDlcProgress'],
   ['多功能悬浮球.js', 'computeDlcProgress'],
   ['状态栏渲染引擎.js', 'dlcDayProgress'],
