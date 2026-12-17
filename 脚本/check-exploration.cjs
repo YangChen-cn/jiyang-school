@@ -1460,7 +1460,10 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.match(rulesHku,/港生可自然带繁体粤英/);
  const investFlag={'stat_data.主角.投资.已开启':true};
  assert.doesNotMatch(rulesHku,/主角.投资/);
- assert.match(render(updateRulesTpl,{...investFlag,'stat_data.世界.当前校区':'香港大学'}),/主角\/投资\/指令[\s\S]*省略「价格」/);
+ const hkuInvestRules=render(updateRulesTpl,{...investFlag,'stat_data.世界.当前校区':'香港大学','stat_data.主角.钱包':{港币:100}});
+ assert.match(hkuInvestRules,/主角\/投资\/指令[\s\S]*省略「价格」/);
+ assert.doesNotMatch(hkuInvestRules,/"操作":"支付"/);
+ assert.match(hkuInvestRules,/日常消费、入账、退款与兑换直接按已设币种 replace 结余[\s\S]*股票买卖由投资指令自动扣款入账，勿重复改钱包/);
  assert.doesNotMatch(render(updateRulesTpl,{...investFlag,'stat_data.世界.当前校区':'暨阳中学'}),/主角.投资/);
  const rulesOn=render(updateRulesTpl,{...enabled,'stat_data.世界.当前校区':'暨阳中学'});
  assert.doesNotMatch(rulesOff,/云清晏|谢昭宁|灵气复苏|主角\.修行|观澜|道侣|观风|执剑/);
@@ -2263,6 +2266,16 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    const jiyangWalletState={世界:{当前校区:'暨阳中学'},主角:{钱包:{人民币:500}}};
    callbackBox.pace({stat_data:jiyangWalletState},{stat_data:structuredClone(jiyangWalletState)});
    assert.equal(jiyangWalletState.主角.总资产,'540.00 HKD / 69.23 USD / 500.00 CNY');
+   // 同轮直接扣钱包（日常消费）+ 投资指令无价买股，互不覆盖。
+   const dailyAndStockBase=structuredClone(unpricedBase);
+   dailyAndStockBase.主角.钱包={港币:200,人民币:0,美元:200};
+   const dailyAndStock=structuredClone(dailyAndStockBase);
+   dailyAndStock.主角.钱包.港币=151;
+   dailyAndStock.主角.投资.指令=[{操作:'买入',代码:'NVDA',名称:'英伟达',股数:1}];
+   callbackBox.pace({stat_data:dailyAndStock},{stat_data:dailyAndStockBase});
+   assert.equal(dailyAndStock.主角.钱包.港币,151);
+   assert.equal(dailyAndStock.主角.投资.待结算.length,1);
+   assert.equal(dailyAndStock.主角.投资.待结算[0].代码,'NVDA');
    // 离线且无缓存的未知代码：保留待结算，不丢单；联网后若现金不足则清空待结算并提示原因。
    const offlineBase=structuredClone(mockChats.B.stat_data);
    offlineBase.主角.钱包={港币:500,人民币:0,美元:200};

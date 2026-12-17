@@ -150,7 +150,7 @@ function openHkDesk(){
     const foot=`<footer>${rate}<br>${fxHelp}<br>剧情交易 · 腾讯历史日线，不复权。按整股撮合，未计税费、分红和拆股。</footer>`;
     if(!a?.已开启){
       ui.innerHTML=head+`<article style="margin-top:16px"><h3>${a?'恢复投资':'确认角色现金余额'}</h3>
-        <p>使用当前存档的钱包。已有余额保留，未设币种可填入起始现金。开启后向腾讯查询股票代码与日期对应的历史收盘价，并为剧情消费启用自动补兑。</p>
+        <p>使用当前存档的钱包。已有余额保留，未设币种可填入起始现金。开启后向腾讯查询股票代码与日期对应的历史收盘价，买股本币不足时自动按汇率补兑。</p>
         ${Object.keys(HK_FX).map(k=>`<label>${k}<input data-fund="${k}" type="number" min="0" step="0.01" value="${w[k]??0}" ${w[k]!=null?'disabled':''}></label>`).join('')}
         <button class="primary" data-do="enable">启用并读取行情</button><output role="status"></output></article>`+foot+'</main>';
       return;
