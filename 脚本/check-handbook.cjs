@@ -54,6 +54,11 @@ async function run() {
  assert.match(b.querySelector('[data-dialogue-status]').textContent,/已加载/);
  assert.equal(message.querySelectorAll('[data-jy-dialogue-row]').length,2);
  const bubble=message.querySelector('[data-jy-dialogue-bubble]');
+ const portrait=message.querySelector('[data-jy-dialogue-avatar]');
+ assert.equal(w.getComputedStyle(portrait).width,'88px');
+ assert.equal(w.getComputedStyle(portrait).height,'auto');
+ assert.equal(w.getComputedStyle(portrait).borderRadius,'10px');
+ assert.equal(w.getComputedStyle(portrait.querySelector('img')).height,'auto');
  const mode=b.querySelector('[data-key=reading]');
  const changeMode=value=>{
    mode.value=value;
