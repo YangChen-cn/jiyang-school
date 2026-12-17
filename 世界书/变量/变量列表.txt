@@ -1,5 +1,5 @@
 ---
-（当前变量快照：仅供阅读；禁止在正文、规划或分析中复述，禁止把它转写成 YAML 列表输出。）
+（当前变量快照：仅供阅读，禁止复述或转写成 YAML；各角色严格隔离视野，未在场亲历或未获告知的跨角色经历（含其他角色的心声、动作与独处）不得写入当前角色的台词、心理或旁白类比。）
 <status_current_variable>
 <%_ {
 const snapshot = {...getvar('stat_data', { defaults: {} })};
@@ -17,6 +17,15 @@ if (sealed) {
 }
 if (sealed && Array.isArray(snapshot.校园?.动态流)) {
   snapshot.校园 = {...snapshot.校园, 动态流: snapshot.校园.动态流.filter(post => post?.渠道 !== '修士风闻')};
+}
+for (const [key, value] of Object.entries(snapshot)) {
+  if (value && typeof value === 'object' && '是否在场' in value) {
+    const present = value.是否在场 === true || value.是否在场 === 'true' || value.是否在场 === 1;
+    if (!present) {
+      const {动作, 心情, 内心独白, ...offsite} = value;
+      snapshot[key] = offsite;
+    }
+  }
 }
 if (snapshot.剧情) {
   snapshot.剧情 = {...snapshot.剧情};
