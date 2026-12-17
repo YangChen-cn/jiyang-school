@@ -1,18 +1,29 @@
 <style>
 body{margin:0;background:transparent}
-.jy-slate{--ink:#174f40;--paper:#f7f5ec;display:flex;align-items:center;gap:10px;border-block:1px solid #8884;padding:10px 12px;background:var(--paper);color:var(--ink);font:14px/1.55 "PingFang SC",sans-serif}
+.jy-slate{--ink:#174f40;--paper:#f7f5ec;color:var(--ink);background:var(--paper);font:14px/1.55 "PingFang SC",sans-serif;border:1px solid #8884;border-radius:12px}
+.jy-slate-toggle{display:flex;width:100%;align-items:center;gap:10px;padding:10px 14px;background:transparent;color:inherit;font:inherit;text-align:left;border:0;border-radius:12px;cursor:pointer}
+.jy-slate-toggle:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+.jy-slate-toggle:hover{background:#8881}
+.jy-slate-toggle[aria-expanded=true]{border-radius:12px 12px 0 0;border-bottom:1px solid #8884}
+.jy-slate-toggle>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.jy-slate-toggle b{font:600 17px/1.5 "Songti SC",serif}
+.jy-slate-toggle small{display:block;font-size:12px;opacity:.85}
+.jy-slate-toggle [data-present-names]:not(:empty){display:block;font-size:13px}
+.jy-slate-toggle [data-toggle-text]{font-size:13px;white-space:nowrap}
+.jy-slate-toggle [data-toggle-text]::after{content:"";display:inline-block;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);margin-left:8px}
+.jy-slate-toggle[aria-expanded=true] [data-toggle-text]::after{transform:translateY(2px) rotate(225deg)}
+#jy-floor-panel[hidden]{display:none!important}
 .jy-slate[data-hk=true]{--ink:#493974;--paper:#f3f1f9}
 .jy-slate[data-night=true]{--paper:#172527;--ink:#d0ead9}
 .jy-slate[data-night=true][data-hk=true]{--paper:#201e31;--ink:#eadcf8}
-.jy-slate main{flex:1;min-width:0;overflow-wrap:anywhere}
-.jy-slate b{font:600 17px/1.5 "Songti SC",serif}
-.jy-slate small{display:block;font-size:12px;opacity:.85}
-.jy-slate button{font:inherit;color:var(--paper);background:var(--ink);border:none;min-height:44px;padding:0 14px;border-radius:5px;cursor:pointer}
 </style>
 <body>
-<div class="jy-slate" aria-label="青春校园物语 v3.0 · 当前坐标">
-  <main><small>正在读取场记…</small><b></b><div></div></main>
-  <button type="button">手册 ↗</button>
+<div class="jy-slate" role="group" aria-label="青春校园物语 v3.0 · 当前坐标">
+  <button class="jy-slate-toggle" type="button" aria-expanded="false" aria-controls="jy-floor-panel">
+    <span><small>正在读取场记…</small><b></b><span data-present-names></span></span>
+    <span data-toggle-text>展开</span>
+  </button>
+  <section id="jy-floor-panel" aria-label="校园状态栏" hidden></section>
 </div>
 <script>
 (() => {
