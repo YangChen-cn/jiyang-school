@@ -450,6 +450,8 @@ async function checkOpeningArchives() {
    assert.equal(savedFloorZero.stat_data.世界.当前校区, '香港大学');
    assert.equal(savedFloorZero.stat_data.伊丽莎白.是否在场, true);
    assert.equal(savedFloorZero.stat_data.梁芷澄.是否在场, false);
+   assert.match(savedFloorZero.stat_data.伊丽莎白.内心独白, /^[A-Za-z0-9\s.,'"!?—\-…]+$/);
+   assert.match(read('世界书/变量/变量更新规则.yaml'), /伊丽莎白\.内心独白用英文/);
 
    // 选中 17-叶咏诗 预设开场并提交：应正确激活叶咏诗在场与港大校区
    savedFloorZero = { stat_data: initStatTemplate() };

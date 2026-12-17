@@ -667,7 +667,7 @@
       date: '2024/09/18', week: '星期三', time: '傍晚', weather: '晴朗微风', location: '坚尼地城海旁与唐楼（新海旁海景公寓楼下）',
       area: '周边', privacy: '公开', pace: '日常铺垫', semester: '大一上', focus: '伊丽莎白', schoolEvent: '无',
       present: {
-        '伊丽莎白': { pos: '新海旁防波堤护栏边', top: '敞领象牙白宽松亚麻衬衫与白色罗纹短背心', bottom: '高腰浅蓝直筒牛仔裤与米白帆布鞋', action: '站起身拍了拍膝盖，晃了晃手里刚出炉还冒热气的菠萝油纸袋，笑盈盈望向海旁经过的新面孔', mood: '明媚松弛，带着西环落日海风般的轻快好奇', inner: '这只胖三花猫今天还是不理我……倒是刚路过的人看起来挺面善，刚好两个菠萝油我也吃不完。' }
+        '伊丽莎白': { pos: '新海旁防波堤护栏边', top: '敞领象牙白宽松亚麻衬衫与白色罗纹短背心', bottom: '高腰浅蓝直筒牛仔裤与米白帆布鞋', action: '站起身拍了拍膝盖，晃了晃手里刚出炉还冒热气的菠萝油纸袋，笑盈盈望向海旁经过的新面孔', mood: '明媚松弛，带着西环落日海风般的轻快好奇', inner: 'Still ignoring me, huh... Whoever just walked by looks friendly though—and I definitely cannot finish two pineapple buns on my own.' }
       }
     },
     17: {
