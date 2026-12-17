@@ -1480,14 +1480,14 @@
     delete next.stat_data.主角.钱包;
     delete next.stat_data.主角.投资;
     delete next.stat_data.主角.资产;
+    delete next.stat_data.主角.总资产;
     Object.assign(next.stat_data.主角, growthFields(formData));
     if (next.stat_data.主角.钱包) {
       var w = next.stat_data.主角.钱包;
-      var useHkd = campus === '香港大学' || Number.isFinite(w.港币) || Number.isFinite(w.美元);
-      var cash = useHkd
-        ? Math.round((Math.round((w.港币 || 0) * 100) * 100 + Math.round((w.人民币 || 0) * 100) * 108 + Math.round((w.美元 || 0) * 100) * 780) / 100) / 100
-        : Math.round((w.人民币 || 0) * 100) / 100;
-      next.stat_data.主角.资产 = { 现金: cash, 投资: 0, 总资产: cash, 计价币种: useHkd ? '港币' : '人民币' };
+      var hkd = Math.round((Math.round((w.港币 || 0) * 100) * 100 + Math.round((w.人民币 || 0) * 100) * 108 + Math.round((w.美元 || 0) * 100) * 780) / 100) / 100;
+      var usd = Math.round(hkd * 100 / 7.8) / 100;
+      var cny = Math.round(hkd * 100 / 1.08) / 100;
+      next.stat_data.主角.总资产 = hkd.toFixed(2) + ' HKD / ' + usd.toFixed(2) + ' USD / ' + cny.toFixed(2) + ' CNY';
     }
     var ensureCampusChars = function (activeNames, inactiveNames) {
       activeNames.forEach(function (name) {
