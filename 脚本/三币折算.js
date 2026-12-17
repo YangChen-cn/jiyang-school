@@ -5,10 +5,20 @@ function hkCashValue(wallet) {
 }
 function formatTotalAssets(player) {
   if(!player || (!player.钱包 && !player.投资)) return '';
-  const hkd=Math.round((hkCashValue(player.钱包||{})+(Number.isFinite(player.投资?.市值)?player.投资.市值:0))*100)/100;
-  const usd=Math.round(hkd*100/(HK_FX.美元/100))/100;
-  const cny=Math.round(hkd*100/(HK_FX.人民币/100))/100;
-  return hkd.toFixed(2)+' HKD / '+usd.toFixed(2)+' USD / '+cny.toFixed(2)+' CNY';
+  const w=player.钱包||{};
+  let hkStock=0, usStock=0;
+  for(const [k,h] of Object.entries(player.投资?.持仓||{})){
+    if(!h || !Number.isFinite(h.股数) || h.股数<=0) continue;
+    const price=Number.isFinite(h.现价)?h.现价:(Number.isFinite(h.平均买入价)?h.平均买入价:(Number.isFinite(h.成本)?h.成本/h.股数:0));
+    const cents=Math.round(price*100)*h.股数;
+    if(/^\d/.test(k)) hkStock+=cents;
+    else usStock+=cents;
+  }
+  const parts=[];
+  if(Number.isFinite(w.港币) || hkStock>0) parts.push(((Math.round((w.港币??0)*100)+hkStock)/100).toFixed(2)+' HKD');
+  if(Number.isFinite(w.美元) || usStock>0) parts.push(((Math.round((w.美元??0)*100)+usStock)/100).toFixed(2)+' USD');
+  if(Number.isFinite(w.人民币)) parts.push((Math.round((w.人民币??0)*100)/100).toFixed(2)+' CNY');
+  return parts.join(', ');
 }
 function syncPlayerAssets(state) {
   if(!state?.主角) return;

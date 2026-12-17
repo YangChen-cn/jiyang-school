@@ -349,7 +349,7 @@ async function checkOpeningArchives() {
    assert.equal(savedFloorZero.stat_data.主角.技能.摄影,'熟练');
    assert.equal(savedFloorZero.stat_data.主角.钱包.港币,0);
    assert.equal(savedFloorZero.stat_data.主角.钱包.美元,81.25);
-   assert.equal(savedFloorZero.stat_data.主角.总资产,'633.75 HKD / 81.25 USD / 586.81 CNY');
+   assert.equal(savedFloorZero.stat_data.主角.总资产,'0.00 HKD, 81.25 USD');
    assert.equal(dlcEvents > 0, true);
    assert.match(sentLetter, /当前开场: 云清晏[\s\S]*修仙DLC: 开启/);
    assert.match(sentLetter, /灵根资质: 水灵根\n体质: 寒潭灵体\n灵潮节奏: 紧凑/);
@@ -2149,7 +2149,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    const prev=mockChats.B.stat_data;
    assert.equal(prev.主角.钱包.美元,0);
    assert.equal(prev.主角.钱包.港币,7.8);
-   assert.equal(prev.主角.总资产,'1794.00 HKD / 230.00 USD / 1661.11 CNY');
+   assert.equal(prev.主角.总资产,'7.80 HKD, 229.00 USD, 0.00 CNY');
    assert.equal(prev.主角.投资.持仓.AAPL.平均买入价,229);
    assert.ok(!('成本' in prev.主角.投资.持仓.AAPL));
    const oldBasis=structuredClone(prev);
@@ -2171,7 +2171,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    assert.equal(after.主角.投资.浮盈,85.8);
    assert.equal(after.主角.投资.指令.length,0);
    assert.equal(after.主角.资产,undefined);
-   assert.equal(after.主角.总资产,'1879.80 HKD / 241.00 USD / 1740.56 CNY');
+   assert.equal(after.主角.总资产,'7.80 HKD, 240.00 USD, 0.00 CNY');
    const sold=structuredClone(after);
    sold.主角.投资.指令=[{操作:'卖出',代码:'AAPL',股数:1,价格:240},{操作:'支付',币种:'港币',金额:15.6}];
    callbackBox.pace({stat_data:sold},{stat_data:after});
@@ -2261,11 +2261,11 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    assert.equal(mockChats.B.stat_data.主角.投资.持仓.NVDA.报价日,'2024-09-04');
    assert.equal(mockChats.B.stat_data.主角.钱包.美元,0);
    assert.ok(mockChats.B.stat_data.主角.钱包.港币 < 190);
-   assert.match(mockChats.B.stat_data.主角.总资产,/^\d+\.\d{2} HKD \/ \d+\.\d{2} USD \/ \d+\.\d{2} CNY$/);
+   assert.equal(mockChats.B.stat_data.主角.总资产,mockChats.B.stat_data.主角.钱包.港币.toFixed(2)+' HKD, 212.42 USD, 0.00 CNY');
    assert.match(mockChats.B.stat_data.主角.投资.提示,/已按行情自动结算.*英伟达/);
    const jiyangWalletState={世界:{当前校区:'暨阳中学'},主角:{钱包:{人民币:500}}};
    callbackBox.pace({stat_data:jiyangWalletState},{stat_data:structuredClone(jiyangWalletState)});
-   assert.equal(jiyangWalletState.主角.总资产,'540.00 HKD / 69.23 USD / 500.00 CNY');
+   assert.equal(jiyangWalletState.主角.总资产,'500.00 CNY');
    // 同轮直接扣钱包（日常消费）+ 投资指令无价买股，互不覆盖。
    const dailyAndStockBase=structuredClone(unpricedBase);
    dailyAndStockBase.主角.钱包={港币:200,人民币:0,美元:200};

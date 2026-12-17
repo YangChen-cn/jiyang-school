@@ -1484,10 +1484,11 @@
     Object.assign(next.stat_data.主角, growthFields(formData));
     if (next.stat_data.主角.钱包) {
       var w = next.stat_data.主角.钱包;
-      var hkd = Math.round((Math.round((w.港币 || 0) * 100) * 100 + Math.round((w.人民币 || 0) * 100) * 108 + Math.round((w.美元 || 0) * 100) * 780) / 100) / 100;
-      var usd = Math.round(hkd * 100 / 7.8) / 100;
-      var cny = Math.round(hkd * 100 / 1.08) / 100;
-      next.stat_data.主角.总资产 = hkd.toFixed(2) + ' HKD / ' + usd.toFixed(2) + ' USD / ' + cny.toFixed(2) + ' CNY';
+      var parts = [];
+      if (Number.isFinite(w.港币)) parts.push((Math.round(w.港币 * 100) / 100).toFixed(2) + ' HKD');
+      if (Number.isFinite(w.美元)) parts.push((Math.round(w.美元 * 100) / 100).toFixed(2) + ' USD');
+      if (Number.isFinite(w.人民币)) parts.push((Math.round(w.人民币 * 100) / 100).toFixed(2) + ' CNY');
+      if (parts.length) next.stat_data.主角.总资产 = parts.join(', ');
     }
     var ensureCampusChars = function (activeNames, inactiveNames) {
       activeNames.forEach(function (name) {
