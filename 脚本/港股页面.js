@@ -19,7 +19,8 @@ function openHkDesk(){
   const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
   const rate='固定剧情汇率 · 1 人民币 = 1.08 港币 · 1 美元 = 7.80 港币';
   const fxHelp='先扣本币，差额按港币、人民币、美元顺序补兑，扣款向上取整到分。';
-  const stocks=[...new Set([...Object.keys(live.stat.主角.投资?.持仓||{}).filter(k=>stockCode(k)===k),...Object.keys(HK_DEFAULTS)])];
+  const pendingCodes=(live.stat.主角.投资?.待结算||[]).map(o=>stockCode(o?.代码)).filter(Boolean);
+  const stocks=[...new Set([...pendingCodes,...Object.keys(live.stat.主角.投资?.持仓||{}).filter(k=>stockCode(k)===k),...Object.keys(HK_DEFAULTS)])];
   const quotes=new Map();
   function quote(k){
     const a=view.stat.主角.投资;
@@ -99,10 +100,40 @@ function openHkDesk(){
       if(!h || latest[0]<(h.报价日||'') || (latest[0]===h.报价日 && h.现价===latest[1] && h.名称!==k)) return;
       orders.push({操作:'报价',代码:k,名称:name,价格:latest[1],行情日:latest[0]});
     });
-    if(orders.length) await write(p=>{
+    const pendingOrders=Array.isArray(a.待结算)?a.待结算:[];
+    const canSettlePending=pendingOrders.length>0 && pendingOrders.every(o=>!['买入','卖出'].includes(o?.操作) || o?.价格!=null || quotes.get(stockCode(o.代码))?.price);
+    if(orders.length || canSettlePending) await write(p=>{
       const lastNotice=p.投资.提示;
-      hkSettle(p,orders,view.stat.世界.日期,true);
-      if(lastNotice) p.投资.提示=lastNotice;
+      let pendingNotice='';
+      if(canSettlePending){
+        const filled=pendingOrders.map(o=>{
+          if(!['买入','卖出'].includes(o.操作) || o.价格!=null) return {...o};
+          const k=stockCode(o.代码), q=quotes.get(k);
+          return {...o,代码:k,名称:o.名称||q.name,价格:q.price,行情日:q.day};
+        });
+        try{
+          hkSettle(p,filled,view.stat.世界.日期,true);
+          delete p.投资.待结算;
+          const summary=filled.filter(o=>o.操作==='买入'||o.操作==='卖出')
+            .map(o=>o.操作+' '+(o.名称||o.代码)+' × '+o.股数+' 股 @ '+o.价格.toFixed(2)+' '+hkCurrency(o.代码)).join('、');
+          const fxNote=p.投资.提示?'（'+p.投资.提示+'）':'';
+          pendingNotice=summary?'已按行情自动结算：'+summary+fxNote:(p.投资.提示||'');
+          if(pendingNotice) p.投资.提示=pendingNotice;
+        }catch(e){
+          delete p.投资.待结算;
+          pendingNotice='待结算未成交：'+e.message;
+          p.投资.提示=pendingNotice;
+        }
+      }
+      const remainingQuotes=orders.filter(q=>{
+        const pos=p.投资.持仓?.[q.代码];
+        return pos && (q.行情日>(pos.报价日||'') || (q.行情日===pos.报价日 && (pos.现价!==q.价格 || pos.名称===q.代码)));
+      });
+      if(remainingQuotes.length){
+        hkSettle(p,remainingQuotes,view.stat.世界.日期,true);
+        if(pendingNotice) p.投资.提示=pendingNotice;
+        else if(lastNotice) p.投资.提示=lastNotice;
+      }
     });
     report=online===keys.length?'已核对历史收盘价':('联网 '+online+'/'+keys.length+' · 其余沿用本地记录，缺价暂停交易');
   }
@@ -126,7 +157,7 @@ function openHkDesk(){
     const pos=a.持仓[selected],cur=hkCurrency(selected),price=quote(selected).price,rows=series[selected]||[];
     const stat=(title,value)=>`<div><small>${title}</small><b>${value}</b></div>`;
     const pnl=n=>`<span class="${tone(n)}">${signed(n)}</span>`;
-    const holding=Object.entries(a.持仓).filter(([k])=>stockCode(k)===k).map(([k,h])=>`<div class="row"><button data-stock="${k}">${esc(quote(k).name)}</button><span>${h.股数} 股 · 均价 ${averageEntry(h).toLocaleString('zh-HK',{minimumFractionDigits:2,maximumFractionDigits:4})}<small>现价 ${money(quote(k).price)} · ${esc(quote(k).day)} </small><small>${hkCurrency(k)}浮盈 ${pnl(quote(k).price*h.股数-h.成本)}</small></span></div>`).join('');
+    const holding=Object.entries(a.持仓).filter(([k])=>stockCode(k)===k).map(([k,h])=>`<div class="row"><button data-stock="${k}">${esc(quote(k).name)}</button><span>${h.股数} 股 · 均价 ${averageEntry(h).toLocaleString('zh-HK',{minimumFractionDigits:2,maximumFractionDigits:4})}<small>现价 ${money(quote(k).price)} · ${esc(quote(k).day)} </small><small>${hkCurrency(k)}浮盈 ${pnl(quote(k).price*h.股数-averageEntry(h)*h.股数)}</small></span></div>`).join('');
     ui.innerHTML=head+`<article class="hero">
       <div><small>总资产折港元</small><div class="sum">${money(hkCashValue(w)+a.市值)}</div></div>
       ${stat('投资市值 · HKD',money(a.市值))}${stat('累计盈亏 · HKD',pnl(a.总盈亏))}

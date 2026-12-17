@@ -113,14 +113,65 @@ function hkSettle(player, orders, date, feed=false) {
   player.钱包=wallet;
   player.投资=a;
 }
+function normalizePendingOrder(o) {
+  const cents = x => Math.round(x*100);
+  if(!o || typeof o!=='object') throw Error('请检查账户和指令格式');
+  if(o.操作==='支付'){
+    if(!Object.hasOwn(HK_FX,o.币种) || !Number.isFinite(o.金额) || o.金额<=0 || !Number.isSafeInteger(cents(o.金额)) || cents(o.金额)/100!==o.金额) throw Error('付款币种或金额无效');
+    return {操作:'支付',币种:o.币种,金额:o.金额};
+  }
+  const k=stockCode(o.代码);
+  if(!k) throw Error('请填写港股数字代码或美股交易代码');
+  const side=o.操作;
+  const name=String(o.名称||'').trim().slice(0,60);
+  const clean={操作:side,代码:k};
+  if(name) clean.名称=name;
+  if(side==='报价'){
+    if(!Number.isFinite(o.价格) || o.价格<=0 || !Number.isSafeInteger(cents(o.价格)) || cents(o.价格)/100!==o.价格) throw Error('价格须为正数，最多两位小数');
+    clean.价格=o.价格;
+    return clean;
+  }
+  if(!['买入','卖出'].includes(side)) throw Error('请检查账户和指令格式');
+  const qty=o.股数;
+  if(!Number.isSafeInteger(qty) || qty<1 || qty>10000000) throw Error('股数须为正整数');
+  clean.股数=qty;
+  if(o.价格!=null){
+    if(!Number.isFinite(o.价格) || o.价格<=0 || !Number.isSafeInteger(cents(o.价格)) || cents(o.价格)/100!==o.价格) throw Error('价格须为正数，最多两位小数');
+    clean.价格=o.价格;
+  }
+  return clean;
+}
 function settleHkStory(state, before) {
   if(!state?.主角 || !before?.主角) return;
   const old=before.主角.投资;
   if(!old) { delete state.主角.投资; return; }
   const orders=state.主角.投资?.指令;
   const active=old.已开启 && state.世界?.当前校区==='香港大学' && before.世界?.当前校区==='香港大学';
+  const oldPending=Array.isArray(old.待结算)?old.待结算.map(o=>({...o})):[];
   state.主角.投资={...normalizePortfolio(old),指令:[]};
+  if(oldPending.length) state.主角.投资.待结算=oldPending;
+  else delete state.主角.投资.待结算;
   if(!active || !orders?.length) return;
-  try { hkSettle(state.主角,orders,state.世界.日期); }
-  catch(e) { state.主角.投资.提示='本轮未结算：'+e.message; }
+  const hasUnpriced=orders.some(o=>(o?.操作==='买入'||o?.操作==='卖出') && o?.价格==null);
+  if(!oldPending.length && !hasUnpriced){
+    try { hkSettle(state.主角,orders,state.世界.日期); }
+    catch(e) { state.主角.投资.提示='本轮未结算：'+e.message; }
+    return;
+  }
+  try {
+    const normalizedOrders=orders.map(normalizePendingOrder);
+    const firstDeferred=oldPending.length?0:normalizedOrders.findIndex(o=>(o.操作==='买入'||o.操作==='卖出') && o.价格==null);
+    let syncHint='';
+    if(firstDeferred>0){
+      hkSettle(state.主角,normalizedOrders.slice(0,firstDeferred),state.世界.日期);
+      syncHint=state.主角.投资.提示||'';
+    }
+    const pending=[...oldPending,...normalizedOrders.slice(firstDeferred)];
+    state.主角.投资.待结算=pending;
+    const desc=pending.filter(o=>o.操作==='买入'||o.操作==='卖出').map(o=>o.操作+' '+(o.名称||o.代码)+' × '+o.股数+' 股').join('、');
+    const pendingHint='待自动拉取行情结算：'+(desc||pending.length+' 笔指令');
+    state.主角.投资.提示=syncHint?syncHint+'；'+pendingHint:pendingHint;
+  } catch(e) {
+    state.主角.投资.提示='本轮未结算：'+e.message;
+  }
 }

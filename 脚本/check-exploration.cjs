@@ -1459,7 +1459,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.match(rulesHku,/港生可自然带繁体粤英/);
  const investFlag={'stat_data.主角.投资.已开启':true};
  assert.doesNotMatch(rulesHku,/主角.投资/);
- assert.match(render(updateRulesTpl,{...investFlag,'stat_data.世界.当前校区':'香港大学'}),/主角\/投资\/指令/);
+ assert.match(render(updateRulesTpl,{...investFlag,'stat_data.世界.当前校区':'香港大学'}),/主角\/投资\/指令[\s\S]*省略「价格」/);
  assert.doesNotMatch(render(updateRulesTpl,{...investFlag,'stat_data.世界.当前校区':'暨阳中学'}),/主角.投资/);
  const rulesOn=render(updateRulesTpl,{...enabled,'stat_data.世界.当前校区':'暨阳中学'});
  assert.doesNotMatch(rulesOff,/云清晏|谢昭宁|灵气复苏|主角\.修行|观澜|道侣|观风|执剑/);
@@ -2225,6 +2225,53 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    mw.getLastMessageId=()=>4;
    assert.doesNotMatch(JSON.stringify(legacyStock),/MSFT|行情/);
    assert.match(rejected.主角.投资.提示,/未结算/);
+   // 正文无价买入新股与混合指令：先入队待结算，由收市更新自动拉取剧情日收盘价扣款建仓。
+   const unpricedBase=structuredClone(sold);
+   unpricedBase.世界.日期='2024-09-05';
+   unpricedBase.世界.时间段='傍晚';
+   unpricedBase.主角.钱包={港币:200,人民币:0,美元:200};
+   const unpricedMixed=structuredClone(unpricedBase);
+   unpricedMixed.主角.投资.指令=[{操作:'支付',币种:'港币',金额:10},{操作:'买入',代码:'nvda',名称:'英伟达',股数:2}];
+   callbackBox.pace({stat_data:unpricedMixed},{stat_data:unpricedBase});
+   assert.equal(unpricedMixed.主角.钱包.港币,190);
+   assert.equal(unpricedMixed.主角.钱包.美元,200);
+   assert.equal(unpricedMixed.主角.投资.待结算.length,1);
+   assert.equal(unpricedMixed.主角.投资.待结算[0].代码,'NVDA');
+   assert.match(unpricedMixed.主角.投资.提示,/待自动拉取行情结算/);
+   mockChats.B.stat_data=unpricedMixed;
+   mw.getLastMessageId=()=>3;
+   mw.fetch=async url=>{
+     const symbol=url.split('param=')[1].split(',')[0];
+     return {ok:true,json:()=>({data:symbol==='usNVDA.OQ'?{'usNVDA.OQ':{day:[['2024-09-04','108','106.21']],qt:{'usNVDA.OQ':['','英伟达']}}}:{}})};
+   };
+   assert.match(await closeTick(),/已自动结算 1 笔交易/);
+   assert.equal(mockChats.B.stat_data.主角.投资.待结算,undefined);
+   assert.equal(mockChats.B.stat_data.主角.投资.持仓.NVDA.股数,2);
+   assert.equal(mockChats.B.stat_data.主角.投资.持仓.NVDA.平均买入价,106.21);
+   assert.equal(mockChats.B.stat_data.主角.投资.持仓.NVDA.现价,106.21);
+   assert.equal(mockChats.B.stat_data.主角.投资.持仓.NVDA.报价日,'2024-09-04');
+   assert.equal(mockChats.B.stat_data.主角.钱包.美元,0);
+   assert.ok(mockChats.B.stat_data.主角.钱包.港币 < 190);
+   assert.match(mockChats.B.stat_data.主角.投资.提示,/已按行情自动结算.*英伟达/);
+   // 离线且无缓存的未知代码：保留待结算，不丢单；联网后若现金不足则清空待结算并提示原因。
+   const offlineBase=structuredClone(mockChats.B.stat_data);
+   offlineBase.主角.钱包={港币:500,人民币:0,美元:200};
+   const offlineBuy=structuredClone(offlineBase);
+   offlineBuy.主角.投资.指令=[{操作:'买入',代码:'QQQ',名称:'纳指100ETF',股数:1}];
+   callbackBox.pace({stat_data:offlineBuy},{stat_data:offlineBase});
+   assert.equal(offlineBuy.主角.投资.待结算.length,1);
+   mockChats.B.stat_data=offlineBuy;
+   mw.fetch=async()=>{throw Error('offline')};
+   assert.match(await closeTick(),/待获取行情结算：QQQ/);
+   assert.equal(mockChats.B.stat_data.主角.投资.待结算.length,1);
+   mw.fetch=async url=>{
+     const symbol=url.split('param=')[1].split(',')[0];
+     return {ok:true,json:()=>({data:symbol==='usQQQ.OQ'?{'usQQQ.OQ':{day:[['2024-09-04','460','462.50']],qt:{'usQQQ.OQ':['','纳指100ETF']}}}:{}})};
+   };
+   assert.match(await parser.commands['jy-close'].callback(),/待结算未成交：三币现金不足/);
+   assert.equal(mockChats.B.stat_data.主角.投资.待结算,undefined);
+   assert.doesNotMatch(read('脚本/港股页面.js'),/h\.成本/);
+   mw.getLastMessageId=()=>4;
    mockChats.B=original;
  }
  // 已有港大聊天重新导入书，两校开关全部重置，且未触发聊天切换。
