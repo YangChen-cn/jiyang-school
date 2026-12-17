@@ -129,6 +129,15 @@
     }
   `;
   style.textContent += `
+    #chat [data-jy-clock]{--accent:#246456;display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:14px 0 18px;color:inherit;font:500 .86em/1.6 system-ui,sans-serif;text-indent:0;font-variant-numeric:tabular-nums}
+    #chat [data-jy-clock][data-hk=true]{--accent:#675190}
+    html[data-jy-theme=dark] #chat [data-jy-clock]{--accent:#96dcc9}
+    html[data-jy-theme=dark] #chat [data-jy-clock][data-hk=true]{--accent:#d7bffa}
+    #chat [data-jy-clock] time{display:inline-flex;align-items:center;gap:7px;background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);padding:3px 11px;border-radius:7px;font-weight:650}
+    #chat [data-jy-clock] time:before{content:"";width:12px;height:12px;border:1.5px solid;border-radius:50%;background:linear-gradient(currentColor,currentColor) center 25%/1px 5px no-repeat,linear-gradient(currentColor,currentColor) 70% 55%/4px 1px no-repeat}
+    #chat [data-jy-clock]:after{content:"";flex:1;height:1px;background:currentColor;opacity:.2}
+    html[data-jy-reading=raw] #chat [data-jy-clock]{display:none}
+
     #chat [data-jy-dialogue-bubble]{line-height:1.85}
     html[data-jy-avatar=no] #chat [data-jy-dialogue-bubble]{max-width:100%}
     html[data-jy-reading=simple] #chat [data-jy-dialogue-bubble]{background:transparent!important;color:inherit!important;box-shadow:none;border:0;padding:0}
@@ -206,6 +215,38 @@
       normalized.replace(/^https:\/\/(?:testingcf|cdn)\.jsdelivr\.net\/gh\/YangChen-cn\/jiyang-school-assets@/, raw)
     ];
     return [...new Set(list.filter(Boolean))];
+  }
+
+  // 柏宝书的显示正则会先移除时间标签，从当前楼层正在展示的分支读取。
+  function decorateClock(body, raw, state) {
+    const current = body.querySelector(':scope > [data-jy-clock]');
+    const text = typeof raw === 'string' ? raw : '';
+    function parse(match) {
+      if (!match) return;
+      const [,y,m,d,h,min] = match.map(Number);
+      const date = new Date(Date.UTC(y,m-1,d,h,min));
+      if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m-1 || date.getUTCDate() !== d || h>23 || min>59) return;
+      const day = y+'年'+m+'月'+d+'日';
+      return { day, label:day+'  周'+'日一二三四五六'[date.getUTCDay()], hm:String(h).padStart(2,'0')+':'+match[5], stamp:+date };
+    }
+    const start = parse(text.match(/<bbs_start\b[^>]*>\s*(\d{4})[/-](\d\d?)[/-](\d\d?)\s+(\d\d?):(\d\d)\s*<\/bbs_start>/i));
+    if (!start) return current?.remove();
+    const end = parse(text.match(/<bbs_end\b[^>]*>\s*(\d{4})[/-](\d\d?)[/-](\d\d?)\s+(\d\d?):(\d\d)\s*<\/bbs_end>/i));
+    let range = start.hm;
+    if (end && end.stamp > start.stamp) range += start.day === end.day ? ' – '+end.hm : ' → '+end.day+' '+end.hm;
+    const hk = String(state?.世界?.当前校区 === '香港大学');
+    const key = start.label+range+hk;
+    if (current?.dataset.jyClock === key) return;
+    const line = doc.createElement('div');
+    line.dataset.jyClock = key;
+    line.dataset.hk = hk;
+    const time = doc.createElement('time');
+    time.textContent = range;
+    line.append(start.label,time);
+    current?.remove();
+    const scene = body.querySelector(':scope > [data-jy-scene]');
+    if (scene) scene.after(line);
+    else body.prepend(line);
   }
 
   function decorateScene(body, state) {
@@ -399,7 +440,8 @@
         }
       }
       for (const figure of scenery) if (!figure.isConnected) scenery.delete(figure);
-      const stream = host.SillyTavern?.getContext()?.streamingProcessor;
+      const context = host.SillyTavern?.getContext();
+      const stream = context?.streamingProcessor;
       const streamingId = stream && !stream.isFinished && !stream.isStopped ? String(stream.messageId) : null;
       let previousScene = '';
       doc.querySelectorAll('#chat .mes[is_user="false"] .mes_text').forEach(body => {
@@ -408,6 +450,7 @@
         if (streamingId !== null && message.getAttribute('mesid') === streamingId) return;
         const state = messageState(message);
         decorateScene(body, state);
+        decorateClock(body, context?.chat?.[message.getAttribute('mesid')]?.mes, state);
         const still = body.querySelector(':scope > [data-jy-scene]');
         const scene = still ? [state?.世界?.日期,still.dataset.jyScene,still.dataset.jyMood].join('|') : '';
         if (still) still.dataset.jyRepeat = String(scene === previousScene);
@@ -458,6 +501,7 @@
     for (const sub of subscriptions) sub?.stop?.();
     for (const figure of scenery) figure.remove();
     scenery.clear();
+    doc.querySelectorAll('#chat [data-jy-clock]').forEach(el => el.remove());
     style.remove();
     if (host[KEY]?.destroy === destroy) delete host[KEY];
   }

@@ -66,7 +66,10 @@ async function run() {
  message.setAttribute('mesid','7');
  message.innerHTML='<div class="mes_text"><p>{苏晚棠}「今天真热闹。」<br>{温书语}：“一起去？”</p><p>「无署名」</p><pre>{苏晚棠}「示例」</pre></div>';
  d.querySelector('#chat').append(message);
+ w.SillyTavern={getContext:()=>({chat:{7:{mes:'<bbs_start>2024/9/3 12:28</bbs_start>正文<bbs_end>2024/9/3 12:36</bbs_end>'}}})};
  w.eval(dialogue.content);
+ assert.equal(message.querySelector('[data-jy-clock] time').textContent,'12:28 – 12:36');
+ assert.match(message.querySelector('[data-jy-clock]').textContent,/周二/);
  settings.click();
  assert.match(b.querySelector('[data-dialogue-status]').textContent,/已加载/);
  assert.equal(message.querySelectorAll('[data-jy-dialogue-row]').length,2);
