@@ -110,6 +110,12 @@ async function run() {
  await wait();
  assert.equal(panel.querySelector('.jy-status').dataset.viewpoint,'all');
  assert.equal(panel.querySelector('.jy-status').dataset.page,'idcard');
+ b.querySelector('[data-to=people]').click();
+ assert.equal(panel.querySelector('.jy-people').dataset.view,'present');
+ assert.equal(panel.querySelector('[data-people-filter="present"]').getAttribute('aria-pressed'),'true');
+ panel.querySelector('[data-people-filter="all"]').click();
+ assert.equal(panel.querySelector('.jy-people').dataset.view,'all');
+ b.querySelector('[data-to=idcard]').click();
  assert.equal(d.querySelectorAll('iframe[title="校园手册"]').length,0);
  toggle.click();
  assert.equal(panel.hidden,true);

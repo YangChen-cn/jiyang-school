@@ -4318,7 +4318,7 @@ function syncPlayerAssets(state) {
       root.dataset.page = page;
       now.hidden = page !== 'now';
       root.querySelector('[data-tab-target="'+(page==='now'?'people':page)+'"]').click();
-      root.querySelector('[data-people-filter="'+(page==='people' && full?'all':'present')+'"]').click();
+      root.querySelector('[data-people-filter="present"]').click();
     }
     header.querySelectorAll('[data-to]').forEach(b=>{b.onclick=()=>visit(b.dataset.to);});
     const last = source.dataset.lastPage;
