@@ -4131,14 +4131,28 @@
     header.innerHTML = `<div class="book-head"><strong>校园手册</strong><button data-settings>阅读设置</button><button aria-label="关闭手册" data-close>关闭 ×</button></div>
       <div class="book-prefs" hidden>
         <select aria-label="信息可见度" data-key="view"><option value="story">沉浸视角</option><option value="all">全知视角</option></select>
-        <select aria-label="阅读模式" data-key="reading"><option value="cinema">电影模式</option><option value="simple">简洁模式</option><option value="raw">原文模式</option></select>
+        <small data-dialogue-status style="flex-basis:100%" role="status"></small>
+        <select aria-label="阅读模式" data-key="reading"><option value="cinema">电影模式 · 气泡</option><option value="simple">简洁模式 · 无框</option><option value="raw">原文模式</option></select>
         <label><input type="checkbox" data-key="photo">场景图</label><label><input type="checkbox" data-key="avatar">头像</label><label><input type="checkbox" data-key="motion">动效</label>
       </div>
       <nav class="book-nav"><button data-to="now">此刻</button><button data-to="people">人物</button><button data-to="forum">校园</button><button data-to="map">地图</button><button data-to="idcard">我的</button></nav>
       <nav class="book-nav" data-life hidden><button data-to="forum">动态</button><button data-to="calendar">校历</button><button data-to="quests">奇遇</button></nav>`;
     root.prepend(header);
     const prefs = header.querySelector('.book-prefs');
-    header.querySelector('[data-settings]').onclick = () => { prefs.hidden = !prefs.hidden; };
+    function showDialogueStatus() {
+      const status = prefs.querySelector('[data-dialogue-status]');
+      if (!hostWin.__jyDialogue) {
+        status.textContent = '未检测到「正文对白」脚本，请检查酒馆助手的角色脚本。';
+        return;
+      }
+      const message = win.frameElement?.closest('.mes');
+      const count = message?.querySelectorAll('.mes_text [data-jy-dialogue-row]').length;
+      status.textContent = '正文对白已加载' + (count == null ? '' : count ? ' · 本楼识别 ' + count + ' 句' : ' · 本楼未识别到带姓名的对白');
+    }
+    header.querySelector('[data-settings]').onclick = () => {
+      prefs.hidden = !prefs.hidden;
+      if (!prefs.hidden) showDialogueStatus();
+    };
     header.querySelector('[data-close]').onclick = closeBook;
     doc.onkeydown = e => { if (e.key === 'Escape') closeBook(); };
     for (const control of prefs.querySelectorAll('[data-key]')) {
