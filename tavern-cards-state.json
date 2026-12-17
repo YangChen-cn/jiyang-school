@@ -3183,6 +3183,100 @@
           "prevent_outgoing": true,
           "delay_until": null
         }
+      },
+      "[港大]伊丽莎白_基础信息": {
+        "part": "basic",
+        "keywords": [
+          "伊丽莎白",
+          "Elizabeth",
+          "Liz",
+          "Lizzie",
+          "留学生",
+          "金发",
+          "坚尼地城",
+          "海景公寓",
+          "爹核士街"
+        ],
+        "abstract": "伊丽莎白基础设定、欧美留学背景、坚尼地城海景公寓与性格基调",
+        "contents": [
+          {
+            "content": "---\n<character_basic character=\"伊丽莎白\">"
+          },
+          {
+            "file": "世界书/港大/角色/伊丽莎白/基础信息.yaml"
+          },
+          {
+            "content": "</character_basic>"
+          }
+        ],
+        "uid": 249,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "伊丽莎白",
+            "Elizabeth",
+            "Liz",
+            "Lizzie",
+            "留学生",
+            "金发",
+            "坚尼地城",
+            "海景公寓",
+            "爹核士街"
+          ],
+          "scan_depth": 4
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 35
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]伊丽莎白_性格调色盘": {
+        "part": "personality",
+        "keywords": [
+          "伊丽莎白",
+          "Elizabeth",
+          "Liz",
+          "Lizzie"
+        ],
+        "abstract": "伊丽莎白按关系阶段动态展开的性格调色盘",
+        "contents": [
+          {
+            "content": "---\n<character_personality character=\"伊丽莎白\">"
+          },
+          {
+            "file": "世界书/港大/角色/伊丽莎白/性格调色盘.yaml"
+          },
+          {
+            "content": "</character_personality>"
+          }
+        ],
+        "uid": 250,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "伊丽莎白",
+            "Elizabeth",
+            "Liz",
+            "Lizzie"
+          ],
+          "scan_depth": 4
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 36
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
       }
     },
     "NPC": {
@@ -3802,6 +3896,41 @@
         "position": {
           "type": "after_character_definition",
           "order": 64
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]伊丽莎白_NSFW指导": {
+        "keywords": [
+          "伊丽莎白",
+          "Elizabeth",
+          "Liz",
+          "Lizzie"
+        ],
+        "abstract": "伊丽莎白解锁亲密后的表现风格与实战指导",
+        "contents": [
+          {
+            "file": "世界书/港大/角色/伊丽莎白/NSFW指导.yaml"
+          }
+        ],
+        "uid": 251,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "伊丽莎白",
+            "Elizabeth",
+            "Liz",
+            "Lizzie"
+          ],
+          "scan_depth": 6
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 65
         },
         "recursion": {
           "prevent_incoming": true,
@@ -5055,6 +5184,47 @@
         "position": {
           "type": "after_character_definition",
           "order": 146
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]坚尼地城海景公寓与落日微醺": {
+        "path": "世界书/港大/事件/坚尼地城海景公寓与落日微醺.yaml",
+        "keywords": [
+          "伊丽莎白",
+          "Elizabeth",
+          "Liz",
+          "海景公寓",
+          "爹核士街",
+          "新海旁",
+          "落地窗",
+          "白葡萄酒",
+          "阳台"
+        ],
+        "abstract": "港大夜色探索：坚尼地城新海旁 28 楼现代海景公寓落日微醺、黑胶夜话与直球擦火",
+        "uid": 252,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "伊丽莎白",
+            "Elizabeth",
+            "Liz",
+            "海景公寓",
+            "爹核士街",
+            "新海旁",
+            "落地窗",
+            "白葡萄酒",
+            "阳台"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 147
         },
         "recursion": {
           "prevent_incoming": true,
