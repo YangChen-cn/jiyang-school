@@ -15,6 +15,23 @@ async function run() {
  w.getCurrentMessageId=()=>7;
  w.getVariables=({message_id})=>({stat_data:sample});
  w.eval(engine);
+ for(const name of ['林清禾','顾以宁','周嘉欣','梁芷澄','沈砚秋','叶咏诗']){
+   w.dispatchEvent(new w.CustomEvent('jy-open-character-album',{detail:{name}}));
+   const choices=[...d.querySelectorAll('[data-album-grid] [data-action="set-album-avatar"]')];
+   const newer=['林清禾','顾以宁'].includes(name);
+   assert.deepEqual(choices.map(btn=>btn.dataset.albumSrc.endsWith('-new.webp')),[newer,!newer]);
+   for(const btn of choices){
+     btn.click();
+     assert.equal(w.localStorage.getItem('jy-avatar:'+name),btn.dataset.albumSrc);
+   }
+   d.querySelector('[data-action="close-album"]').click();
+ }
+ for(const [name,file] of [['伊丽莎白','elizabeth'],['陆舒然','lushuran']]){
+   w.dispatchEvent(new w.CustomEvent('jy-open-character-album',{detail:{name}}));
+   const src=d.querySelector('[data-album-grid] img').src;
+   assert.ok(src.endsWith('/albums/v1/hku/'+file+'.webp'));
+   d.querySelector('[data-action="close-album"]').click();
+ }
  const f=d.createElement('iframe');
  d.querySelector('#chat').append(f);
  const doc=f.contentDocument;
