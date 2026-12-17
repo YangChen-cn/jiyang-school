@@ -7,9 +7,9 @@ const HK_DEFAULTS = {
 };
 // 收盘日以港大剧情时间为界，且不晚于现实已完成的交易日。
 function hkCutoff(world,us,now=Date.now()){
-  const iso=String(world.日期).replaceAll('/','-');
+  const iso=stockDay(world.日期);
   const day=Date.parse(iso+'T00:00:00Z');
-  if(!Number.isFinite(day)||new Date(day).toISOString().slice(0,10)!==iso) throw Error('请先确认剧情日期');
+  if(!iso) throw Error('请先确认剧情日期');
   const local=new Date(now+8*3600000);
   const cap=local.getTime()-(us?(local.getUTCHours()<6?2:1):(local.getUTCHours()<17?1:0))*86400000;
   const last=day-(us ? 1 : /傍晚|夜晚|深夜|夜间/.test(world.时间段)?0:1)*86400000;

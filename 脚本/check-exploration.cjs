@@ -1775,7 +1775,11 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  let chatId='A';
  let onChatChanged;
  let bookWrites=0;
- mw.SillyTavern={getContext:()=>({getCurrentChatId:()=>chatId})};
+ const parser={commands:{},addCommandObject(cmd){this.commands[cmd.name]=cmd;}};
+ mw.SillyTavern={getContext:()=>({getCurrentChatId:()=>chatId,SlashCommandParser:parser,SlashCommand:{fromProps:opts=>opts}})};
+ let closeTick;
+ const nativeInterval=mw.setInterval.bind(mw);
+ mw.setInterval=(cb,ms,...args)=>ms===60000?(closeTick=cb,0):nativeInterval(cb,ms,...args);
  let beforeGeneration;
  mw.tavern_events={CHAT_CHANGED:'chat_changed',GENERATION_STARTED:'generation_started'};
  mw.eventOn=(name,fn)=>{if(name==='chat_changed') onChatChanged=fn;if(name==='generation_started') beforeGeneration=fn;return {stop(){}};};
@@ -2096,6 +2100,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    const afternoon={日期:'2024/09/03',时间段:'午后'};
    const night={...afternoon,时间段:'夜晚'};
    assert.equal(tape.hkCutoff(afternoon,false),'2024-09-02');
+   assert.equal(tape.hkCutoff({...night,日期:'2024/9/3'},false),'2024-09-03');
    assert.equal(tape.hkCutoff(night,false),'2024-09-03');
    assert.equal(tape.hkCutoff(night,true),'2024-09-02');
    const cache=new Map();
@@ -2170,6 +2175,40 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    assert.equal(dynamic.主角.投资.持仓.KO.名称,'可口可乐');
    const legacyStock=tape.normalizePortfolio({持仓:{AAPL:{股数:1,成本:222}},行情:{AAPL:230,MSFT:416},报价日:{AAPL:'2024-08-30'}});
    assert.equal(legacyStock.持仓.AAPL.现价,230);
+   assert.equal(legacyStock.持仓.AAPL.平均买入价,222);
+   const added=structuredClone(dynamic);
+   added.主角.投资.指令=[{操作:'买入',代码:'02800',价格:23,股数:1}];
+   callbackBox.pace({stat_data:added},{stat_data:dynamic});
+   assert.equal(added.主角.投资.持仓['02800'].平均买入价,21);
+   const balances=JSON.stringify(added.主角.钱包);
+   added.世界.日期='2024-09-05';
+   added.世界.时间段='傍晚';
+   mockChats.B.stat_data=added;
+   const requests=[];
+   mw.fetch=async url=>{
+     const symbol=url.split('param=')[1].split(',')[0];
+     requests.push(symbol);
+     const rows=symbol==='hk02800'?[['2024-09-05','21','22']]:symbol==='usKO.N'?[['2024-09-04','65','66'],['2024-09-05','66','90']]:[];
+     return {ok:true,json:()=>({data:{[symbol]:{day:rows}}})};
+   };
+   mw.getLastMessageId=()=>3;
+   assert.match(await closeTick(),/更新 2 只/);
+   const settled=mockChats.B.stat_data.主角;
+   assert.equal(settled.投资.持仓.KO.现价,66);
+   assert.equal(settled.投资.持仓.KO.报价日,'2024-09-04');
+   assert.equal(settled.投资.持仓['02800'].平均买入价,21);
+   assert.equal(settled.投资.持仓['02800'].现价,22);
+   assert.equal(settled.投资.浮盈,10.8);
+   assert.equal(JSON.stringify(settled.钱包),balances);
+   assert.ok(requests.every(k=>k==='hk02800'||k.startsWith('usKO.')));
+   const requestCount=requests.length;
+   await closeTick();
+   assert.equal(requests.length,requestCount);
+   assert.match(await parser.commands['jy-close'].callback(),/更新 0 只/);
+   const pendingClose=parser.commands['jy-close'].callback();
+   mockChats.B.stat_data.世界.日期='2024-09-06';
+   assert.match(await pendingClose,/取消更新/);
+   mw.getLastMessageId=()=>4;
    assert.doesNotMatch(JSON.stringify(legacyStock),/MSFT|行情/);
    assert.match(rejected.主角.投资.提示,/未结算/);
    mockChats.B=original;
@@ -2333,6 +2372,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.equal(mp.querySelector('[data-ambient="harbour"]').getAttribute('aria-pressed'),'false');
 
  mw.__jiyangFloatingMusicPlayerV2.destroy();
+ assert.equal(parser.commands['jy-close'],undefined);
  mw.__jyStatusEngineV1.destroy();
  assert.equal(md.getElementById('jy-floating-music-player'),null);
  } finally {

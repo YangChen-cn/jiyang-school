@@ -1077,12 +1077,23 @@ function stockCode(input){
   const us=raw.replace(/^US[:.]/,'').replace(/\.US$/,'').replace('-','.');
   return /^[A-Z]{1,8}(?:\.[A-Z]{1,2})?$/.test(us)?us:'';
 }
+function stockDay(value){
+  const m=String(value??'').trim().match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+  if(!m) return '';
+  const iso=m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
+  const date=new Date(iso+'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().startsWith(iso)?iso:'';
+}
+function averageEntry(h){
+  return Number((h.成本/h.股数).toFixed(4));
+}
 function normalizePortfolio(base){
   const a=JSON.parse(JSON.stringify(base));
   for(const [k,h] of Object.entries(a.持仓)){
     h.名称 ||= k;
+    h.平均买入价=averageEntry(h);
     h.现价 ??= a.行情?.[k] ?? Math.round(100*h.成本/h.股数)/100;
-    h.报价日 ??= a.报价日?.[k] || '';
+    h.报价日=stockDay(h.报价日??a.报价日?.[k]);
   }
   delete a.行情;
   delete a.报价日;
@@ -1133,7 +1144,7 @@ function hkSettle(player, orders, date, feed=false) {
     if(!p.名称 || p.名称===k) p.名称=name||k;
     if(side==='报价' || p.现价!==price){
       p.现价=price;
-      p.报价日=(feed && o.行情日) || String(date||'').replaceAll('/','-');
+      p.报价日=(feed && o.行情日) || stockDay(date);
     }
     if(side==='报价') continue;
     if(!['买入','卖出'].includes(side) || !Number.isSafeInteger(qty) || qty<1 || qty>10000000) throw Error('股数须为正整数');
@@ -1152,6 +1163,7 @@ function hkSettle(player, orders, date, feed=false) {
       if(qty===p.股数) delete a.持仓[k];
       else a.持仓[k]={...p,股数:p.股数-qty,成本:(cents(p.成本)-cost)/100};
     }
+    if(a.持仓[k]) a.持仓[k].平均买入价=averageEntry(a.持仓[k]);
     a.最近成交=[{日期:String(date||'').slice(0,10),操作:side,代码:k,名称:p.名称,股数:qty,价格:price,...(side==='卖出'?{盈亏:gain/100}:{})},...a.最近成交].slice(0,5);
   }
   let market=0, floating=0;
@@ -1192,9 +1204,9 @@ const HK_DEFAULTS = {
 };
 // 收盘日以港大剧情时间为界，且不晚于现实已完成的交易日。
 function hkCutoff(world,us,now=Date.now()){
-  const iso=String(world.日期).replaceAll('/','-');
+  const iso=stockDay(world.日期);
   const day=Date.parse(iso+'T00:00:00Z');
-  if(!Number.isFinite(day)||new Date(day).toISOString().slice(0,10)!==iso) throw Error('请先确认剧情日期');
+  if(!iso) throw Error('请先确认剧情日期');
   const local=new Date(now+8*3600000);
   const cap=local.getTime()-(us?(local.getUTCHours()<6?2:1):(local.getUTCHours()<17?1:0))*86400000;
   const last=day-(us ? 1 : /傍晚|夜晚|深夜|夜间/.test(world.时间段)?0:1)*86400000;
@@ -1246,6 +1258,107 @@ async function hkHistory(host,k,end){
   const rows=[...byDay].sort(([a],[b])=>a.localeCompare(b));
   if(online) try { host.localStorage.setItem(key,JSON.stringify(rows.slice(-360))); } catch {}
   return {online,name,rows:rows.filter(([d])=>d<=end).slice(-24)};
+}
+
+// 只对最新回复的持仓估值。定时检查弥补生成结束早于 MVU 写回、浏览器休眠和断网。
+function startClosingPrices(){
+  let disposed=false, pending=false, timer, revision=0;
+  const checked=new Map();
+  const context=()=>appWindow.SillyTavern?.getContext?.();
+  const active=ctx=>ctx?.streamingProcessor && !ctx.streamingProcessor.isFinished && !ctx.streamingProcessor.isStopped;
+  const stamp=state=>JSON.stringify([state?.世界?.当前校区,state?.世界?.日期,state?.世界?.时间段,state?.主角?.投资]);
+  async function updateClose(force=false){
+    if(disposed || pending) return '收市更新进行中';
+    if(hkDesk) return '请在交易室使用更新行情';
+    const ctx=context(),id=getLastFloorId(),chat=currentChatId();
+    if(!chat || id<0 || ctx?.chat?.[id]?.is_user || active(ctx) || doc.querySelector('#mes_stop')?.offsetWidth) return '请等待当前回复完成';
+    const read=api('getVariables'),update=api('updateVariablesWith');
+    if(!read || !update) return '无法读写当前楼层';
+    const options={type:'message',message_id:id};
+    const s=read(options)?.stat_data,a=s?.主角?.投资;
+    if(s?.世界?.当前校区!=='香港大学'||!a?.已开启) return '当前楼层未启用港美股投资';
+    const swipe=ctx?.chat?.[id]?.swipe_id,version=revision,signature=stamp(s);
+    const current=()=>!disposed && !hkDesk && version===revision && currentChatId()===chat &&
+      getLastFloorId()===id && context()?.chat?.[id]?.swipe_id===swipe && !active(context()) &&
+      !doc.querySelector('#mes_stop')?.offsetWidth;
+    const positions=normalizePortfolio(a).持仓;
+    const tasks=[];
+    for(const [k,h] of Object.entries(positions)){
+      if(!k || stockCode(k)!==k) continue;
+      const end=hkCutoff(s.世界,hkCurrency(k)==='美元');
+      const key=[chat,k,end,h.报价日,h.现价].join('|');
+      if(h.报价日>end || (!force && (checked.get(key)||0)>Date.now())) continue;
+      tasks.push({k,end,key,h});
+    }
+    if(!tasks.length) return '没有待更新的持仓';
+    pending=true;
+    try{
+      const orders=[],checks=[];
+      let offline=0;
+      for(let i=0;i<tasks.length;i+=4){
+        if(!current()) return '存档已变化，取消更新';
+        await Promise.all(tasks.slice(i,i+4).map(async({k,end,key,h})=>{
+          const {rows,name,online}=await hkHistory(appWindow,k,end);
+          const last=rows.at(-1);
+          if(!online) offline++;
+          const expires=Date.now()+(online && last?.[0]===end?86400000:online?3600000:300000);
+          checks.push([key,expires]);
+          if(!last || last[0]<h.报价日 || (last[0]===h.报价日 && last[1]===h.现价 && h.名称!==k)) return;
+          checks.push([[chat,k,end,last[0],last[1]].join('|'),expires]);
+          orders.push({操作:'报价',代码:k,名称:name,行情日:last[0],价格:last[1]});
+        }));
+      }
+      if(!current() || stamp(read(options)?.stat_data)!==signature) return '存档已变化，取消更新';
+      if(orders.length){
+        let expected;
+        await update(vars=>{
+          const state=vars.stat_data;
+          if(!current() || stamp(state)!==signature) throw Error('持仓或楼层已变化');
+          const player={...state.主角};
+          hkSettle(player,orders,state.世界.日期,true);
+          if(a.提示) player.投资.提示=a.提示;
+          state.主角.投资=player.投资;
+          expected=stamp(state);
+          return vars;
+        },options);
+        if(!current() || !expected || stamp(read(options)?.stat_data)!==expected) return '未确认保存，请重新核对';
+        appWindow.dispatchEvent(new appWindow.CustomEvent('jy-wallet-changed',{detail:id}));
+      }
+      if(checked.size>512) checked.clear();
+      for(const [k,t] of checks) checked.set(k,t);
+      return '已核对 '+tasks.length+' 只持股，更新 '+orders.length+' 只'+(offline?'，'+offline+' 只使用本地记录':'');
+    } finally { pending=false; }
+  }
+  const safe=async force=>{
+    try { return await updateClose(force); }
+    catch(error){ console.warn('[港美股收市]',error); return '收市更新失败，请检查行情或楼层'; }
+  };
+  const schedule=()=>{
+    revision++;
+    appWindow.clearTimeout(timer);
+    timer=appWindow.setTimeout(()=>safe(false),1800);
+  };
+  const subs=['MESSAGE_SWIPED','GENERATION_ENDED','MESSAGE_RECEIVED']
+    .filter(key=>events?.[key]).map(key=>eventOn?.(events[key],schedule));
+  const interval=appWindow.setInterval(()=>safe(false),60000);
+  schedule();
+  const {SlashCommandParser:parser,SlashCommand:command}=context()||{};
+  let registered;
+  if(parser?.addCommandObject && command?.fromProps && !parser.commands?.['jy-close']){
+    registered=command.fromProps({name:'jy-close',helpString:'按剧情日期核对港美股持仓收盘价',callback:async()=>{
+      const result=await safe(true);
+      appWindow.toastr?.info(result);
+      return result;
+    }});
+    parser.addCommandObject(registered);
+  }
+  return {schedule,stop(){
+    disposed=true;
+    appWindow.clearInterval(interval);
+    appWindow.clearTimeout(timer);
+    for(const sub of subs) sub?.stop?.();
+    if(registered && parser.commands?.['jy-close']===registered) delete parser.commands['jy-close'];
+  }};
 }
 
 let hkDesk;
@@ -1376,7 +1489,7 @@ function openHkDesk(){
     const pos=a.持仓[selected],cur=hkCurrency(selected),price=quote(selected).price,rows=series[selected]||[];
     const stat=(title,value)=>`<div><small>${title}</small><b>${value}</b></div>`;
     const pnl=n=>`<span class="${tone(n)}">${signed(n)}</span>`;
-    const holding=Object.entries(a.持仓).filter(([k])=>stockCode(k)===k).map(([k,h])=>`<div class="row"><button data-stock="${k}">${esc(quote(k).name)}</button><span>${h.股数} 股 · 均价 ${money(h.成本/h.股数)}<small>${hkCurrency(k)}浮盈 ${pnl(quote(k).price*h.股数-h.成本)}</small></span></div>`).join('');
+    const holding=Object.entries(a.持仓).filter(([k])=>stockCode(k)===k).map(([k,h])=>`<div class="row"><button data-stock="${k}">${esc(quote(k).name)}</button><span>${h.股数} 股 · 均价 ${money(h.平均买入价??averageEntry(h))}<small>现价 ${money(quote(k).price)} · ${esc(quote(k).day)} </small><small>${hkCurrency(k)}浮盈 ${pnl(quote(k).price*h.股数-h.成本)}</small></span></div>`).join('');
     ui.innerHTML=head+`<article class="hero">
       <div><small>总资产折港元</small><div class="sum">${money(hkCashValue(w)+a.市值)}</div></div>
       ${stat('投资市值 · HKD',money(a.市值))}${stat('累计盈亏 · HKD',pnl(a.总盈亏))}
@@ -1919,8 +2032,10 @@ function openHkDesk(){
   const beforeGeneration = events?.GENERATION_STARTED && eventOn?.(events.GENERATION_STARTED, (_type, options, dryRun) => {
     if (!dryRun && !options?.skipWIAN) return probeWorldbookDlc(true, true);
   });
+  const closingPrices=startClosingPrices();
   const chatChange = events?.CHAT_CHANGED && eventOn?.(events.CHAT_CHANGED, () => {
     closeHkDesk();
+    closingPrices.schedule();
     if (state.activeTab === 'relationship') renderAffectionSettings();
     return probeWorldbookDlc(true);
   });
@@ -2016,6 +2131,7 @@ function openHkDesk(){
   }
 
   function destroyMusicPlayer() {
+    closingPrices.stop();
     closeHkDesk();
     ++dlcProbe;
     stopAmbient();

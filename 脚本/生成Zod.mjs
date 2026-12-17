@@ -62,7 +62,7 @@ const statusSrc=fs.readFileSync(statusPath,'utf8');
 const fxSlot=/  \/\/ FX_BEGIN[\s\S]*?  \/\/ FX_END/g;
 if(statusSrc.match(fxSlot)?.length!==1) throw Error('缺少汇率标记');
 fs.writeFileSync(statusPath,statusSrc.replace(fxSlot,()=> '  // FX_BEGIN\n'+rates+'  // FX_END'));
-const exchange = ['三币折算.js','港股.js','历史行情.js','港股页面.js'].map(file=>fs.readFileSync(path.join(here,file),'utf8')).join('\n');
+const exchange = ['三币折算.js','港股.js','历史行情.js','收市更新.js','港股页面.js'].map(file=>fs.readFileSync(path.join(here,file),'utf8')).join('\n');
 const consolePath = path.join(here,'多功能悬浮球.js');
 const consoleText = fs.readFileSync(consolePath,'utf8');
 const slot = /  \/\/ HK_STOCK_BEGIN[\s\S]*?  \/\/ HK_STOCK_END/g;

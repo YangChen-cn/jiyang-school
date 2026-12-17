@@ -6,12 +6,23 @@ function stockCode(input){
   const us=raw.replace(/^US[:.]/,'').replace(/\.US$/,'').replace('-','.');
   return /^[A-Z]{1,8}(?:\.[A-Z]{1,2})?$/.test(us)?us:'';
 }
+function stockDay(value){
+  const m=String(value??'').trim().match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+  if(!m) return '';
+  const iso=m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
+  const date=new Date(iso+'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().startsWith(iso)?iso:'';
+}
+function averageEntry(h){
+  return Number((h.成本/h.股数).toFixed(4));
+}
 function normalizePortfolio(base){
   const a=JSON.parse(JSON.stringify(base));
   for(const [k,h] of Object.entries(a.持仓)){
     h.名称 ||= k;
+    h.平均买入价=averageEntry(h);
     h.现价 ??= a.行情?.[k] ?? Math.round(100*h.成本/h.股数)/100;
-    h.报价日 ??= a.报价日?.[k] || '';
+    h.报价日=stockDay(h.报价日??a.报价日?.[k]);
   }
   delete a.行情;
   delete a.报价日;
@@ -62,7 +73,7 @@ function hkSettle(player, orders, date, feed=false) {
     if(!p.名称 || p.名称===k) p.名称=name||k;
     if(side==='报价' || p.现价!==price){
       p.现价=price;
-      p.报价日=(feed && o.行情日) || String(date||'').replaceAll('/','-');
+      p.报价日=(feed && o.行情日) || stockDay(date);
     }
     if(side==='报价') continue;
     if(!['买入','卖出'].includes(side) || !Number.isSafeInteger(qty) || qty<1 || qty>10000000) throw Error('股数须为正整数');
@@ -81,6 +92,7 @@ function hkSettle(player, orders, date, feed=false) {
       if(qty===p.股数) delete a.持仓[k];
       else a.持仓[k]={...p,股数:p.股数-qty,成本:(cents(p.成本)-cost)/100};
     }
+    if(a.持仓[k]) a.持仓[k].平均买入价=averageEntry(a.持仓[k]);
     a.最近成交=[{日期:String(date||'').slice(0,10),操作:side,代码:k,名称:p.名称,股数:qty,价格:price,...(side==='卖出'?{盈亏:gain/100}:{})},...a.最近成交].slice(0,5);
   }
   let market=0, floating=0;
