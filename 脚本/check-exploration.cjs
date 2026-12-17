@@ -1461,6 +1461,12 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.match(rulesOn,/渠道也可用「修士风闻」/);
  const rumor={标识:'rumor-1',日期:'2021-07-03',渠道:'修士风闻',来源:'城郊夜跑群',标题:'山顶青光',摘要:'传闻：步道上看到短暂青光。'};
  const ordinaryPost={标识:'campus-1',日期:'2021-07-03',渠道:'趣事',来源:'校园树洞',标题:'暑假自习',摘要:'阅览室调整开放时间。'};
+ for(const rules of [rulesOff,rulesHku,rulesOn]){
+   assert.match(rules,/来源、点赞、互动\[\]\.用户优先用自拟的普通同学网名/);
+ }
+ const studentPost={...ordinaryPost,渠道:'八卦',来源:'早八等车中',点赞:['西环走路王','hall_404'],互动:[{用户:'hall_404',内容:'阅览室周六也开吗？'}]};
+ const [parsedPost]=schemaBox.schema.parse({校园:{动态流:[studentPost]}}).校园.动态流;
+ for(const field of ['来源','点赞','互动']) assert.deepEqual(JSON.parse(JSON.stringify(parsedPost[field])),studentPost[field]);
  const forumCampus={有效公告:[],动态流:[ordinaryPost,rumor]};
  assert.equal(schemaBox.schema.parse({校园:forumCampus}).校园.动态流[1].渠道,'修士风闻');
  const snapshotTpl=read('世界书/变量/变量列表.txt');
