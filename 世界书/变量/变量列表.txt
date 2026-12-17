@@ -8,7 +8,7 @@ if(snapshot.主角?.投资){
   const {投资:a,...player}=snapshot.主角;
   snapshot.主角=player;
   if(snapshot.世界?.当前校区==='香港大学' && a.已开启){
-    const {盈亏线,...info}=a;
+    const {盈亏线,行情,报价日,...info}=a;
     player.投资=info;
   }
 }

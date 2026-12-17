@@ -1,13 +1,24 @@
 // 两个独立脚本共享同一结算器。汇总用港元，现金与总成本在计算时转为分。
-// 第二列为腾讯不复权日线 2024-08-30 收盘价，仅作离线起始快照。
-const HK_TAPE = {
-  '00700':['腾讯控股',382], '09988':['阿里巴巴',81.45], '01810':['小米集团',19.5],
-  '03690':['美团',118.2], '00005':['汇丰控股',68.6], '01211':['比亚迪股份',241.2],
-  AAPL:['苹果',229], NVDA:['英伟达',119.37], TSLA:['特斯拉',214.11],
-  MSFT:['微软',417.14], AMZN:['亚马逊',178.5], GOOGL:['谷歌',163.38]
-};
+function stockCode(input){
+  const raw=String(input??'').trim().toUpperCase();
+  const hk=raw.match(/^(?:HK[:.]?)?(\d{1,5})(?:\.HK)?$/);
+  if(hk && Number(hk[1])) return hk[1].padStart(5,'0');
+  const us=raw.replace(/^US[:.]/,'').replace(/\.US$/,'').replace('-','.');
+  return /^[A-Z]{1,8}(?:\.[A-Z]{1,2})?$/.test(us)?us:'';
+}
+function normalizePortfolio(base){
+  const a=JSON.parse(JSON.stringify(base));
+  for(const [k,h] of Object.entries(a.持仓)){
+    h.名称 ||= k;
+    h.现价 ??= a.行情?.[k] ?? Math.round(100*h.成本/h.股数)/100;
+    h.报价日 ??= a.报价日?.[k] || '';
+  }
+  delete a.行情;
+  delete a.报价日;
+  return a;
+}
 function hkAccount() {
-  return {已开启:true,市值:0,持仓:{},行情:{},报价日:{},已实现:0,浮盈:0,总盈亏:0,最近成交:[],指令:[],盈亏线:[0]};
+  return {已开启:true,市值:0,持仓:{},已实现:0,浮盈:0,总盈亏:0,最近成交:[],指令:[],盈亏线:[0]};
 }
 function hkCurrency(k) { return /^\d/.test(k)?'港币':'美元'; }
 function hkEquivalent(k,cents) { return Math.round(cents*HK_FX[hkCurrency(k)]/100); }
@@ -33,32 +44,34 @@ function hkSettle(player, orders, date, feed=false) {
     if(need>0) throw Error('三币现金不足，未扣款');
     wallet[currency]=Math.floor(Math.abs(need)/HK_FX[currency])/100;
   }
-  const a = JSON.parse(JSON.stringify(base));
-  if (!a.已开启 || !Array.isArray(orders) || orders.length>12) throw Error('请检查账户和指令数量');
+  const a = normalizePortfolio(base);
+  if (!a.已开启 || !Array.isArray(orders)) throw Error('请检查账户和指令格式');
   const cents = x => Math.round(x*100);
   for(const o of orders) {
     if(o?.操作==='支付'){
       if(!Number.isFinite(o.金额)||cents(o.金额)/100!==o.金额) throw Error('付款金额无效');
       pay(o.币种,cents(o.金额)); continue;
     }
-    const code=String(o?.代码 ?? '').trim().toUpperCase();
-    const k=/^\d+$/.test(code)?code.padStart(5,'0'):code;
+    const k=stockCode(o?.代码);
+    if(!k) throw Error('请填写港股数字代码或美股交易代码');
     const currency=hkCurrency(k);
-    const side=o?.操作, price=o?.价格, qty=o?.股数;
-    if(!Object.hasOwn(HK_TAPE,k)) throw Error('代码不在模拟行情内');
-    if(!Number.isFinite(price) || price<=0 || price>100000 || cents(price)/100!==price) throw Error('价格须为正数，最多两位小数');
-    if(side==='报价' || a.行情[k]!==price){
-      a.行情[k]=price;
-      a.报价日[k]=(feed && o.行情日) || String(date||'').replaceAll('/','-');
+    const p=a.持仓[k] || {股数:0,成本:0};
+    const side=o?.操作, price=o?.价格 ?? p.现价, qty=o?.股数;
+    const name=String(o?.名称||'').trim().slice(0,60);
+    if(!Number.isFinite(price) || price<=0 || !Number.isSafeInteger(cents(price)) || cents(price)/100!==price) throw Error('价格须为正数，最多两位小数');
+    if(!p.名称 || p.名称===k) p.名称=name||k;
+    if(side==='报价' || p.现价!==price){
+      p.现价=price;
+      p.报价日=(feed && o.行情日) || String(date||'').replaceAll('/','-');
     }
     if(side==='报价') continue;
     if(!['买入','卖出'].includes(side) || !Number.isSafeInteger(qty) || qty<1 || qty>10000000) throw Error('股数须为正整数');
-    const p=a.持仓[k] || {股数:0,成本:0};
     const value=cents(price)*qty;
+    if(!Number.isSafeInteger(value)) throw Error('成交额超出范围');
     let gain=0;
     if(side==='买入') {
       pay(currency,value);
-      a.持仓[k]={股数:p.股数+qty,成本:(cents(p.成本)+value)/100};
+      a.持仓[k]={...p,股数:p.股数+qty,成本:(cents(p.成本)+value)/100};
     } else {
       if(qty>p.股数) throw Error('可卖股数不足');
       const cost=Math.round(cents(p.成本)*(qty/p.股数));
@@ -66,13 +79,13 @@ function hkSettle(player, orders, date, feed=false) {
       a.已实现=(cents(a.已实现)+hkEquivalent(k,gain))/100;
       wallet[currency]=(cents(wallet[currency])+value)/100;
       if(qty===p.股数) delete a.持仓[k];
-      else a.持仓[k]={股数:p.股数-qty,成本:(cents(p.成本)-cost)/100};
+      else a.持仓[k]={...p,股数:p.股数-qty,成本:(cents(p.成本)-cost)/100};
     }
-    a.最近成交=[{日期:String(date||'').slice(0,10),操作:side,代码:k,股数:qty,价格:price,...(side==='卖出'?{盈亏:gain/100}:{})},...a.最近成交].slice(0,5);
+    a.最近成交=[{日期:String(date||'').slice(0,10),操作:side,代码:k,名称:p.名称,股数:qty,价格:price,...(side==='卖出'?{盈亏:gain/100}:{})},...a.最近成交].slice(0,5);
   }
   let market=0, floating=0;
   for(const [k,p] of Object.entries(a.持仓)){
-    const value=cents(a.行情[k])*p.股数;
+    const value=cents(p.现价)*p.股数;
     market+=hkEquivalent(k,value);
     floating+=hkEquivalent(k,value-cents(p.成本));
   }
@@ -93,7 +106,7 @@ function settleHkStory(state, before) {
   if(!old) { delete state.主角.投资; return; }
   const orders=state.主角.投资?.指令;
   const active=old.已开启 && state.世界?.当前校区==='香港大学' && before.世界?.当前校区==='香港大学';
-  state.主角.投资={...old,指令:[]};
+  state.主角.投资={...normalizePortfolio(old),指令:[]};
   if(!active || !orders?.length) return;
   try { hkSettle(state.主角,orders,state.世界.日期); }
   catch(e) { state.主角.投资.提示='本轮未结算：'+e.message; }

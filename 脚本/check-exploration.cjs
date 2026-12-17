@@ -2119,6 +2119,16 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    const desk=md.querySelector('#jy-invest>div').shadowRoot;
    const tap=async selector=>{desk.querySelector(selector).click();await settle()};
    await tap('[data-do=enable]');
+   const initialInvestment=JSON.stringify(mockChats.B.stat_data.主角.投资);
+   assert.doesNotMatch(initialInvestment,/行情|AAPL|00700/);
+   mw.fetch=async url=>({ok:true,json:()=>({data:url.includes('usSPY.AM,')?{'usSPY.AM':{day:[['2024-08-30','10','11']],qt:{'usSPY.AM':['','标普 ETF']}}}:{}})});
+   desk.querySelector('[data-lookup] input').value='spy';
+   await tap('[data-lookup] button');
+   assert.equal(JSON.stringify(mockChats.B.stat_data.主角.投资),initialInvestment);
+   await tap('[data-do=buy]');
+   assert.equal(mockChats.B.stat_data.主角.投资.持仓.SPY.名称,'标普 ETF');
+   await tap('[data-do=sell]');
+   assert.equal(mockChats.B.stat_data.主角.投资.持仓.SPY,undefined);
    await tap('[data-stock=AAPL]');
    await tap('[data-do=buy]');
    const prev=mockChats.B.stat_data;
@@ -2129,7 +2139,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    assert.equal(schemaBox.schema.parse(prev).主角.投资.最近成交[0].代码,'AAPL');
    await tap('[data-do=buy]');
    assert.match(desk.querySelector('output').textContent,/不足/);
-   assert.equal(mockChats.B.stat_data.主角.投资.最近成交.length,1);
+   assert.equal(mockChats.B.stat_data.主角.投资.最近成交.length,3);
    await tap('[data-do=close]');
    const after=structuredClone(prev);
    after.主角.投资.指令=[{操作:'报价',代码:'AAPL',价格:240}];
@@ -2152,7 +2162,15 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    rejected.主角.投资.指令=[{操作:'支付',币种:'美元',金额:1},{操作:'卖出',代码:'00700',股数:3,价格:385}];
    callbackBox.pace({stat_data:rejected},{stat_data:partial});
    assert.equal(rejected.主角.钱包.美元,partial.主角.钱包.美元);
-   assert.equal(rejected.主角.投资.最近成交.length,4);
+   assert.equal(rejected.主角.投资.最近成交.length,5);
+   const dynamic=structuredClone(sold);
+   dynamic.主角.投资.指令=[{操作:'买入',代码:'2800.HK',名称:'盈富基金',股数:2,价格:20},{操作:'买入',代码:'ko',名称:'可口可乐',股数:1,价格:65}];
+   callbackBox.pace({stat_data:dynamic},{stat_data:sold});
+   assert.equal(dynamic.主角.投资.持仓['02800'].名称,'盈富基金');
+   assert.equal(dynamic.主角.投资.持仓.KO.名称,'可口可乐');
+   const legacyStock=tape.normalizePortfolio({持仓:{AAPL:{股数:1,成本:222}},行情:{AAPL:230,MSFT:416},报价日:{AAPL:'2024-08-30'}});
+   assert.equal(legacyStock.持仓.AAPL.现价,230);
+   assert.doesNotMatch(JSON.stringify(legacyStock),/MSFT|行情/);
    assert.match(rejected.主角.投资.提示,/未结算/);
    mockChats.B=original;
  }
