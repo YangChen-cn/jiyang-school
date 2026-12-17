@@ -9,7 +9,11 @@ if(snapshot.主角?.投资){
   snapshot.主角=player;
   if(snapshot.世界?.当前校区==='香港大学' && a.已开启){
     const {盈亏线,行情,报价日,...info}=a;
-    player.投资=info;
+    player.投资={...info,持仓:Object.fromEntries(Object.entries(a.持仓||{}).map(([k,h])=>{
+      const {成本,...position}=h;
+      if(Number.isFinite(成本)) position.平均买入价=成本/h.股数;
+      return [k,position];
+    }))};
   }
 }
 const sealed = snapshot.剧情?.灵气复苏?.已开启 !== true || String(snapshot.世界?.当前校区).trim() === '香港大学';

@@ -126,7 +126,7 @@ function openHkDesk(){
     const pos=a.持仓[selected],cur=hkCurrency(selected),price=quote(selected).price,rows=series[selected]||[];
     const stat=(title,value)=>`<div><small>${title}</small><b>${value}</b></div>`;
     const pnl=n=>`<span class="${tone(n)}">${signed(n)}</span>`;
-    const holding=Object.entries(a.持仓).filter(([k])=>stockCode(k)===k).map(([k,h])=>`<div class="row"><button data-stock="${k}">${esc(quote(k).name)}</button><span>${h.股数} 股 · 均价 ${money(h.平均买入价??averageEntry(h))}<small>现价 ${money(quote(k).price)} · ${esc(quote(k).day)} </small><small>${hkCurrency(k)}浮盈 ${pnl(quote(k).price*h.股数-h.成本)}</small></span></div>`).join('');
+    const holding=Object.entries(a.持仓).filter(([k])=>stockCode(k)===k).map(([k,h])=>`<div class="row"><button data-stock="${k}">${esc(quote(k).name)}</button><span>${h.股数} 股 · 均价 ${averageEntry(h).toLocaleString('zh-HK',{minimumFractionDigits:2,maximumFractionDigits:4})}<small>现价 ${money(quote(k).price)} · ${esc(quote(k).day)} </small><small>${hkCurrency(k)}浮盈 ${pnl(quote(k).price*h.股数-h.成本)}</small></span></div>`).join('');
     ui.innerHTML=head+`<article class="hero">
       <div><small>总资产折港元</small><div class="sum">${money(hkCashValue(w)+a.市值)}</div></div>
       ${stat('投资市值 · HKD',money(a.市值))}${stat('累计盈亏 · HKD',pnl(a.总盈亏))}

@@ -31,7 +31,10 @@ const CampusPost = z.object({
 
 const InvestmentFields = {
   已开启:z.boolean(), 市值:z.number(), 已实现:z.number(), 浮盈:z.number(), 总盈亏:z.number(),
-  持仓:z.record(z.string(),z.object({股数:z.number(),成本:z.number(),平均买入价:z.number().optional(),名称:z.string().optional(),现价:z.number().optional(),报价日:z.string().optional()})),
+  持仓:z.record(z.string(),z.preprocess(h =>
+    h && typeof h==='object' && '成本' in h && '股数' in h && typeof h.成本==='number' && typeof h.股数==='number'
+      ? {...h,平均买入价:h.成本/h.股数} : h,
+    z.object({股数:z.number().int().positive(),平均买入价:z.number(),名称:z.string().optional(),现价:z.number().optional(),报价日:z.string().optional()}))),
   盈亏线:z.array(z.number()), 提示:z.string().optional(),
   最近成交:z.array(z.object({日期:z.string(),操作:z.string(),名称:z.string().optional(),代码:z.string(),股数:z.number(),价格:z.number(),盈亏:z.number().optional()})),
   指令:z.array(z.object({操作:z.string(),名称:z.string().optional(),币种:z.string().optional(),金额:z.number().optional(),代码:z.string().optional(),股数:z.number().optional(),价格:z.number().optional()})),

@@ -2139,7 +2139,13 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    const prev=mockChats.B.stat_data;
    assert.equal(prev.主角.钱包.美元,0);
    assert.equal(prev.主角.钱包.港币,7.8);
-   assert.equal(prev.主角.投资.持仓.AAPL.成本,229);
+   assert.equal(prev.主角.投资.持仓.AAPL.平均买入价,229);
+   assert.ok(!('成本' in prev.主角.投资.持仓.AAPL));
+   const oldBasis=structuredClone(prev);
+   oldBasis.主角.投资.持仓.AAPL={股数:3,成本:100,平均买入价:33.3333};
+   const migratedPosition=schemaBox.schema.parse(oldBasis).主角.投资.持仓.AAPL;
+   assert.equal(migratedPosition.平均买入价,100/3);
+   assert.ok(!('成本' in migratedPosition));
    assert.equal(prev.主角.投资.市值,1786.2);
    assert.equal(schemaBox.schema.parse(prev).主角.投资.最近成交[0].代码,'AAPL');
    await tap('[data-do=buy]');
@@ -2161,7 +2167,8 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    const partial=structuredClone(sold);
    partial.主角.投资.指令=[{操作:'买入',代码:'00700',股数:3,价格:380},{操作:'卖出',代码:'00700',股数:1,价格:385}];
    callbackBox.pace({stat_data:partial},{stat_data:sold});
-   assert.equal(partial.主角.投资.持仓['00700'].成本,760);
+   assert.equal(partial.主角.投资.持仓['00700'].平均买入价,380);
+   assert.ok(!('成本' in partial.主角.投资.持仓['00700']));
    assert.equal(partial.主角.投资.总盈亏,100.8);
    const rejected=structuredClone(partial);
    rejected.主角.投资.指令=[{操作:'支付',币种:'美元',金额:1},{操作:'卖出',代码:'00700',股数:3,价格:385}];
@@ -2176,6 +2183,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    const legacyStock=tape.normalizePortfolio({持仓:{AAPL:{股数:1,成本:222}},行情:{AAPL:230,MSFT:416},报价日:{AAPL:'2024-08-30'}});
    assert.equal(legacyStock.持仓.AAPL.现价,230);
    assert.equal(legacyStock.持仓.AAPL.平均买入价,222);
+   assert.ok(!('成本' in legacyStock.持仓.AAPL));
    const added=structuredClone(dynamic);
    added.主角.投资.指令=[{操作:'买入',代码:'02800',价格:23,股数:1}];
    callbackBox.pace({stat_data:added},{stat_data:dynamic});

@@ -14,14 +14,15 @@ function stockDay(value){
   return Number.isFinite(date.getTime()) && date.toISOString().startsWith(iso)?iso:'';
 }
 function averageEntry(h){
-  return Number((h.成本/h.股数).toFixed(4));
+  return Number.isFinite(h.成本) ? h.成本/h.股数 : h.平均买入价;
 }
 function normalizePortfolio(base){
   const a=JSON.parse(JSON.stringify(base));
   for(const [k,h] of Object.entries(a.持仓)){
     h.名称 ||= k;
     h.平均买入价=averageEntry(h);
-    h.现价 ??= a.行情?.[k] ?? Math.round(100*h.成本/h.股数)/100;
+    delete h.成本;
+    h.现价 ??= a.行情?.[k] ?? Math.round(100*h.平均买入价)/100;
     h.报价日=stockDay(h.报价日??a.报价日?.[k]);
   }
   delete a.行情;
@@ -66,7 +67,7 @@ function hkSettle(player, orders, date, feed=false) {
     const k=stockCode(o?.代码);
     if(!k) throw Error('请填写港股数字代码或美股交易代码');
     const currency=hkCurrency(k);
-    const p=a.持仓[k] || {股数:0,成本:0};
+    const p=a.持仓[k] || {股数:0,平均买入价:0};
     const side=o?.操作, price=o?.价格 ?? p.现价, qty=o?.股数;
     const name=String(o?.名称||'').trim().slice(0,60);
     if(!Number.isFinite(price) || price<=0 || !Number.isSafeInteger(cents(price)) || cents(price)/100!==price) throw Error('价格须为正数，最多两位小数');
@@ -79,27 +80,27 @@ function hkSettle(player, orders, date, feed=false) {
     if(!['买入','卖出'].includes(side) || !Number.isSafeInteger(qty) || qty<1 || qty>10000000) throw Error('股数须为正整数');
     const value=cents(price)*qty;
     if(!Number.isSafeInteger(value)) throw Error('成交额超出范围');
+    const basis=cents(p.平均买入价*p.股数);
     let gain=0;
     if(side==='买入') {
       pay(currency,value);
-      a.持仓[k]={...p,股数:p.股数+qty,成本:(cents(p.成本)+value)/100};
+      a.持仓[k]={...p,股数:p.股数+qty,平均买入价:(basis+value)/100/(p.股数+qty)};
     } else {
       if(qty>p.股数) throw Error('可卖股数不足');
-      const cost=Math.round(cents(p.成本)*(qty/p.股数));
+      const cost=Math.round(basis*(qty/p.股数));
       gain=value-cost;
       a.已实现=(cents(a.已实现)+hkEquivalent(k,gain))/100;
       wallet[currency]=(cents(wallet[currency])+value)/100;
       if(qty===p.股数) delete a.持仓[k];
-      else a.持仓[k]={...p,股数:p.股数-qty,成本:(cents(p.成本)-cost)/100};
+      else a.持仓[k]={...p,股数:p.股数-qty,平均买入价:(basis-cost)/100/(p.股数-qty)};
     }
-    if(a.持仓[k]) a.持仓[k].平均买入价=averageEntry(a.持仓[k]);
     a.最近成交=[{日期:String(date||'').slice(0,10),操作:side,代码:k,名称:p.名称,股数:qty,价格:price,...(side==='卖出'?{盈亏:gain/100}:{})},...a.最近成交].slice(0,5);
   }
   let market=0, floating=0;
   for(const [k,p] of Object.entries(a.持仓)){
     const value=cents(p.现价)*p.股数;
     market+=hkEquivalent(k,value);
-    floating+=hkEquivalent(k,value-cents(p.成本));
+    floating+=hkEquivalent(k,value-cents(p.平均买入价*p.股数));
   }
   a.市值=market/100;
   a.浮盈=floating/100;
