@@ -3367,6 +3367,100 @@
           "prevent_outgoing": true,
           "delay_until": null
         }
+      },
+      "[港大]陆舒然_基础信息": {
+        "part": "basic",
+        "keywords": [
+          "陆舒然",
+          "Amber",
+          "舒然",
+          "IANG",
+          "港漂",
+          "城市大学",
+          "城大",
+          "杭师大",
+          "浙江",
+          "北上"
+        ],
+        "abstract": "陆舒然基础设定、浙江独生女杭师大/城大IANG新港漂背景与双城反差",
+        "contents": [
+          {
+            "content": "---\n<character_basic character=\"陆舒然\">"
+          },
+          {
+            "file": "世界书/港大/角色/陆舒然/基础信息.yaml"
+          },
+          {
+            "content": "</character_basic>"
+          }
+        ],
+        "uid": 256,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "陆舒然",
+            "Amber",
+            "舒然",
+            "IANG",
+            "港漂",
+            "城市大学",
+            "城大",
+            "杭师大",
+            "浙江",
+            "北上"
+          ],
+          "scan_depth": 4
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 41
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]陆舒然_性格调色盘": {
+        "part": "personality",
+        "keywords": [
+          "陆舒然",
+          "Amber",
+          "舒然"
+        ],
+        "abstract": "陆舒然按关系阶段动态展开的性格调色盘",
+        "contents": [
+          {
+            "content": "---\n<character_personality character=\"陆舒然\">"
+          },
+          {
+            "file": "世界书/港大/角色/陆舒然/性格调色盘.yaml"
+          },
+          {
+            "content": "</character_personality>"
+          }
+        ],
+        "uid": 257,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "陆舒然",
+            "Amber",
+            "舒然"
+          ],
+          "scan_depth": 4
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 42
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
       }
     },
     "NPC": {
@@ -4019,6 +4113,39 @@
         "position": {
           "type": "after_character_definition",
           "order": 66
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]陆舒然_NSFW指导": {
+        "keywords": [
+          "陆舒然",
+          "Amber",
+          "舒然"
+        ],
+        "abstract": "陆舒然解锁亲密后的温柔治愈反差与实战指导",
+        "contents": [
+          {
+            "file": "世界书/港大/角色/陆舒然/NSFW指导.yaml"
+          }
+        ],
+        "uid": 258,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "陆舒然",
+            "Amber",
+            "舒然"
+          ],
+          "scan_depth": 6
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 67
         },
         "recursion": {
           "prevent_incoming": true,
@@ -5354,6 +5481,51 @@
         "position": {
           "type": "after_character_definition",
           "order": 148
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]过关北上与西环孤岛夜": {
+        "path": "世界书/港大/事件/过关北上与西环孤岛夜.yaml",
+        "keywords": [
+          "陆舒然",
+          "Amber",
+          "舒然",
+          "IANG",
+          "北上",
+          "深圳湾",
+          "福田口岸",
+          "西九龙",
+          "杭师大",
+          "城大",
+          "香港身份"
+        ],
+        "abstract": "港大双城支线：陆舒然西环新港漂日常孤岛感与周末过关北上深圳找本科室友放松",
+        "uid": 259,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "陆舒然",
+            "Amber",
+            "舒然",
+            "IANG",
+            "北上",
+            "深圳湾",
+            "福田口岸",
+            "西九龙",
+            "杭师大",
+            "城大",
+            "香港身份"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 149
         },
         "recursion": {
           "prevent_incoming": true,
