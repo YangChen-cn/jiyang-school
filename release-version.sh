@@ -81,13 +81,15 @@ cardrc.setdefault("projects", {}).setdefault(project, {})["state_file"] = "taver
 cardrc["projects"][project]["artifact"] = artifact_path
 cardrc_path.write_text(json.dumps(cardrc, ensure_ascii=False, indent=4) + "\n")
 
-status_path = state_path.parent / "正则" / "状态栏界面.html"
-if status_path.exists():
-    import re
-    status = status_path.read_text()
-    updated, count = re.subn(r"(?:暨阳中学|青春校园物语) v[0-9.]+ · 当前坐标", f"{project} {version_tag} · 当前坐标", status)
-    if count:
-        status_path.write_text(updated)
+import re
+for rel in ['正则/状态栏界面.html','正则/校园手册.html','脚本/状态栏渲染引擎.js']:
+    status_path = state_path.parent / rel
+    updated, count = re.subn(r"(青春校园物语|暨阳中学|香港大学 HKU) v[0-9.]+ · 当前坐标",
+                             lambda m: f"{m[1]} {version_tag} · 当前坐标", status_path.read_text())
+    if not count:
+        raise ValueError(f'未找到版本标识：{rel}')
+    status_path.write_text(updated)
+
 PY
 
 echo "=== 发布 ${DISPLAY_NAME} ==="

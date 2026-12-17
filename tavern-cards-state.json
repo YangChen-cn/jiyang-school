@@ -1,6 +1,6 @@
 {
-  "projectName": "青春校园物语v3.0",
-  "worldbookName": "青春校园物语v3.0",
+  "projectName": "青春校园物语v3.1",
+  "worldbookName": "青春校园物语v3.1",
   "form": "charactercard",
   "mvu": true,
   "entryManifest": {
@@ -5781,14 +5781,14 @@
     "role": "system",
     "depth": 0
   },
-  "avatar": "青春校园物语v3.0.png",
+  "avatar": "青春校园物语v3.1.png",
   "description": "",
   "first_messages": [
     "开场白/0.txt"
   ],
   "creator": "",
   "creator_notes": "",
-  "version": "v3.0",
+  "version": "v3.1",
   "create_date": "2026-06-24T15:20:28.960Z",
   "extensions": {
     "tavern_helper": {

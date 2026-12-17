@@ -2308,7 +2308,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
     hw.eval(engineCode);
     assert.match(hd.getElementById('jy-status-shared-style').textContent,/\.jy-status\[data-campus="香港大学"\]/);
     assert.match(hd.querySelector('[data-campus-badge]').innerHTML,/港.*大/);
-    assert.match(hd.querySelector('[data-campus-kicker]').textContent,/香港大学 HKU v3\.0/);
+    assert.equal(hd.querySelector('[data-campus-kicker]').textContent,'香港大学 HKU '+JSON.parse(read('tavern-cards-state.json')).version+' · 当前坐标');
     assert.match(hd.querySelector('[data-idcard-cn]').textContent,/香港大學/);
     assert.equal(hd.querySelector('[data-idcard-uid]').textContent,'3036240142');
     assert.equal(hd.querySelector('[data-idcard-class-label]').textContent,'院系');
