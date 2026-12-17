@@ -1068,6 +1068,32 @@ const HK_FX={港币:100,人民币:108,美元:780};
 function hkCashValue(wallet) {
   return Math.round(Object.entries(HK_FX).reduce((sum,[key,rate])=>sum+Math.round((wallet[key]??0)*100)*rate,0)/100)/100;
 }
+function computePlayerAssets(player, campus='') {
+  if(!player || (!player.钱包 && !player.投资)) return null;
+  const wallet=player.钱包||{};
+  const useHkd=String(campus||'').trim()==='香港大学'
+    || Boolean(player.投资)
+    || Number.isFinite(wallet.港币)
+    || Number.isFinite(wallet.美元);
+  const cash=useHkd
+    ? hkCashValue(wallet)
+    : Math.round((wallet.人民币??0)*100)/100;
+  const invest=useHkd && Number.isFinite(player.投资?.市值)
+    ? Math.round(player.投资.市值*100)/100
+    : 0;
+  return {
+    现金:cash,
+    投资:invest,
+    总资产:Math.round((cash+invest)*100)/100,
+    计价币种:useHkd?'港币':'人民币',
+  };
+}
+function syncPlayerAssets(state) {
+  if(!state?.主角) return;
+  const assets=computePlayerAssets(state.主角, state.世界?.当前校区);
+  if(assets) state.主角.资产=assets;
+  else delete state.主角.资产;
+}
 
 // 两个独立脚本共享同一结算器。汇总用港元，现金与总成本在计算时转为分。
 function stockCode(input){
@@ -1434,6 +1460,7 @@ function startClosingPrices(){
           }
           state.主角.钱包=player.钱包;
           state.主角.投资=player.投资;
+          syncPlayerAssets(state);
           expected=stamp(state);
           return vars;
         },options);
@@ -1561,6 +1588,7 @@ function openHkDesk(){
       if(fingerprint(vars.stat_data)!==fingerprint(view.stat)) throw Error('当前楼层已变化');
       const copy=JSON.parse(JSON.stringify(vars.stat_data.主角));
       fn(copy);
+      syncPlayerAssets({世界:vars.stat_data.世界,主角:copy});
       vars.stat_data.主角=copy;
       expected=fingerprint(vars.stat_data);
       return vars;

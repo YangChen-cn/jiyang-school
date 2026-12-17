@@ -120,6 +120,7 @@ function startClosingPrices(){
           }
           state.主角.钱包=player.钱包;
           state.主角.投资=player.投资;
+          syncPlayerAssets(state);
           expected=stamp(state);
           return vars;
         },options);

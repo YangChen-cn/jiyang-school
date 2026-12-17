@@ -76,6 +76,7 @@ function openHkDesk(){
       if(fingerprint(vars.stat_data)!==fingerprint(view.stat)) throw Error('当前楼层已变化');
       const copy=JSON.parse(JSON.stringify(vars.stat_data.主角));
       fn(copy);
+      syncPlayerAssets({世界:vars.stat_data.世界,主角:copy});
       vars.stat_data.主角=copy;
       expected=fingerprint(vars.stat_data);
       return vars;

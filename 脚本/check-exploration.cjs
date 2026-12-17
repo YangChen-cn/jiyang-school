@@ -349,6 +349,7 @@ async function checkOpeningArchives() {
    assert.equal(savedFloorZero.stat_data.主角.技能.摄影,'熟练');
    assert.equal(savedFloorZero.stat_data.主角.钱包.港币,0);
    assert.equal(savedFloorZero.stat_data.主角.钱包.美元,81.25);
+   assert.deepEqual(JSON.parse(JSON.stringify(savedFloorZero.stat_data.主角.资产)),{现金:633.75,投资:0,总资产:633.75,计价币种:'港币'});
    assert.equal(dlcEvents > 0, true);
    assert.match(sentLetter, /当前开场: 云清晏[\s\S]*修仙DLC: 开启/);
    assert.match(sentLetter, /灵根资质: 水灵根\n体质: 寒潭灵体\n灵潮节奏: 紧凑/);
@@ -2145,6 +2146,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    const prev=mockChats.B.stat_data;
    assert.equal(prev.主角.钱包.美元,0);
    assert.equal(prev.主角.钱包.港币,7.8);
+   assert.deepEqual(JSON.parse(JSON.stringify(prev.主角.资产)),{现金:7.8,投资:1786.2,总资产:1794,计价币种:'港币'});
    assert.equal(prev.主角.投资.持仓.AAPL.平均买入价,229);
    assert.ok(!('成本' in prev.主角.投资.持仓.AAPL));
    const oldBasis=structuredClone(prev);
@@ -2160,9 +2162,11 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    await tap('[data-do=close]');
    const after=structuredClone(prev);
    after.主角.投资.指令=[{操作:'报价',代码:'AAPL',价格:240}];
+   after.主角.资产={现金:999999,投资:999999,总资产:999999,计价币种:'港币'};
    callbackBox.pace({stat_data:after},{stat_data:prev});
    assert.equal(after.主角.投资.浮盈,85.8);
    assert.equal(after.主角.投资.指令.length,0);
+   assert.deepEqual(JSON.parse(JSON.stringify(after.主角.资产)),{现金:7.8,投资:1872,总资产:1879.8,计价币种:'港币'});
    const sold=structuredClone(after);
    sold.主角.投资.指令=[{操作:'卖出',代码:'AAPL',股数:1,价格:240},{操作:'支付',币种:'港币',金额:15.6}];
    callbackBox.pace({stat_data:sold},{stat_data:after});
@@ -2252,7 +2256,13 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    assert.equal(mockChats.B.stat_data.主角.投资.持仓.NVDA.报价日,'2024-09-04');
    assert.equal(mockChats.B.stat_data.主角.钱包.美元,0);
    assert.ok(mockChats.B.stat_data.主角.钱包.港币 < 190);
+   assert.equal(mockChats.B.stat_data.主角.资产.现金,mockChats.B.stat_data.主角.钱包.港币);
+   assert.equal(mockChats.B.stat_data.主角.资产.投资,mockChats.B.stat_data.主角.投资.市值);
+   assert.equal(mockChats.B.stat_data.主角.资产.总资产,Math.round((mockChats.B.stat_data.主角.资产.现金+mockChats.B.stat_data.主角.资产.投资)*100)/100);
    assert.match(mockChats.B.stat_data.主角.投资.提示,/已按行情自动结算.*英伟达/);
+   const jiyangWalletState={世界:{当前校区:'暨阳中学'},主角:{钱包:{人民币:500}}};
+   callbackBox.pace({stat_data:jiyangWalletState},{stat_data:structuredClone(jiyangWalletState)});
+   assert.deepEqual(JSON.parse(JSON.stringify(jiyangWalletState.主角.资产)),{现金:500,投资:0,总资产:500,计价币种:'人民币'});
    // 离线且无缓存的未知代码：保留待结算，不丢单；联网后若现金不足则清空待结算并提示原因。
    const offlineBase=structuredClone(mockChats.B.stat_data);
    offlineBase.主角.钱包={港币:500,人民币:0,美元:200};

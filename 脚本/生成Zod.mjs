@@ -110,6 +110,7 @@ const out = [
   '    preserveCultivation(variables?.stat_data, before?.stat_data);',
   '    settlePlayerGrowth(variables?.stat_data?.主角, before?.stat_data?.主角);',
   '    settleHkStory(variables?.stat_data, before?.stat_data);',
+  '    syncPlayerAssets(variables?.stat_data);',
   '    limitRelationshipGains(variables?.stat_data, before?.stat_data, settings);',
   '  });',
   '  eventOn(Mvu.events.BEFORE_MESSAGE_UPDATE, ({ variables }) => {',

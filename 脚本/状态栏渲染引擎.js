@@ -9,6 +9,32 @@ const HK_FX={港币:100,人民币:108,美元:780};
 function hkCashValue(wallet) {
   return Math.round(Object.entries(HK_FX).reduce((sum,[key,rate])=>sum+Math.round((wallet[key]??0)*100)*rate,0)/100)/100;
 }
+function computePlayerAssets(player, campus='') {
+  if(!player || (!player.钱包 && !player.投资)) return null;
+  const wallet=player.钱包||{};
+  const useHkd=String(campus||'').trim()==='香港大学'
+    || Boolean(player.投资)
+    || Number.isFinite(wallet.港币)
+    || Number.isFinite(wallet.美元);
+  const cash=useHkd
+    ? hkCashValue(wallet)
+    : Math.round((wallet.人民币??0)*100)/100;
+  const invest=useHkd && Number.isFinite(player.投资?.市值)
+    ? Math.round(player.投资.市值*100)/100
+    : 0;
+  return {
+    现金:cash,
+    投资:invest,
+    总资产:Math.round((cash+invest)*100)/100,
+    计价币种:useHkd?'港币':'人民币',
+  };
+}
+function syncPlayerAssets(state) {
+  if(!state?.主角) return;
+  const assets=computePlayerAssets(state.主角, state.世界?.当前校区);
+  if(assets) state.主角.资产=assets;
+  else delete state.主角.资产;
+}
   // FX_END
   const STORAGE_PREFIX = 'jy-avatar:';
   const ALBUM_STORAGE_PREFIX = 'jy-album:';
@@ -4246,14 +4272,17 @@ function hkCashValue(wallet) {
         const value = player.钱包[key];
         if (!Number.isFinite(value)) continue;
         const diff = value - prior?.[key];
-        line(key + '　' + value.toFixed(2) + (diff ? '　'+(diff>0?'+':'')+diff.toFixed(2) : ''));
+        line('现金 · ' + key + '　' + value.toFixed(2) + (diff ? '　'+(diff>0?'+':'')+diff.toFixed(2) : ''));
       }
     }
-    if(stat.世界?.当前校区==='香港大学' && player.投资 && Number.isFinite(player.钱包?.港币)){
-      const a=player.投资;
-      line('投资市值（港元）　'+a.市值.toFixed(2)+'　累计盈亏　'+a.总盈亏.toFixed(2));
-      line('三币及持仓折港元　'+(hkCashValue(player.钱包)+a.市值).toFixed(2));
-      if(a.提示) line(a.提示);
+    const assets = computePlayerAssets(player, stat.世界?.当前校区);
+    if (assets && (stat.世界?.当前校区==='香港大学' || player.投资)) {
+      const a = player.投资;
+      const unit = assets.计价币种 === '人民币' ? '人民币' : '港元';
+      line('现金汇总（' + unit + '）　' + assets.现金.toFixed(2));
+      if (a) line('投资市值（' + unit + '）　' + assets.投资.toFixed(2) + '　累计盈亏　' + a.总盈亏.toFixed(2));
+      line('总资产（' + unit + '）　' + assets.总资产.toFixed(2));
+      if (a?.提示) line(a.提示);
     }
     // Keep the original message window for all scoped reads.
     mount(root,win);

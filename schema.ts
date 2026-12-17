@@ -342,6 +342,7 @@ export const Schema = z.object({
     技能: z.record(z.string(), z.enum(['初步','熟练','大成','大师'])).optional(),
     投资: z.object(InvestmentFields).optional(),
     钱包: z.object({人民币: z.number().nonnegative().optional(), 港币: z.number().nonnegative().optional(), 美元: z.number().nonnegative().optional()}).optional(),
+    资产: z.object({现金: z.number().nonnegative(), 投资: z.number().nonnegative(), 总资产: z.number().nonnegative(), 计价币种: z.enum(['港币','人民币']).optional()}).optional(),
     擅长与学业: z.string().prefault(''),
     家庭背景: z.string().prefault(''),
     修行: z.object(PlayerCultivationFields).optional(),
