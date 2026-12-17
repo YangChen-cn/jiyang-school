@@ -57,7 +57,7 @@ assert.ok(!Object.keys(manifest.entryManifest.角色).some(key=>key.includes('�
 assert.ok(!Object.keys(manifest.entryManifest.NSFW指导).some(key=>key.includes('凌知夏')));
 
 async function checkOpeningMappings() {
- const greetingNames=['开学第一天','慕佳芊','苏晚棠','温书语','沈若微','许念安','陈芷汀','虞淑婉','云清晏','港大报到','梁芷澄','周嘉欣','顾以宁','林清禾','沈砚秋','伊丽莎白'];
+ const greetingNames=['开学第一天','慕佳芊','苏晚棠','温书语','沈若微','许念安','陈芷汀','虞淑婉','云清晏','港大报到','梁芷澄','周嘉欣','顾以宁','林清禾','沈砚秋','伊丽莎白','叶咏诗'];
  const files=fs.readdirSync(path.join(root,'开场白')).filter(name=>/^\d+-.*\.txt$/.test(name)).sort();
  assert.equal(files.length,greetingNames.length);
  const greetings=files.map(file=>read('开场白/'+file));
@@ -450,6 +450,19 @@ async function checkOpeningArchives() {
    assert.equal(savedFloorZero.stat_data.世界.当前校区, '香港大学');
    assert.equal(savedFloorZero.stat_data.伊丽莎白.是否在场, true);
    assert.equal(savedFloorZero.stat_data.梁芷澄.是否在场, false);
+
+   // 选中 17-叶咏诗 预设开场并提交：应正确激活叶咏诗在场与港大校区
+   savedFloorZero = { stat_data: initStatTemplate() };
+   get('[data-page="scene"]').click();
+   get('[data-action="select-greeting"][data-greeting="17"]').click();
+   await new Promise(r => w.setTimeout(r, 40));
+   get('[data-action="close-preview"]').click();
+   get('[data-page="review"]').click();
+   click('confirm');
+   await new Promise(r => w.setTimeout(r, 250));
+   assert.equal(savedFloorZero.stat_data.世界.当前校区, '香港大学');
+   assert.equal(savedFloorZero.stat_data.叶咏诗.是否在场, true);
+   assert.equal(savedFloorZero.stat_data.伊丽莎白.是否在场, false);
  } finally {
    w.__jiyangOpeningSetupControllerV7?.stop();
    w.close();
@@ -488,7 +501,7 @@ function checkRetiredCharacter(write) {
 for (const alias of ['老鹰山仙人','听风亭','旧值守屋','周伯','山路旧照']) assert.ok(manifest.entryManifest.事件['[暨阳]老鹰山仙人'].strategy.keys.includes(alias));
 assert.ok(!manifest.entryManifest.事件['[暨阳]远足'].strategy.keys.includes('老鹰山'));
 const eventEntries = Object.values(manifest.entryManifest.事件);
-assert.equal(eventEntries.length, 36);
+assert.equal(eventEntries.length, 37);
 for (const side of [
   '[暨阳]万风地库', '[暨阳]珍珠局',
   '[港大]半山夜梯与大状家宴', '[港大]深水埗冰室危局', '[港大]西环黑中介与回南天惊魂',
@@ -496,6 +509,7 @@ for (const side of [
   '[港大]兰桂坊后巷与VIP暗角', '[港大]唐楼薄墙夜声与天台湿身',
   '[港大]舍堂混宿层深夜暗流', '[港大]半山夜雨与禁果温室',
   '[港大]坚尼地城海景公寓与落日微醺',
+  '[港大]智华馆暗锁与西环私密契约',
 ]) {
   const entry = manifest.entryManifest.事件[side];
   assert.ok(entry && entry.enabled === false && entry.strategy.scan_depth === 2);
@@ -602,6 +616,14 @@ const evalHkuNightEntry = (entryName, vars, message, previous = '') => {
   const elizabethHigh = evalHkuNightEntry('[港大]坚尼地城海景公寓与落日微醺', { 'stat_data.世界.当前校区': '香港大学', 'stat_data.世界.当前位置': '坚尼地城海景公寓', 'stat_data.世界.时间段': '夜晚', 'stat_data.伊丽莎白.好感度': 52 }, '在海景公寓喝点白葡萄酒听黑胶');
   assert.equal(elizabethHigh.allowed, true);
   assert.match(elizabethHigh.body, /伊丽莎白海景微醺分支/);
+
+  assert.equal(evalHkuNightEntry('[港大]智华馆暗锁与西环私密契约', hkuDayClass, '上午去百周年上课').allowed, false);
+  const wincyLow = evalHkuNightEntry('[港大]智华馆暗锁与西环私密契约', { 'stat_data.世界.当前校区': '香港大学', 'stat_data.世界.当前位置': '智华馆讨论室', 'stat_data.世界.时间段': '深夜', 'stat_data.叶咏诗.好感度': 30 }, '深夜去讨论室找叶咏诗');
+  assert.equal(wincyLow.allowed, true);
+  assert.match(wincyLow.body, /深夜裂痕分支/);
+  const wincyHigh = evalHkuNightEntry('[港大]智华馆暗锁与西环私密契约', { 'stat_data.世界.当前校区': '香港大学', 'stat_data.世界.当前位置': '西环单身公寓', 'stat_data.世界.时间段': '夜晚', 'stat_data.叶咏诗.好感度': 58 }, '确认安全词与叶咏诗独处');
+  assert.equal(wincyHigh.allowed, true);
+  assert.match(wincyHigh.body, /叶咏诗私密契约分支/);
 }
 assert.equal(matchesWorldbookKey('[暨阳]地点_城东万风新天地', '周末去万风吃饭'), true);
 assert.equal(matchesWorldbookKey('[暨阳]地点_老鹰山', '周末去老鹰山步道跑步'), true);
@@ -851,7 +873,7 @@ function checkRelationshipPace(update) {
    assert.match(fmtHku, /\{梁芷澄\}[\s\S]*\{周嘉欣\}|\{周嘉欣\}[\s\S]*\{梁芷澄\}/);
    assert.doesNotMatch(fmtHku, /苏晚棠|温书语/);
    assert.match(fmtJiyang, /\{苏晚棠\}[\s\S]*\{温书语\}/);
-   for (const hkuHeroine of ['梁芷澄', '周嘉欣', '林清禾', '顾以宁', '沈砚秋', '伊丽莎白']) {
+   for (const hkuHeroine of ['梁芷澄', '周嘉欣', '林清禾', '顾以宁', '沈砚秋', '伊丽莎白', '叶咏诗']) {
      const base = read(`世界书/港大/角色/${hkuHeroine}/基础信息.yaml`);
      const pal = read(`世界书/港大/角色/${hkuHeroine}/性格调色盘.yaml`);
      const nsfw = read(`世界书/港大/角色/${hkuHeroine}/NSFW指导.yaml`);
@@ -868,7 +890,8 @@ function checkRelationshipPace(update) {
    assert.doesNotMatch(read('世界书/港大/角色/梁芷澄/性格调色盘.yaml'), /普通法判例|下周交 Tutorial|模拟法庭或跨院小组里撞见<user>/, '梁芷澄性格调色盘不应预设主角为法律系');
    assert.doesNotMatch(read('世界书/港大/角色/周嘉欣/性格调色盘.yaml'), /男朋友/, '周嘉欣性格调色盘不应写死主角性别');
    assert.doesNotMatch(read('世界书/港大/角色/伊丽莎白/基础信息.yaml') + read('世界书/港大/角色/伊丽莎白/性格调色盘.yaml') + read('开场白/96-伊丽莎白-坚尼地城公寓.txt'), /男朋友|女朋友/, '伊丽莎白设定与开场白不应写死主角性别');
-   for (const hkuNpc of ['许浩然', '陈子轩', '叶咏诗']) {
+   assert.doesNotMatch(read('世界书/港大/角色/叶咏诗/基础信息.yaml') + read('世界书/港大/角色/叶咏诗/性格调色盘.yaml') + read('开场白/97-叶咏诗-智华馆讨论室.txt'), /男朋友|女朋友|主人哥哥/, '叶咏诗设定与开场白不应写死主角性别');
+   for (const hkuNpc of ['许浩然', '陈子轩']) {
      const npcText = read(`世界书/港大/NPC/${hkuNpc}/基础信息.yaml`);
      assert.ok(npcText.length >= 1000, `${hkuNpc} NPC档案应达到精细标准(>=1000字，当前${npcText.length})`);
      assert.doesNotMatch(npcText, /关系设定:|人际关系网|与<user>关系:/, `${hkuNpc} 不应包含关系设定块`);
@@ -2022,15 +2045,15 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.equal(bookWrites,oldWrites);
  await beforeGeneration('normal',{},false);
  const activeRows=prefix=>mockBook.filter(e=>e.name.startsWith(prefix)&&e.enabled).length;
- assert.equal(activeRows('[港大]'),53);
+ assert.equal(activeRows('[港大]'),56);
  assert.equal(activeRows('[暨阳]'),0);
- assert.match(mp.querySelector('[data-role=campus-module-hint]').textContent,/53\/53/);
+ assert.match(mp.querySelector('[data-role=campus-module-hint]').textContent,/56\/56/);
  await beforeGeneration('normal',{},false);
  assert.equal(bookWrites,oldWrites+1);
  for (const e of mockBook) if (e.name.startsWith('[港大]')) e.enabled=false;
  mp.querySelector('[data-console-tab="dlc"]').click();
  await settle();
- assert.equal(activeRows('[港大]'),53);
+ assert.equal(activeRows('[港大]'),56);
  mockChats.B.stat_data.世界.当前校区='暨阳中学';
  await onChatChanged();
  assert.equal(activeRows('[港大]'),0);
@@ -2106,12 +2129,12 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
     assert.equal(hd.querySelector('[data-idcard-uid]').textContent,'3036240142');
     assert.equal(hd.querySelector('[data-idcard-class-label]').textContent,'院系');
     assert.equal(hd.querySelector('[data-idcard-stamp]').textContent,'注册有效');
-    assert.equal(hd.querySelectorAll('.jy-person:not([hidden])').length,6,'香港大学模式下应仅展示 6 位港大人物卡');
-    assert.equal(hd.querySelector('[data-people-all-btn]').textContent,'全部角色 (6)');
-    assert.equal(hd.querySelector('[data-quest-count]').textContent,'12');
+    assert.equal(hd.querySelectorAll('.jy-person:not([hidden])').length,7,'香港大学模式下应仅展示 7 位港大人物卡');
+    assert.equal(hd.querySelector('[data-people-all-btn]').textContent,'全部角色 (7)');
+    assert.equal(hd.querySelector('[data-quest-count]').textContent,'13');
     hd.querySelector('[data-tab-target="quests"]').click();
-    assert.equal(hd.querySelectorAll('[data-quest-list] .jy-quest-card').length,12);
-    assert.equal(hd.querySelectorAll('[data-quest-list] .jy-quest-card[data-quest-kind="night"]').length,5);
+    assert.equal(hd.querySelectorAll('[data-quest-list] .jy-quest-card').length,13);
+    assert.equal(hd.querySelectorAll('[data-quest-list] .jy-quest-card[data-quest-kind="night"]').length,6);
     hd.querySelector('[data-quest-filter="night"]').click();
     assert.equal(hd.querySelector('[data-quest-list]').dataset.questView,'night');
     assert.equal(hd.querySelector('[data-quest-filter="night"]').getAttribute('aria-pressed'),'true');
@@ -2135,7 +2158,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
     assert.match(read('正则/变量更新中美化.html'),/html\[data-jy-theme="dark"\] \.loading-details/);
     hd.querySelector('[data-action="open-constellation"]').click();
     assert.equal(hd.querySelector('.jy-constellation-modal').dataset.open,'true');
-    assert.equal(hd.querySelectorAll('[data-star-node]').length,6,'港大星盘应包含 6 位女主节点');
+    assert.equal(hd.querySelectorAll('[data-star-node]').length,7,'港大星盘应包含 7 位女主节点');
     hd.querySelector('[data-star-node="梁芷澄"]').dispatchEvent(new hw.MouseEvent('click',{bubbles:true}));
     assert.match(hd.querySelector('[data-constellation-detail]').textContent,/梁芷澄/);
     hd.querySelector('[data-action="close-constellation"]').click();

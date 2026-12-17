@@ -16,6 +16,7 @@ const relationshipMetrics = [
   ['顾以宁', '好感度'],
   ['沈砚秋', '好感度'],
   ['伊丽莎白', '好感度'],
+  ['叶咏诗', '好感度'],
 ];
 
 const defaultDailyAffectionLimit = 15;

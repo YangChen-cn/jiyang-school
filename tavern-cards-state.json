@@ -3277,6 +3277,96 @@
           "prevent_outgoing": true,
           "delay_until": null
         }
+      },
+      "[港大]叶咏诗_基础信息": {
+        "part": "basic",
+        "keywords": [
+          "叶咏诗",
+          "Wincy",
+          "咏诗",
+          "IBGM",
+          "商学会",
+          "分组",
+          "Groupmate",
+          "Case Comp"
+        ],
+        "abstract": "叶咏诗基础设定、IBGM优等生背景与隐秘昼夜SM反差基调",
+        "contents": [
+          {
+            "content": "---\n<character_basic character=\"叶咏诗\">"
+          },
+          {
+            "file": "世界书/港大/角色/叶咏诗/基础信息.yaml"
+          },
+          {
+            "content": "</character_basic>"
+          }
+        ],
+        "uid": 236,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "叶咏诗",
+            "Wincy",
+            "咏诗",
+            "IBGM",
+            "商学会",
+            "分组",
+            "Groupmate",
+            "Case Comp"
+          ],
+          "scan_depth": 4
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 38
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]叶咏诗_性格调色盘": {
+        "part": "personality",
+        "keywords": [
+          "叶咏诗",
+          "Wincy",
+          "咏诗"
+        ],
+        "abstract": "叶咏诗按关系阶段动态展开的性格调色盘（含权控反差）",
+        "contents": [
+          {
+            "content": "---\n<character_personality character=\"叶咏诗\">"
+          },
+          {
+            "file": "世界书/港大/角色/叶咏诗/性格调色盘.yaml"
+          },
+          {
+            "content": "</character_personality>"
+          }
+        ],
+        "uid": 253,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "叶咏诗",
+            "Wincy",
+            "咏诗"
+          ],
+          "scan_depth": 4
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 39
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
       }
     },
     "NPC": {
@@ -3446,41 +3536,6 @@
         "position": {
           "type": "after_character_definition",
           "order": 81
-        },
-        "recursion": {
-          "prevent_incoming": true,
-          "prevent_outgoing": true,
-          "delay_until": null
-        }
-      },
-      "[港大]叶咏诗_基础信息": {
-        "keywords": [
-          "叶咏诗",
-          "Wincy",
-          "分组",
-          "Groupmate"
-        ],
-        "abstract": "叶咏诗（Wincy）：公事公办且天然偏向本地抱团的对照组同学",
-        "contents": [
-          {
-            "file": "世界书/港大/NPC/叶咏诗/基础信息.yaml"
-          }
-        ],
-        "uid": 236,
-        "enabled": false,
-        "strategy": {
-          "type": "selective",
-          "keys": [
-            "叶咏诗",
-            "Wincy",
-            "分组",
-            "Groupmate"
-          ],
-          "scan_depth": 3
-        },
-        "position": {
-          "type": "after_character_definition",
-          "order": 82
         },
         "recursion": {
           "prevent_incoming": true,
@@ -3931,6 +3986,39 @@
         "position": {
           "type": "after_character_definition",
           "order": 65
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]叶咏诗_NSFW指导": {
+        "keywords": [
+          "叶咏诗",
+          "Wincy",
+          "咏诗"
+        ],
+        "abstract": "叶咏诗解锁亲密后的权控与SM反差实战指导",
+        "contents": [
+          {
+            "file": "世界书/港大/角色/叶咏诗/NSFW指导.yaml"
+          }
+        ],
+        "uid": 254,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "叶咏诗",
+            "Wincy",
+            "咏诗"
+          ],
+          "scan_depth": 6
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 66
         },
         "recursion": {
           "prevent_incoming": true,
@@ -5225,6 +5313,47 @@
         "position": {
           "type": "after_character_definition",
           "order": 147
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]智华馆暗锁与西环私密契约": {
+        "path": "世界书/港大/事件/智华馆暗锁与西环私密契约.yaml",
+        "keywords": [
+          "叶咏诗",
+          "Wincy",
+          "讨论室",
+          "安全词",
+          "颈环",
+          "丝带",
+          "眼罩",
+          "自提柜",
+          "反差"
+        ],
+        "abstract": "港大夜色探索：叶咏诗智华馆隔音讨论室暗袋曝光与西环单身公寓私密安全词权控契约",
+        "uid": 255,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "叶咏诗",
+            "Wincy",
+            "讨论室",
+            "安全词",
+            "颈环",
+            "丝带",
+            "眼罩",
+            "自提柜",
+            "反差"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 148
         },
         "recursion": {
           "prevent_incoming": true,
