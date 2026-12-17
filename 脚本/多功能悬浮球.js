@@ -632,16 +632,19 @@
     return stat?.苏晚棠 ? 'jiyang' : '';
   }
 
-  async function ensureCampusModuleEntries(bookName, campusKey) {
+  async function ensureCampusModuleEntries(bookName, campusKey, currentChat) {
     if (!campusKey || !CAMPUS_ENTRY_NAMES[campusKey]) return;
     const read = api('getWorldbook');
     const update = api('updateWorldbookWith');
-    if (!bookName || !read || !update) return;
+    if (!bookName || !read || !update) throw new Error('未连接角色主世界书，请检查绑定和酒馆助手。');
+    const valid = () => player?.isConnected && currentChat === currentChatId() && bookName === getDlcBookName()
+      && campusKey === resolveCampusFromStat(readLiveStatData().stat);
     const jiyangSet = new Set(CAMPUS_ENTRY_NAMES.jiyang || []);
     const hkuSet = new Set(CAMPUS_ENTRY_NAMES.hku || []);
     const targetFor = name => jiyangSet.has(name) ? campusKey === 'jiyang' : (hkuSet.has(name) ? campusKey === 'hku' : null);
     const coreRuleMap = new Map((typeof CORE_RULE_ENTRIES !== 'undefined' ? CORE_RULE_ENTRIES : []).map(item => [item.name, item.content]));
     const entries = await read(bookName);
+    if (!valid()) return;
     const needsSync = entries.some(entry => {
       const entryName = entry.name || entry.comment;
       const want = targetFor(entryName);
@@ -649,16 +652,27 @@
       const latestRule = coreRuleMap.get(entryName);
       return typeof latestRule === 'string' && String(entry.content || '').trim() !== latestRule.trim();
     });
-    if (!needsSync) return;
-    await update(bookName, current => current.map(entry => {
-      const entryName = entry.name || entry.comment;
-      const want = targetFor(entryName);
-      const latestRule = coreRuleMap.get(entryName);
-      let patch = null;
-      if (want !== null && Boolean(entry.enabled) !== want) patch = { ...(patch || {}), enabled: want };
-      if (typeof latestRule === 'string' && String(entry.content || '').trim() !== latestRule.trim()) patch = { ...(patch || {}), content: latestRule };
-      return patch ? { ...entry, ...patch } : entry;
-    }), { render: 'immediate' });
+    if (needsSync) await update(bookName, current => {
+      if (!valid()) return current;
+      return current.map(entry => {
+        const entryName = entry.name || entry.comment;
+        const want = targetFor(entryName);
+        const latestRule = coreRuleMap.get(entryName);
+        let patch = null;
+        if (want !== null && Boolean(entry.enabled) !== want) patch = { ...(patch || {}), enabled: want };
+        if (typeof latestRule === 'string' && String(entry.content || '').trim() !== latestRule.trim()) patch = { ...(patch || {}), content: latestRule };
+        return patch ? { ...entry, ...patch } : entry;
+      });
+    }, { render: 'immediate' });
+    const confirmed = needsSync ? await read(bookName) : entries;
+    if (!valid()) return;
+    const enabled = new Set(confirmed.filter(item => item.enabled).map(item => item.name || item.comment));
+    const expected = CAMPUS_ENTRY_NAMES[campusKey];
+    const count = expected.filter(name => enabled.has(name)).length;
+    const other = [...enabled].filter(name => targetFor(name) === false).length;
+    const result = '主世界书已启用 ' + count + '/' + expected.length + ' 条，另一校区 ' + other + ' 条。';
+    if (count !== expected.length || other) throw new Error(result + '请核对绑定的世界书是否完整。');
+    return result;
   }
 
   function syncMvuDlcVariables(enable, progress, live) {
@@ -840,6 +854,7 @@
       originDate: dlc?.开启日期 || currentDate,
       currentDate,
       startYear,
+      report: live.chatId === dlcCache.chatId && bookName === dlcCache.bookName && resolveCampusFromStat(live.stat) === dlcCache.campus ? dlcCache.report : '',
       pendingPace,
       pace: pendingPace || (dlc?.节奏 ? normalizeDlcPace(dlc.节奏) : keptPace),
       bookName,
@@ -886,7 +901,7 @@
           : '当前主舞台：待开局选择';
     }
     if (campusHint) {
-      campusHint.textContent = cKey ? '已按当前存档自动隔离对应校区世界书与角色面板。' : '请先在开局设定选择「暨阳中学」或「香港大学」。';
+      campusHint.textContent = cKey ? (dlcCache.report || '正在核对主世界书…') : '请先在开局设定选择「暨阳中学」或「香港大学」。';
     }
     if (campusSyncBtn) campusSyncBtn.hidden = !cKey;
     const statusPill = player.querySelector('[data-role="dlc-status-pill"]');
@@ -942,19 +957,28 @@
     if (resyncBtn) resyncBtn.disabled = dlcBusy;
   }
 
-  async function probeWorldbookDlc(syncBook = false) {
+  async function probeWorldbookDlc(syncBook = false, campusOnly = false) {
     if (dlcBusy) return;
     const probe = ++dlcProbe;
     const live = readLiveStatData();
     const bookName = getDlcBookName();
     displayDlc(live, bookName);
-    if (!syncBook || !bookName) return;
+    if (!syncBook) return;
+    const current = () => probe === dlcProbe && live.chatId === currentChatId();
     try {
-      if (dlcCache.campus) await ensureCampusModuleEntries(bookName, dlcCache.campus);
-      if (probe !== dlcProbe || live.chatId !== currentChatId()) return;
-      await ensureDlcEntries(bookName, dlcCache.enabled);
+      if (dlcCache.campus) {
+        const report = await ensureCampusModuleEntries(bookName, dlcCache.campus, live.chatId);
+        if (!current() || !report) return;
+        dlcCache.report = report;
+        renderDlcPanel();
+      }
+      if (!campusOnly && bookName && current()) await ensureDlcEntries(bookName, dlcCache.enabled);
+      return dlcCache.report;
     } catch (error) {
-      if (probe === dlcProbe && live.chatId === currentChatId()) warn(error.message);
+      if (!current()) return;
+      dlcCache.report = error.message;
+      renderDlcPanel();
+      warn(error.message);
     }
   }
 
@@ -1085,7 +1109,7 @@
     player.querySelectorAll('[data-panel]').forEach(panel => {
       panel.hidden = panel.dataset.panel !== state.activeTab;
     });
-    if (state.activeTab === 'dlc') probeWorldbookDlc();
+    if (state.activeTab === 'dlc') probeWorldbookDlc(true);
     if (state.activeTab === 'relationship') renderAffectionSettings();
     appWindow.setTimeout(applyPosition, 0);
   }
@@ -1372,9 +1396,7 @@
       if (target.dataset.action === 'next') play(nextIndex(state.currentIndex, false));
       if (target.dataset.action === 'add') addTrack();
       if (target.dataset.action === 'campus-resync') {
-        const bookName = getDlcBookName();
-        const cKey = dlcCache.campus || resolveCampusFromStat(readLiveStatData().stat);
-        if (bookName && cKey) ensureCampusModuleEntries(bookName, cKey).then(() => notify('已同步当前舞台世界书条目。')).catch(err => warn(err.message));
+        probeWorldbookDlc(true, true).then(report => { if (report) notify(report); });
       }
       if (target.dataset.action === 'dlc-toggle') applyDlcWorldbookToggle();
       if (target.dataset.action === 'dlc-resync') applyDlcWorldbookToggle(true);
@@ -1476,6 +1498,10 @@
   appWindow.addEventListener('storage', onStorageTheme);
   const eventOn = api('eventOn');
   const events = globalThis.tavern_events || appWindow.tavern_events;
+  // 导入同名世界书或变量晚于 CHAT_CHANGED 就绪时，在扫描世界书前重新按当前楼层核对。
+  const beforeGeneration = events?.GENERATION_STARTED && eventOn?.(events.GENERATION_STARTED, (_type, options, dryRun) => {
+    if (!dryRun && !options?.skipWIAN) return probeWorldbookDlc(true, true);
+  });
   const chatChange = events?.CHAT_CHANGED && eventOn?.(events.CHAT_CHANGED, () => {
     if (state.activeTab === 'relationship') renderAffectionSettings();
     return probeWorldbookDlc(true);
@@ -1575,6 +1601,7 @@
     ++dlcProbe;
     stopAmbient();
     chatChange?.stop?.();
+    beforeGeneration?.stop?.();
     appWindow.clearInterval(timer);
     clearSealOverlay();
     appWindow.removeEventListener('resize', applyPosition);
