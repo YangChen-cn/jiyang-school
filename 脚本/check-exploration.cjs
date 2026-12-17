@@ -890,6 +890,8 @@ function checkRelationshipPace(update) {
    const rulesHkuFallback = ejs.render(rulesTpl, { getvar: k => k === 'stat_data.梁芷澄' ? { 好感度: 10 } : '' });
    assert.match(rulesJiyang, /信息隔离与反全知/);
    assert.match(rulesHku, /信息隔离与反全知/);
+   assert.match(rulesHku, /伊丽莎白的对白、WhatsApp\/IG 私信/);
+   assert.doesNotMatch(rulesJiyang, /伊丽莎白/);
    assert.match(rulesJiyang, /虞淑婉=留意及以上\(好感≥40\)/);
    assert.doesNotMatch(rulesJiyang, /顾以宁=|沈砚秋=/);
    assert.match(rulesHku, /顾以宁=暧昧推拉及以上\(好感≥45[\s\S]*沈砚秋=动摇及以上\(好感≥55/);
@@ -1453,6 +1455,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  const rulesOff=render(updateRulesTpl,{'stat_data.世界.当前校区':'暨阳中学'});
  const rulesHku=render(updateRulesTpl,{'stat_data.世界.当前校区':'香港大学'});
  assert.doesNotMatch(rulesHku,/苏晚棠\.好感度|许念安\.控制欲/);
+ assert.match(rulesHku,/伊丽莎白\(Liz\.hk\)发帖与评论用英文/);
  const investFlag={'stat_data.主角.投资.已开启':true};
  assert.doesNotMatch(rulesHku,/主角.投资/);
  assert.match(render(updateRulesTpl,{...investFlag,'stat_data.世界.当前校区':'香港大学'}),/主角\/投资\/指令/);
@@ -1489,6 +1492,8 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  const isolationState={世界:{当前校区:'香港大学'},梁芷澄:{是否在场:false,好感度:14,关系阶段:'初识',所在位置:'郑裕彤楼',动作:'端着热燕麦拿铁离开',心情:'微暖',内心独白:'居然装点错单'},林清禾:{是否在场:true,好感度:9,关系阶段:'初识',所在位置:'坚尼地城',动作:'递出八达通',心情:'感激',内心独白:'一定要请他喝柠茶'}};
  const isoSnap=render(snapshotTpl,{stat_data:isolationState});
  assert.match(isoSnap,/信息隔离|严格隔离视野/);
+ assert.match(isoSnap,/伊丽莎白的对白、WhatsApp\/IG私信、动态与内心独白一律用自然英文/);
+ assert.doesNotMatch(investmentSnapshot('暨阳中学',false),/伊丽莎白的对白/);
  assert.match(isoSnap,/一定要请他喝柠茶/);
  assert.doesNotMatch(isoSnap,/端着热燕麦拿铁离开|居然装点错单/);
  assert.match(isoSnap,/郑裕彤楼/);
