@@ -56,7 +56,19 @@ for (const [file, name] of [
   fs.writeFileSync(target, text.replace(marker, () => '  // DLC_PROGRESS_BEGIN\n' + body + '\n  // DLC_PROGRESS_END'));
 }
 
-const campusHelpers = ['校园时间.js', '校园消息.js', '个人成长.js', '灵潮进度.js', '修行隔离.js']
+const rates = fs.readFileSync(path.join(here,'三币折算.js'),'utf8');
+const statusPath=path.join(here,'状态栏渲染引擎.js');
+const statusSrc=fs.readFileSync(statusPath,'utf8');
+const fxSlot=/  \/\/ FX_BEGIN[\s\S]*?  \/\/ FX_END/g;
+if(statusSrc.match(fxSlot)?.length!==1) throw Error('缺少汇率标记');
+fs.writeFileSync(statusPath,statusSrc.replace(fxSlot,()=> '  // FX_BEGIN\n'+rates+'  // FX_END'));
+const exchange = ['三币折算.js','港股.js','历史行情.js','港股页面.js'].map(file=>fs.readFileSync(path.join(here,file),'utf8')).join('\n');
+const consolePath = path.join(here,'多功能悬浮球.js');
+const consoleText = fs.readFileSync(consolePath,'utf8');
+const slot = /  \/\/ HK_STOCK_BEGIN[\s\S]*?  \/\/ HK_STOCK_END/g;
+if(consoleText.match(slot)?.length!==1) throw Error('缺少港股页面标记');
+fs.writeFileSync(consolePath,consoleText.replace(slot,()=> '  // HK_STOCK_BEGIN\n'+exchange+'  // HK_STOCK_END'));
+const campusHelpers = ['三币折算.js','港股.js','校园时间.js', '校园消息.js', '个人成长.js', '灵潮进度.js', '修行隔离.js']
   .map(file => fs.readFileSync(path.join(here, file), 'utf8').trimEnd()).join('\n\n');
 const relationship = fs.readFileSync(path.join(here, '关系节奏.js'), 'utf8').trimEnd();
 const periods = JSON.parse(fs.readFileSync(path.join(root, '数据/学期.json'), 'utf8'));
@@ -97,6 +109,7 @@ const out = [
   "    try { settings = getVariables({ type: 'chat' })?.jy_daily_affection_cap; } catch (_) {}",
   '    preserveCultivation(variables?.stat_data, before?.stat_data);',
   '    settlePlayerGrowth(variables?.stat_data?.主角, before?.stat_data?.主角);',
+  '    settleHkStory(variables?.stat_data, before?.stat_data);',
   '    limitRelationshipGains(variables?.stat_data, before?.stat_data, settings);',
   '  });',
   '  eventOn(Mvu.events.BEFORE_MESSAGE_UPDATE, ({ variables }) => {',

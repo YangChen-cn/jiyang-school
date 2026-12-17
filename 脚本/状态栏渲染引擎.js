@@ -3,6 +3,13 @@
   'use strict';
 
   const ENGINE_KEY = '__jyStatusEngineV1';
+  // FX_BEGIN
+// 剧情固定汇率，以百分之一港元为一单位。顺序即补兑优先级。
+const HK_FX={港币:100,人民币:108,美元:780};
+function hkCashValue(wallet) {
+  return Math.round(Object.entries(HK_FX).reduce((sum,[key,rate])=>sum+Math.round((wallet[key]??0)*100)*rate,0)/100)/100;
+}
+  // FX_END
   const STORAGE_PREFIX = 'jy-avatar:';
   const ALBUM_STORAGE_PREFIX = 'jy-album:';
   const THEME_KEY = 'jy-status-theme';
@@ -4235,12 +4242,18 @@
     if (player.钱包) {
       let prior;
       try { if (id > 0) prior = readStatusFloor(win,id-1)?.stat_data?.主角?.钱包; } catch (_) {}
-      for (const key of ['人民币','港币']) {
+      for (const key of ['人民币','港币','美元']) {
         const value = player.钱包[key];
         if (!Number.isFinite(value)) continue;
         const diff = value - prior?.[key];
         line(key + '　' + value.toFixed(2) + (diff ? '　'+(diff>0?'+':'')+diff.toFixed(2) : ''));
       }
+    }
+    if(stat.世界?.当前校区==='香港大学' && player.投资 && Number.isFinite(player.钱包?.港币)){
+      const a=player.投资;
+      line('投资市值（港元）　'+a.市值.toFixed(2)+'　累计盈亏　'+a.总盈亏.toFixed(2));
+      line('三币及持仓折港元　'+(hkCashValue(player.钱包)+a.市值).toFixed(2));
+      if(a.提示) line(a.提示);
     }
     // Keep the original message window for all scoped reads.
     mount(root,win);
@@ -4428,6 +4441,10 @@
   }
   const refreshSlates = () => slates.forEach(refresh => refresh());
   hostWin.addEventListener('storage', onStorage);
+  const refreshWallet = e => slates.forEach((refresh,root)=>{
+    if(statusFloorId(root.ownerDocument.defaultView)===e.detail) refresh(false,true);
+  });
+  hostWin.addEventListener('jy-wallet-changed',refreshWallet);
   hostWin.addEventListener(THEME_EVENT, refreshSlates);
   hostWin.addEventListener(DLC_EVENT, refreshSlates);
   window.addEventListener('pagehide', destroy);
@@ -4438,6 +4455,7 @@
     window.removeEventListener('pagehide',destroy);
     hostWin.removeEventListener('storage',onStorage);
     hostWin.removeEventListener(THEME_EVENT,refreshSlates);
+    hostWin.removeEventListener('jy-wallet-changed',refreshWallet);
     hostWin.removeEventListener(DLC_EVENT,refreshSlates);
     hostWin.removeEventListener(AVATAR_EVENT, onAvatarChanged);
     hostWin.removeEventListener(DLC_EVENT, onDlcChanged);

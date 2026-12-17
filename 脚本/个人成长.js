@@ -14,7 +14,7 @@ function settlePlayerGrowth(player, previous) {
   } else delete player.技能;
   if (previous.钱包) {
     const wallet = {...previous.钱包};
-    for (const key of ['人民币','港币']) {
+    for (const key of ['人民币','港币','美元']) {
       const amount = player.钱包?.[key];
       if (Number.isFinite(wallet[key]) && Number.isFinite(amount) && amount >= 0 && Number.isSafeInteger(Math.round(amount * 100))) {
         wallet[key] = Math.round(amount * 100) / 100;

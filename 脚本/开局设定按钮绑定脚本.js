@@ -1094,7 +1094,7 @@
 
   function parseLetter(text) {
     var data = { 当前舞台: DEFAULT_CAMPUS, 灵根资质: '', 体质: '', 灵潮节奏: '慢热' };
-    var labels = ['姓名', '年龄', '性别或称谓', '班级或身份', '外貌', '性格', '擅长与学业', '家庭背景', '重要物品', '开局心事', '当前舞台', '当前开场', '开始年份', '技能成长', '起始技能', '人民币', '港币', '修仙DLC', '灵潮节奏', '开场日期', '开场地点', '开场时段', '自定义开局', '开局行动'].concat(Object.keys(OPENING_CULTIVATION_DEFAULTS));
+    var labels = ['姓名', '年龄', '性别或称谓', '班级或身份', '外貌', '性格', '擅长与学业', '家庭背景', '重要物品', '开局心事', '当前舞台', '当前开场', '开始年份', '技能成长', '起始技能', '人民币', '港币', '美元', '修仙DLC', '灵潮节奏', '开场日期', '开场地点', '开场时段', '自定义开局', '开局行动'].concat(Object.keys(OPENING_CULTIVATION_DEFAULTS));
     var stop = labels.concat(['连续性优先级']).join('|');
     var source = String(text || '');
     labels.forEach(function (label) {
@@ -1187,7 +1187,7 @@
         growth.技能[pair[1].trim()] = pair[2];
       }
     }
-    for (const key of ['人民币','港币']) {
+    for (const key of ['人民币','港币','美元']) {
       const value = raw(key);
       if (!value) continue;
       if (!/^\d{1,12}(\.\d{1,2})?$/.test(value)) throw Error(key + '请填写非负金额，最多两位小数。');
@@ -1478,6 +1478,7 @@
     }, next.stat_data.主角 || {});
     delete next.stat_data.主角.技能;
     delete next.stat_data.主角.钱包;
+    delete next.stat_data.主角.投资;
     Object.assign(next.stat_data.主角, growthFields(formData));
     var ensureCampusChars = function (activeNames, inactiveNames) {
       activeNames.forEach(function (name) {
@@ -1632,7 +1633,7 @@
     lines.push('当前舞台: ' + activeCampus);
     lines.push('当前开场: ' + selectedGreeting);
     lines.push('开始年份: ' + data['开始年份']);
-    for (const key of ['技能成长','起始技能','人民币','港币']) {
+    for (const key of ['技能成长','起始技能','人民币','港币','美元']) {
       if (data[key] && data[key] !== '未设定') lines.push(key + ': ' + data[key]);
     }
     lines.push('修仙DLC: ' + (enableDlc ? '开启（已于开局启封灵气复苏）' : '关闭（纯校园日常）'));

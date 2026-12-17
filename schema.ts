@@ -29,6 +29,14 @@ const CampusPost = z.object({
   ...CampusInteractions.shape,
 });
 
+const InvestmentFields = {
+  已开启:z.boolean(), 市值:z.number(), 已实现:z.number(), 浮盈:z.number(), 总盈亏:z.number(),
+  持仓:z.record(z.string(),z.object({股数:z.number(),成本:z.number()})),
+  行情:z.record(z.string(),z.number()), 报价日:z.record(z.string(),z.string()), 盈亏线:z.array(z.number()), 提示:z.string().optional(),
+  最近成交:z.array(z.object({日期:z.string(),操作:z.string(),代码:z.string(),股数:z.number(),价格:z.number(),盈亏:z.number().optional()})),
+  指令:z.array(z.object({操作:z.string(),币种:z.string().optional(),金额:z.number().optional(),代码:z.string().optional(),股数:z.number().optional(),价格:z.number().optional()})),
+};
+
 const PlayerCultivationFields = {
   境界: z.string().prefault('未引气（凡躯）'),
   灵气感应: z.coerce.number().transform(v => _.clamp(v, 0, 100)).prefault(0),
@@ -326,7 +334,8 @@ export const Schema = z.object({
     外貌: z.string().prefault(''),
     性格: z.string().prefault(''),
     技能: z.record(z.string(), z.enum(['初步','熟练','大成','大师'])).optional(),
-    钱包: z.object({人民币: z.number().nonnegative().optional(), 港币: z.number().nonnegative().optional()}).optional(),
+    投资: z.object(InvestmentFields).optional(),
+    钱包: z.object({人民币: z.number().nonnegative().optional(), 港币: z.number().nonnegative().optional(), 美元: z.number().nonnegative().optional()}).optional(),
     擅长与学业: z.string().prefault(''),
     家庭背景: z.string().prefault(''),
     修行: z.object(PlayerCultivationFields).optional(),

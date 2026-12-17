@@ -1,0 +1,195 @@
+let hkDesk;
+function closeHkDesk(){
+  hkDesk?.remove();
+  hkDesk=null;
+}
+function openHkDesk(){
+  const live=readLiveStatData();
+  if(!live.chatId || live.stat?.世界?.当前校区!=='香港大学' || !live.stat.主角) return warn('请先完成港大开局。');
+  closeHkDesk();
+  const modal=hkDesk=doc.createElement('dialog');
+  modal.id='jy-invest';
+  modal.style.cssText='width:min(960px,96vw);max-width:96vw;max-height:92dvh;padding:0;border:0;border-radius:18px;background:#f4f5f9;color:#19253a;margin:auto;overflow:auto;box-shadow:0 24px 80px #09142666';
+  doc.body.append(modal);
+  const root=doc.createElement('div');
+  modal.append(root);
+  const ui=root.attachShadow({mode:'open'});
+  const money=x=>x.toLocaleString('zh-HK',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const signed=x=>(x>0?'+':'')+money(x);
+  const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  const rate='固定剧情汇率 · 1 人民币 = 1.08 港币 · 1 美元 = 7.80 港币';
+  const fxHelp='先扣本币，差额按港币、人民币、美元顺序补兑，扣款向上取整到分。';
+  const stocks=Object.keys(HK_TAPE);
+  const style=`<style>
+    *{box-sizing:border-box}main{font:14px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:22px;color:#19253a}
+    header,section,.pair{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    h2,h3,p{margin:0}h2{font:600 24px/1.5 Georgia,"Songti SC",serif}h3{font-size:15px;margin-bottom:10px}
+    button,input{font:inherit;color:inherit;border:1px solid #d8dfea;border-radius:9px;padding:9px 12px;background:white;min-height:42px}
+    input{width:100%;min-width:0;margin:6px 0}button{cursor:pointer;font-weight:600}button:disabled{opacity:.46;cursor:default}
+    button:hover:not(:disabled),button[aria-pressed=true]{border-color:#7562b9;background:#f1edff;color:#44308e}
+    button.primary{background:#493599;color:white;border-color:#493599}small,footer{display:block;font-size:12px;color:#59677c}footer{margin-top:14px}
+    article{background:white;padding:16px;border:1px solid #e2e5ee;border-radius:14px;min-width:0}
+    .hero{margin:14px 0;background:linear-gradient(116deg,#182943,#403675);color:white;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px}
+    .hero small{color:#ccd3ef}.hero b{font-size:19px;overflow-wrap:anywhere}.sum{font-size:27px;font-weight:650}
+    .grid{display:grid;grid-template-columns:1fr 1.3fr;gap:12px;align-items:start}
+    .list{display:grid;gap:4px;margin-top:10px}.list button,.row{width:100%;display:flex;justify-content:space-between;text-align:left;align-items:center;gap:8px}
+    .row{border-top:1px solid #eef0f5;padding:10px 0}.row span:last-child,.list button span:last-child{text-align:right}
+    .row button{padding:5px}.up{color:#00755e}.down{color:#af384f}.hero .up{color:#78ebc8}.hero .down{color:#ffb5bf}
+    svg{display:block;width:100%;height:104px;margin:8px 0}.pair>*{flex:1}.stack{display:grid;gap:12px;min-width:0}
+    output{display:block;margin:10px 0;font-weight:550;color:#533e97;overflow-wrap:anywhere}
+    @media(max-width:650px){main{padding:12px}.grid{grid-template-columns:1fr}.hero{grid-template-columns:1fr 1fr}.hero div:first-child{grid-column:1/-1}.list{grid-template-columns:repeat(2,minmax(0,1fr))}.list button{display:block;padding:7px;font-size:13px}.list button span:last-child{text-align:left}article{padding:12px}.sum{font-size:23px}h2{font-size:20px}}
+  </style>`;
+  let selected='00700',busy=false,view=live,report='',series={},qty=1;
+  const get=s=>ui.querySelector(s);
+  const tone=n=>n<0?'down':n>0?'up':'';
+  const fingerprint=s=>JSON.stringify([s?.世界?.当前校区,s?.世界?.日期,s?.世界?.时间段,s?.主角?.钱包,s?.主角?.投资]);
+  function check(){
+    const next=readLiveStatData();
+    const ctx=appWindow.SillyTavern.getContext();
+    if(hkDesk!==modal || live.chatId!==next.chatId || next.floorId!==view.floorId ||
+        fingerprint(view.stat)!==fingerprint(next.stat) || ctx.chat?.[view.floorId]?.swipe_id!==swipe)
+      throw Error('存档已变化，请关闭后重新打开。');
+    if(ctx.streamingProcessor && !ctx.streamingProcessor.isFinished && !ctx.streamingProcessor.isStopped ||
+       ctx.chat?.at(-1)?.is_user || doc.querySelector('#mes_stop')?.offsetWidth)
+      throw Error('请等当前回复完成再操作。');
+  }
+  const swipe=appWindow.SillyTavern.getContext().chat?.[live.floorId]?.swipe_id;
+  async function write(fn){
+    check();
+    const update=api('updateVariablesWith');
+    if(!update) throw Error('酒馆助手不可写');
+    const options={type:'message',message_id:view.floorId};
+    let expected;
+    await update(vars=>{
+      check();
+      if(fingerprint(vars.stat_data)!==fingerprint(view.stat)) throw Error('当前楼层已变化');
+      const copy=JSON.parse(JSON.stringify(vars.stat_data.主角));
+      fn(copy);
+      vars.stat_data.主角=copy;
+      expected=fingerprint(vars.stat_data);
+      return vars;
+    },options);
+    view=readLiveStatData();
+    if(view.chatId!==live.chatId || view.floorId!==options.message_id || expected!==fingerprint(view.stat)) throw Error('未能核实保存结果，请重新打开。');
+    appWindow.dispatchEvent(new appWindow.CustomEvent('jy-wallet-changed',{detail:view.floorId}));
+  }
+  async function refresh(){
+    const a=view.stat.主角.投资;
+    const orders=[];
+    let online=0;
+    const result=await Promise.all(stocks.map(k=>hkHistory(appWindow,k,hkCutoff(view.stat.世界,hkCurrency(k)==='美元'))));
+    check();
+    result.forEach(({online:ok,rows},i)=>{
+      const k=stocks[i],latest=rows.at(-1);
+      series[k]=rows;
+      if(ok) online++;
+      if(!latest || latest[0]<(a.报价日[k]||'') || (latest[0]===a.报价日[k] && a.行情[k]===latest[1])) return;
+      orders.push({操作:'报价',代码:k,价格:latest[1],行情日:latest[0]});
+    });
+    if(orders.length) await write(p=>{
+      const lastNotice=p.投资.提示;
+      hkSettle(p,orders,view.stat.世界.日期,true);
+      if(lastNotice) p.投资.提示=lastNotice;
+    });
+    report=online===stocks.length?'已核对历史收盘价':('联网 '+online+'/'+stocks.length+' · 其余沿用本地记录，缺价暂停交易');
+  }
+  function chart(points){
+    if(points.length<2) return '<p>暂无连续记录</p>';
+    const lo=Math.min(...points),span=Math.max(...points)-lo;
+    const path=points.map((p,i)=>i*400/(points.length-1)+','+(span?94-(p-lo)*84/span:50)).join(' ');
+    return '<svg viewBox="0 0 400 104" preserveAspectRatio="none" aria-label="走势"><path d="M0 10H400M0 52H400M0 94H400" stroke="#e3e6ef"/><polyline fill="none" stroke="#6954bc" stroke-width="2.5" points="'+path+'"/></svg>';
+  }
+  function render(){
+    const p=view.stat.主角,a=p.投资,w=p.钱包||{};
+    const head=style+`<main><header><div><small>香港大学　/　投资 DLC　 ·　${esc(view.stat.世界.日期)}</small><h2>港美股交易室</h2></div><button data-do="close">关闭</button></header>`;
+    const foot=`<footer>${rate}<br>${fxHelp}<br>剧情交易 · 腾讯历史日线，不复权。按整股撮合，未计税费、分红和拆股。</footer>`;
+    if(!a?.已开启){
+      ui.innerHTML=head+`<article style="margin-top:16px"><h3>${a?'恢复投资':'确认角色现金余额'}</h3>
+        <p>使用当前存档的钱包。已有余额保留，未设币种可填入起始现金。开启后向腾讯查询股票代码与日期对应的历史收盘价，并为剧情消费启用自动补兑。</p>
+        ${Object.keys(HK_FX).map(k=>`<label>${k}<input data-fund="${k}" type="number" min="0" step="0.01" value="${w[k]??0}" ${w[k]!=null?'disabled':''}></label>`).join('')}
+        <button class="primary" data-do="enable">启用并读取行情</button><output role="status"></output></article>`+foot+'</main>';
+      return;
+    }
+    const pos=a.持仓[selected],cur=hkCurrency(selected),price=a.行情[selected],rows=series[selected]||[];
+    const stat=(title,value)=>`<div><small>${title}</small><b>${value}</b></div>`;
+    const pnl=n=>`<span class="${tone(n)}">${signed(n)}</span>`;
+    const holding=Object.entries(a.持仓).map(([k,h])=>`<div class="row"><button data-stock="${k}">${HK_TAPE[k][0]}</button><span>${h.股数} 股 · 均价 ${money(h.成本/h.股数)}<small>${hkCurrency(k)}浮盈 ${pnl(a.行情[k]*h.股数-h.成本)}</small></span></div>`).join('');
+    ui.innerHTML=head+`<article class="hero">
+      <div><small>总资产折港元</small><div class="sum">${money(hkCashValue(w)+a.市值)}</div></div>
+      ${stat('投资市值 · HKD',money(a.市值))}${stat('累计盈亏 · HKD',pnl(a.总盈亏))}
+      ${Object.keys(HK_FX).map(k=>stat(k+'现金',money(w[k]))).join('')}
+      </article><section><small>${esc(report)}</small><button data-do="refresh">更新行情</button></section>
+      <output role="status">${esc(a.提示)}</output>
+      <div class="grid"><article><div class="pair"><button data-stock="00700" aria-pressed="${cur==='港币'}">港股 · HKD</button><button data-stock="AAPL" aria-pressed="${cur==='美元'}">美股 · USD</button></div>
+      <div class="list">${stocks.filter(k=>hkCurrency(k)===cur).map(k=>`<button data-stock="${k}" aria-pressed="${selected===k}"><span>${HK_TAPE[k][0]}<small>${k}</small></span><span>${a.行情[k]?money(a.行情[k]):'—'}<small>${esc(a.报价日[k]||'暂无报价')}</small></span></button>`).join('')}</div>
+      </article><div class="stack"><article>
+      <section><h2>${HK_TAPE[selected][0]}</h2><b>${cur} ${price?money(price):'—'}</b></section>
+      <small>${rows.length?'历史收盘 · '+esc(rows[0][0])+' 至 '+esc(rows.at(-1)[0]):'暂无历史曲线'}</small>
+      ${chart(rows.map(r=>r[1]))}
+      <label>交易股数 · 可卖 ${pos?.股数||0} 股<input data-qty type="number" min="1" step="1" value="${qty}"></label>
+      <small data-cost></small>
+      <div class="pair" style="margin-top:10px"><button class="primary" data-do="buy" ${price?'':'disabled'}>买入</button><button data-do="sell" ${pos&&price?'':'disabled'}>卖出</button></div></article>
+      <article><h3>持仓与收益 · HKD</h3><section><span>浮动 ${pnl(a.浮盈)}</span><span>已实现 ${pnl(a.已实现)}</span></section>
+      ${a.盈亏线.length>1?chart(a.盈亏线):''}${holding||'<small>暂无持仓</small>'}</article></div></div>
+      <article style="margin-top:12px"><h3>最近五笔成交</h3>${a.最近成交.map(t=>`<div class="row"><span>${esc(t.日期)} · ${esc(t.操作)} ${esc(t.代码)}</span><span>${t.股数} 股 × ${money(t.价格)} ${hkCurrency(t.代码)} ${t.盈亏!=null?pnl(t.盈亏):''}</span></div>`).join('')||'<small>暂无成交</small>'}</article>
+      ${foot}<button style="margin-top:14px" data-do="pause">暂停投资并保留持仓</button></main>`;
+    preview();
+  }
+  function trade(side){
+    return [{操作:side,代码:selected,股数:qty,价格:view.stat.主角.投资.行情[selected]}];
+  }
+  function preview(){
+    qty=Number(get('[data-qty]').value);
+    const copy=JSON.parse(JSON.stringify(view.stat.主角));
+    try{
+      const order=trade('买入');
+      hkSettle(copy,order,view.stat.世界.日期);
+      get('[data-cost]').textContent='买入预计 '+money(order[0].价格*qty)+' '+hkCurrency(selected)+' · '+(copy.投资.提示||'本币支付');
+    }catch(e){get('[data-cost]').textContent='买入预览 · '+e.message;}
+  }
+  ui.addEventListener('input',e=>{if(e.target.matches('[data-qty]')) preview();});
+  async function run(action){
+    if(busy) return;
+    busy=true;
+    const out=get('output');
+    ui.querySelectorAll('input:not(:disabled)').forEach(i=>i.readOnly=true);
+    out.textContent=action==='refresh'||action==='enable'?'正在读取历史收盘价…':'正在结算…';
+    try{
+      check();
+      if(action==='enable'){
+        await write(p=>{
+          p.钱包??={};
+          for(const key of Object.keys(HK_FX)){
+            const input=get('[data-fund="'+key+'"]');
+            if(!input.checkValidity()||!Number.isFinite(input.valueAsNumber)||input.valueAsNumber>1e12) throw Error('请填写非负余额，最多两位小数');
+            p.钱包[key]??=input.valueAsNumber;
+          }
+          p.投资??=hkAccount();
+          p.投资.已开启=true;
+        });
+      }
+      if(action==='refresh'||action==='enable') await refresh();
+      else if(action==='pause') await write(p=>{p.投资.已开启=false;});
+      else {
+        const side=action==='buy'?'买入':'卖出';
+        await write(p=>hkSettle(p,trade(side),view.stat.世界.日期));
+        report=side+' '+selected+' × '+qty+' 股已记账';
+      }
+      if(hkDesk===modal) render();
+    }catch(e){out.textContent=e.message;}
+    finally{busy=false;ui.querySelectorAll('input').forEach(i=>i.readOnly=false);}
+  }
+  ui.addEventListener('click',e=>{
+    const btn=e.target.closest('button');
+    if(!btn)return;
+    if(btn.dataset.do==='close')return closeHkDesk();
+    if(busy)return;
+    if(btn.dataset.stock){selected=btn.dataset.stock;qty=1;render();}
+    else run(btn.dataset.do);
+  });
+  modal.addEventListener('close',()=>{if(hkDesk===modal)closeHkDesk();});
+  modal.showModal?.();
+  if(!modal.open)modal.setAttribute('open','');
+  render();
+  if(view.stat.主角.投资?.已开启) run('refresh');
+}

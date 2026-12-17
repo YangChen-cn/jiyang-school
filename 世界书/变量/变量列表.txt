@@ -4,6 +4,14 @@
 <%_ {
 const snapshot = {...getvar('stat_data', { defaults: {} })};
 delete snapshot.凌知夏;
+if(snapshot.主角?.投资){
+  const {投资:a,...player}=snapshot.主角;
+  snapshot.主角=player;
+  if(snapshot.世界?.当前校区==='香港大学' && a.已开启){
+    const {盈亏线,...info}=a;
+    player.投资=info;
+  }
+}
 const sealed = snapshot.剧情?.灵气复苏?.已开启 !== true || String(snapshot.世界?.当前校区).trim() === '香港大学';
 if (sealed) {
   delete snapshot.云清晏;
