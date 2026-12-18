@@ -89,6 +89,10 @@ function hkSettle(player, orders, date, feed=false) {
       if(qty>p.股数) throw Error('可卖股数不足');
       const cost=Math.round(basis*(qty/p.股数));
       gain=value-cost;
+      const {book,incomplete}=saleHistory(a);
+      recordSale(book,k,cost,gain);
+      a.卖出汇总=book;
+      if(incomplete) a.历史缺失=true;
       a.已实现=(cents(a.已实现)+hkEquivalent(k,gain))/100;
       wallet[currency]=(cents(wallet[currency])+value)/100;
       if(qty===p.股数) delete a.持仓[k];

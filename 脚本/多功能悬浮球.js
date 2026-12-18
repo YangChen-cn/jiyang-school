@@ -1092,6 +1092,36 @@ function syncPlayerAssets(state) {
   if(total) state.主角.总资产=total;
   else delete state.主角.总资产;
 }
+// 原币按代码归集已售部分。持仓成本由均价推导，不随报价重复累计。
+function recordSale(book,k,cost,gain){
+  const row=book[k]??={本金:0,盈亏:0};
+  row.本金=(Math.round(row.本金*100)+cost)/100;
+  row.盈亏=(Math.round(row.盈亏*100)+gain)/100;
+}
+function saleHistory(a){
+  if(a.卖出汇总) return {book:a.卖出汇总,incomplete:!!a.历史缺失};
+  const book={},trades=a.最近成交||[];
+  const sales=trades.filter(t=>t.操作==='卖出');
+  let realized=0;
+  for(const t of sales){
+    if(!Number.isFinite(t.盈亏)||! /^(?:[A-Z]{1,8}(?:\.[A-Z]{1,2})?|[0-9]{5})$/.test(t.代码)) continue;
+    const gain=Math.round(t.盈亏*100);
+    recordSale(book,t.代码,Math.round(t.股数*t.价格*100)-gain,gain);
+    realized+=Math.round(gain*(/^\d/.test(t.代码)?HK_FX.港币:HK_FX.美元)/100);
+  }
+  return {book,incomplete:realized!==Math.round((a.已实现||0)*100) || (sales.length>0 && trades.length>=5)};
+}
+function performanceBasis(a){
+  const {book,incomplete}=saleHistory(a);
+  const convert=(k,n)=>Math.round(Math.round(n*100)*(/^\d/.test(k)?HK_FX.港币:HK_FX.美元)/100);
+  let open=0,closed=0;
+  for(const [k,h] of Object.entries(a.持仓||{})) open+=convert(k,h.成本??h.平均买入价*h.股数);
+  for(const [k,h] of Object.entries(book)) closed+=convert(k,h.本金);
+  return {book,incomplete,open:open/100,closed:incomplete?null:closed/100,total:incomplete?null:(open+closed)/100};
+}
+function returnRate(gain,basis){
+  return basis>0 && Number.isFinite(gain)?(gain>0?'+':'')+(100*gain/basis).toFixed(2)+'%':'—';
+}
 
 // 两个独立脚本共享同一结算器。汇总用港元，现金与总成本在计算时转为分。
 function stockCode(input){
@@ -1184,6 +1214,10 @@ function hkSettle(player, orders, date, feed=false) {
       if(qty>p.股数) throw Error('可卖股数不足');
       const cost=Math.round(basis*(qty/p.股数));
       gain=value-cost;
+      const {book,incomplete}=saleHistory(a);
+      recordSale(book,k,cost,gain);
+      a.卖出汇总=book;
+      if(incomplete) a.历史缺失=true;
       a.已实现=(cents(a.已实现)+hkEquivalent(k,gain))/100;
       wallet[currency]=(cents(wallet[currency])+value)/100;
       if(qty===p.股数) delete a.持仓[k];
@@ -1770,18 +1804,29 @@ function openHkDesk(){
     const foot=`<footer>${rate}<br>${fxHelp}<br>剧情交易 · 手动选源仅本次打开有效，后台收市自动换源。按整股撮合，未计税费、分红和拆股。</footer>`;
     if(!a?.已开启){
       ui.innerHTML=head+`<article style="margin-top:16px"><h3>${a?'恢复投资':'确认角色现金余额'}</h3>
-        <p>使用当前存档的钱包。已有余额保留，未设币种可填入起始现金。开启后向腾讯查询股票代码与日期对应的历史收盘价，买股本币不足时自动按汇率补兑。</p>
+        <p>使用当前存档的钱包。已有余额保留，未设币种可填入起始现金。开启后向腾讯、Stock Analysis、DoltHub 或东方财富查询代码和日期对应的历史收盘价，买股本币不足时自动按汇率补兑。</p>
         ${Object.keys(HK_FX).map(k=>`<label>${k}<input data-fund="${k}" type="number" min="0" step="0.01" value="${w[k]??0}" ${w[k]!=null?'disabled':''}></label>`).join('')}
         <button class="primary" data-do="enable">启用并读取行情</button><output role="status"></output></article>`+foot+'</main>';
       return;
     }
     const pos=a.持仓[selected],cur=hkCurrency(selected),price=quote(selected).price,rows=series[selected]||[];
     const stat=(title,value)=>`<div><small>${title}</small><b>${value}</b></div>`;
-    const pnl=n=>`<span class="${tone(n)}">${signed(n)}</span>`;
-    const holding=Object.entries(a.持仓).filter(([k])=>stockCode(k)===k).map(([k,h])=>`<div class="row"><button data-stock="${k}">${esc(quote(k).name)}</button><span>${h.股数} 股 · 均价 ${averageEntry(h).toLocaleString('zh-HK',{minimumFractionDigits:2,maximumFractionDigits:4})}<small>现价 ${money(quote(k).price)} · ${esc(quote(k).day)} </small><small>${hkCurrency(k)}浮盈 ${pnl(quote(k).price*h.股数-averageEntry(h)*h.股数)}</small></span></div>`).join('');
+    const basis=performanceBasis(a);
+    const pnl=(n,cost)=>`<span class="${tone(n)}">${signed(n)} · ${returnRate(n,cost)}</span>`;
+    const holding=Object.entries(a.持仓).filter(([k])=>stockCode(k)===k).map(([k,h])=>{
+      const cost=Math.round(averageEntry(h)*h.股数*100)/100;
+      const gain=Math.round((quote(k).price*h.股数-cost)*100)/100;
+      const sold=basis.book[k];
+      return `<div class="row"><button data-stock="${k}">${esc(quote(k).name)}<small>${k} · ${hkCurrency(k)}</small></button>
+        <span>${h.股数} 股 · 均价 ${averageEntry(h).toLocaleString('zh-HK',{minimumFractionDigits:2,maximumFractionDigits:4})}
+        <small>现价 ${money(quote(k).price)} · ${esc(quote(k).day)}</small>
+        <small>浮动 ${pnl(gain,cost)}</small>
+        ${sold&&!basis.incomplete?`<small>累计 ${pnl(gain+sold.盈亏,cost+sold.本金)}</small>`:''}</span></div>`;
+    }).join('');
+    const realized=Object.entries(basis.book).map(([k,h])=>`<div class="row"><span>${esc(k)} · ${hkCurrency(k)}</span><span>${pnl(h.盈亏,h.本金)}</span></div>`).join('');
     ui.innerHTML=head+`<article class="hero">
       <div><small>总资产折港元</small><div class="sum">${money(hkCashValue(w)+a.市值)}</div></div>
-      ${stat('投资市值 · HKD',money(a.市值))}${stat('累计盈亏 · HKD',pnl(a.总盈亏))}
+      ${stat('投资市值 · HKD',money(a.市值))}${stat('累计盈亏 · HKD',pnl(a.总盈亏,basis.total))}
       ${Object.keys(HK_FX).map(k=>stat(k+'现金',money(w[k]))).join('')}
       </article><article class="feeds">
       <h3>收盘行情</h3>
@@ -1803,9 +1848,12 @@ function openHkDesk(){
       <label>交易股数 · 可卖 ${pos?.股数||0} 股<input data-qty type="number" min="1" step="1" value="${qty}"></label>
       <small data-cost></small>
       <div class="pair" style="margin-top:10px"><button class="primary" data-do="buy" ${price?'':'disabled'}>买入</button><button data-do="sell" ${pos&&price?'':'disabled'}>卖出</button></div></article>
-      <article><h3>持仓与收益 · HKD</h3><section><span>浮动 ${pnl(a.浮盈)}</span><span>已实现 ${pnl(a.已实现)}</span></section>
+      <article><h3>持仓与收益 · HKD</h3><section style="flex-wrap:wrap"><span>浮动 ${pnl(a.浮盈,basis.open)}</span><span>已实现 ${pnl(a.已实现,basis.closed)}</span></section>
+      <small>累计收益率按浮动与已实现盈亏之和除以累计买入金额计算。</small>
+      ${basis.incomplete?'<small>旧档卖出成本不全，累计与已实现收益率暂缺。分股只列可核实的卖出记录。</small>':''}
+      ${realized?'<details><summary style="cursor:pointer;padding:10px 0">已卖出 · 按股票汇总</summary>'+realized+'</details>':''}
       ${a.盈亏线.length>1?chart(a.盈亏线):''}${holding||'<small>暂无持仓</small>'}</article></div></div>
-      <article style="margin-top:12px"><h3>最近五笔成交</h3>${a.最近成交.map(t=>`<div class="row"><span>${esc(t.日期)} · ${esc(t.操作)} ${esc(t.名称)} ${esc(t.代码)}</span><span>${t.股数} 股 × ${money(t.价格)} ${hkCurrency(t.代码)} ${t.盈亏!=null?pnl(t.盈亏):''}</span></div>`).join('')||'<small>暂无成交</small>'}</article>
+      <article style="margin-top:12px"><h3>最近五笔成交</h3>${a.最近成交.map(t=>`<div class="row"><span>${esc(t.日期)} · ${esc(t.操作)} ${esc(t.名称)} ${esc(t.代码)}</span><span>${t.股数} 股 × ${money(t.价格)} ${hkCurrency(t.代码)} ${t.盈亏!=null?pnl(t.盈亏,t.价格*t.股数-t.盈亏):''}</span></div>`).join('')||'<small>暂无成交</small>'}</article>
       ${foot}<button style="margin-top:14px" data-do="pause">暂停投资并保留持仓</button></main>`;
     preview();
   }

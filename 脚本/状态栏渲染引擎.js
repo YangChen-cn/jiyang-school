@@ -33,6 +33,36 @@ function syncPlayerAssets(state) {
   if(total) state.主角.总资产=total;
   else delete state.主角.总资产;
 }
+// 原币按代码归集已售部分。持仓成本由均价推导，不随报价重复累计。
+function recordSale(book,k,cost,gain){
+  const row=book[k]??={本金:0,盈亏:0};
+  row.本金=(Math.round(row.本金*100)+cost)/100;
+  row.盈亏=(Math.round(row.盈亏*100)+gain)/100;
+}
+function saleHistory(a){
+  if(a.卖出汇总) return {book:a.卖出汇总,incomplete:!!a.历史缺失};
+  const book={},trades=a.最近成交||[];
+  const sales=trades.filter(t=>t.操作==='卖出');
+  let realized=0;
+  for(const t of sales){
+    if(!Number.isFinite(t.盈亏)||! /^(?:[A-Z]{1,8}(?:\.[A-Z]{1,2})?|[0-9]{5})$/.test(t.代码)) continue;
+    const gain=Math.round(t.盈亏*100);
+    recordSale(book,t.代码,Math.round(t.股数*t.价格*100)-gain,gain);
+    realized+=Math.round(gain*(/^\d/.test(t.代码)?HK_FX.港币:HK_FX.美元)/100);
+  }
+  return {book,incomplete:realized!==Math.round((a.已实现||0)*100) || (sales.length>0 && trades.length>=5)};
+}
+function performanceBasis(a){
+  const {book,incomplete}=saleHistory(a);
+  const convert=(k,n)=>Math.round(Math.round(n*100)*(/^\d/.test(k)?HK_FX.港币:HK_FX.美元)/100);
+  let open=0,closed=0;
+  for(const [k,h] of Object.entries(a.持仓||{})) open+=convert(k,h.成本??h.平均买入价*h.股数);
+  for(const [k,h] of Object.entries(book)) closed+=convert(k,h.本金);
+  return {book,incomplete,open:open/100,closed:incomplete?null:closed/100,total:incomplete?null:(open+closed)/100};
+}
+function returnRate(gain,basis){
+  return basis>0 && Number.isFinite(gain)?(gain>0?'+':'')+(100*gain/basis).toFixed(2)+'%':'—';
+}
   // FX_END
   const STORAGE_PREFIX = 'jy-avatar:';
   const ALBUM_STORAGE_PREFIX = 'jy-album:';
@@ -4276,7 +4306,7 @@ function syncPlayerAssets(state) {
     const totalAssets = formatTotalAssets(player);
     if (totalAssets && (stat.世界?.当前校区==='香港大学' || player.投资)) {
       const a = player.投资;
-      if (a) line('投资市值（港元）　' + a.市值.toFixed(2) + '　累计盈亏　' + a.总盈亏.toFixed(2));
+      if (a) line('投资市值（港元）　' + a.市值.toFixed(2) + '　累计盈亏　' + a.总盈亏.toFixed(2) + '　' + returnRate(a.总盈亏,performanceBasis(a).total));
       line('总资产　' + totalAssets);
       if (a?.提示) line(a.提示);
     }

@@ -2185,6 +2185,8 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    assert.equal(JSON.stringify(mockChats.B.stat_data.主角.投资),initialInvestment);
    await tap('[data-do=buy]');
    assert.equal(mockChats.B.stat_data.主角.投资.持仓.SPY.名称,'标普 ETF');
+   assert.match(desk.querySelector('.hero').textContent,/0.00%/);
+   assert.match(desk.textContent,/浮动 .*0.00%/);
    await tap('[data-do=sell]');
    assert.equal(mockChats.B.stat_data.主角.投资.持仓.SPY,undefined);
    await tap('[data-stock=AAPL]');
@@ -2219,6 +2221,15 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    sold.主角.投资.指令=[{操作:'卖出',代码:'AAPL',股数:1,价格:240},{操作:'支付',币种:'港币',金额:15.6}];
    callbackBox.pace({stat_data:sold},{stat_data:after});
    assert.equal(sold.主角.投资.已实现,85.8);
+   const perf=vm.createContext({});
+   vm.runInContext(read('脚本/三币折算.js'),perf);
+   assert.equal(perf.returnRate(85.8,perf.performanceBasis(sold.主角.投资).total),'+4.58%');
+   assert.equal(sold.主角.投资.卖出汇总.AAPL.本金,229);
+   assert.equal(sold.主角.投资.卖出汇总.SPY.本金,11);
+   assert.equal(schemaBox.schema.parse(sold).主角.投资.卖出汇总.AAPL.盈亏,11);
+   assert.equal(perf.returnRate(-10,100),'-10.00%');
+   assert.equal(perf.returnRate(0,0),'—');
+   assert.equal(perf.performanceBasis({持仓:{},已实现:10,最近成交:[]}).total,null);
    assert.equal(sold.主角.投资.市值,0);
    assert.equal(sold.主角.钱包.美元,239);
    assert.equal(sold.主角.钱包.港币,0);
@@ -2228,6 +2239,11 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    assert.equal(partial.主角.投资.持仓['00700'].平均买入价,380);
    assert.ok(!('成本' in partial.主角.投资.持仓['00700']));
    assert.equal(partial.主角.投资.总盈亏,100.8);
+   const costs=perf.performanceBasis(partial.主角.投资);
+   assert.equal(costs.open,760);
+   assert.equal(costs.closed,2252);
+   assert.equal(perf.returnRate(100.8,costs.total),'+3.35%');
+   assert.equal(costs.book['00700'].盈亏,5);
    const rejected=structuredClone(partial);
    rejected.主角.投资.指令=[{操作:'支付',币种:'美元',金额:1},{操作:'卖出',代码:'00700',股数:3,价格:385}];
    callbackBox.pace({stat_data:rejected},{stat_data:partial});
