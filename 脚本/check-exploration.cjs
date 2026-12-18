@@ -924,7 +924,7 @@ function checkRelationshipPace(update) {
    assert.doesNotMatch(read('世界书/港大/角色/伊丽莎白/基础信息.yaml') + read('世界书/港大/角色/伊丽莎白/性格调色盘.yaml') + read('开场白/96-伊丽莎白-坚尼地城公寓.txt'), /男朋友|女朋友/, '伊丽莎白设定与开场白不应写死主角性别');
    assert.doesNotMatch(read('世界书/港大/角色/叶咏诗/基础信息.yaml') + read('世界书/港大/角色/叶咏诗/性格调色盘.yaml') + read('开场白/97-叶咏诗-智华馆讨论室.txt'), /男朋友|女朋友|主人哥哥/, '叶咏诗设定与开场白不应写死主角性别');
    assert.doesNotMatch(read('世界书/港大/角色/陆舒然/基础信息.yaml') + read('世界书/港大/角色/陆舒然/性格调色盘.yaml') + read('开场白/98-陆舒然-西环与深圳周末.txt'), /男朋友|女朋友/, '陆舒然设定与开场白不应写死主角性别');
-   for (const hkuNpc of ['许浩然', '陈子轩']) {
+   for (const hkuNpc of ['许浩然', '陈子轩', '陆泽铭', '何家乐', '郑芷晴']) {
      const npcText = read(`世界书/港大/NPC/${hkuNpc}/基础信息.yaml`);
      assert.ok(npcText.length >= 1000, `${hkuNpc} NPC档案应达到精细标准(>=1000字，当前${npcText.length})`);
      assert.doesNotMatch(npcText, /关系设定:|人际关系网|与<user>关系:/, `${hkuNpc} 不应包含关系设定块`);
@@ -2443,15 +2443,15 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.equal(bookWrites,oldWrites);
  await beforeGeneration('normal',{},false);
  const activeRows=prefix=>mockBook.filter(e=>e.name.startsWith(prefix)&&e.enabled).length;
- assert.equal(activeRows('[港大]'),60);
+ assert.equal(activeRows('[港大]'),63);
  assert.equal(activeRows('[暨阳]'),0);
- assert.match(mp.querySelector('[data-role=campus-module-hint]').textContent,/60\/60/);
+ assert.match(mp.querySelector('[data-role=campus-module-hint]').textContent,/63\/63/);
  await beforeGeneration('normal',{},false);
  assert.equal(bookWrites,oldWrites+1);
  for (const e of mockBook) if (e.name.startsWith('[港大]')) e.enabled=false;
  mp.querySelector('[data-console-tab="dlc"]').click();
  await settle();
- assert.equal(activeRows('[港大]'),60);
+ assert.equal(activeRows('[港大]'),63);
  mockChats.B.stat_data.世界.当前校区='暨阳中学';
  await onChatChanged();
  assert.equal(activeRows('[港大]'),0);

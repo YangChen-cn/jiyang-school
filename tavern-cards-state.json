@@ -3636,6 +3636,133 @@
           "prevent_outgoing": true,
           "delay_until": null
         }
+      },
+      "[港大]陆泽铭_基础信息": {
+        "keywords": [
+          "陆泽铭",
+          "Jason",
+          "助教",
+          "TA",
+          "量化",
+          "博士",
+          "内推"
+        ],
+        "abstract": "陆泽铭（Jason）：港大计算机与金融工程博二TA兼中环量化兼职研究员，毒舌务实的学术与职场百晓生工具人",
+        "contents": [
+          {
+            "file": "世界书/港大/NPC/陆泽铭/基础信息.yaml"
+          }
+        ],
+        "uid": 260,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "陆泽铭",
+            "Jason",
+            "助教",
+            "TA",
+            "量化",
+            "博士",
+            "内推"
+          ],
+          "scan_depth": 3
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 82
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]何家乐_基础信息": {
+        "keywords": [
+          "何家乐",
+          "阿乐",
+          "Caleb",
+          "胶片",
+          "黑胶",
+          "摄影社",
+          "暗房"
+        ],
+        "abstract": "何家乐（阿乐/Caleb）：港大建筑视觉艺术系大四老鬼兼西环胶片黑胶小铺合伙人，老西环街坊活地图工具人",
+        "contents": [
+          {
+            "file": "世界书/港大/NPC/何家乐/基础信息.yaml"
+          }
+        ],
+        "uid": 261,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "何家乐",
+            "阿乐",
+            "Caleb",
+            "胶片",
+            "黑胶",
+            "摄影社",
+            "暗房"
+          ],
+          "scan_depth": 3
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 83
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]郑芷晴_基础信息": {
+        "keywords": [
+          "郑芷晴",
+          "Chloe",
+          "平权",
+          "女权",
+          "Threads",
+          "小作文",
+          "Group Project",
+          "Male Gaze",
+          "下头"
+        ],
+        "abstract": "郑芷晴（Chloe）：港大社科系二年级本地女生，嘴上高频输出平权女权英文热词、实则精致利己双标爱在Threads挂人的小仙女型local NPC",
+        "contents": [
+          {
+            "file": "世界书/港大/NPC/郑芷晴/基础信息.yaml"
+          }
+        ],
+        "uid": 262,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "郑芷晴",
+            "Chloe",
+            "平权",
+            "女权",
+            "Threads",
+            "小作文",
+            "Group Project",
+            "Male Gaze",
+            "下头"
+          ],
+          "scan_depth": 3
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 84
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
       }
     },
     "NSFW指导": {
