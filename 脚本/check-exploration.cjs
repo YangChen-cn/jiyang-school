@@ -2123,6 +2123,17 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    assert.equal(cached.online,false);
    assert.equal(cached.rows.at(-1)[1],377.8);
    assert.equal((await tape.hkHistory(host,'00700','2024-08-01')).rows.length,0);
+   const previous={报价日:'2024-09-04',现价:83.5};
+   host.fetch=async url=>url.includes('stockanalysis.com')?
+     {ok:true,json:()=>({data:[{t:'2024-09-12',c:90},{t:'2024-09-11',c:27.517},{t:'2024-09-04',c:27.833}]})}:
+     {ok:false,status:501};
+   const fallback=await tape.hkHistory(host,'SCHD','2024-09-11',previous);
+   assert.equal(fallback.online,true);
+   assert.equal(fallback.rows.at(-1)[0],'2024-09-11');
+   assert.equal(fallback.rows.at(-1)[1],82.55);
+   host.fetch=async()=>{throw Error('offline')};
+   assert.equal((await tape.hkHistory(host,'SCHD','2024-09-11')).tradable,true);
+   assert.equal((await tape.hkHistory(host,'SCHD','2024-09-18')).tradable,false);
    const original=structuredClone(mockChats.B);
    const state=mockChats.B.stat_data;
    state.世界.日期='2024-09-03';
@@ -2285,6 +2296,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    callbackBox.pace({stat_data:offlineBuy},{stat_data:offlineBase});
    assert.equal(offlineBuy.主角.投资.待结算.length,1);
    mockChats.B.stat_data=offlineBuy;
+   mw.localStorage.setItem('jy:prices:v2:QQQ',JSON.stringify([['2024-08-26',450]]));
    mw.fetch=async()=>{throw Error('offline')};
    assert.match(await closeTick(),/待获取行情结算：QQQ/);
    assert.equal(mockChats.B.stat_data.主角.投资.待结算.length,1);

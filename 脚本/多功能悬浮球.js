@@ -1288,7 +1288,7 @@ function hkCutoff(world,us,now=Date.now()){
   const last=day-(us ? 1 : /傍晚|夜晚|深夜|夜间/.test(world.时间段)?0:1)*86400000;
   return new Date(Math.min(last,cap)).toISOString().slice(0,10);
 }
-async function hkHistory(host,k,end){
+async function hkHistory(host,k,end,holding){
   if(!k || stockCode(k)!==k) throw Error('无效代码');
   const metaKey='jy:stock:v2:'+k;
   let meta={};
@@ -1309,21 +1309,30 @@ async function hkHistory(host,k,end){
     try { for(const [d,n] of JSON.parse(host.localStorage.getItem('jy:close:v1:'+symbol)||'[]')) add(d,n); } catch {}
   }
   try { for(const [d,n] of JSON.parse(host.localStorage.getItem(key)||'[]')) add(d,n); } catch {}
-  let online=false;
+  // 周末沿用周五。无价指令只接受目标日缓存，或联网核实过的近期休市前报价。
+  const target=new Date(end+'T00:00:00Z');
+  const weekday=target.getUTCDay();
+  if(weekday===0 || weekday===6) target.setUTCDate(target.getUTCDate()-(weekday===0?2:1));
+  const expected=target.toISOString().slice(0,10);
+  let verified='';
+  const accept=(day,price)=>{
+    if(typeof day!=='string'||day<start||day>end||stockDay(day)!==day||!(price>0)) return;
+    add(day,price);
+    if(byDay.get(day)===Math.round(price*100)/100 && day>verified) verified=day;
+  };
   const abort=new host.AbortController();
   const timeout=host.setTimeout(()=>abort.abort(),5500);
   for(const symbol of symbols) try {
     const url='https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param='+symbol+',day,'+start+','+end+',45,';
     const res=await host.fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:abort.signal});
-    if(!res.ok) throw Error();
+    if(!res.ok){ if(res.status===404) continue; break; }
     const data=(await res.json()).data?.[symbol];
     const rows=data?.day;
     if(Array.isArray(rows)) for(const row of rows){
       if(!Array.isArray(row) || row[0]<start || row[0]>end) continue;
-      add(row[0],Number(row[2]));
-      if(byDay.get(row[0])===Math.round(Number(row[2])*100)/100) online=true;
+      accept(row[0],Number(row[2]));
     }
-    if(online){
+    if(verified){
       const label=data.qt?.[symbol]?.[1];
       if(typeof label==='string' && label.trim()) name=label.trim().slice(0,60);
       try { host.localStorage.setItem(metaKey,JSON.stringify({symbol,name})); } catch {}
@@ -1331,9 +1340,46 @@ async function hkHistory(host,k,end){
     }
   } catch { if(abort.signal.aborted) break; }
   host.clearTimeout(timeout);
+  if(verified<expected){
+    const us=hkCurrency(k)==='美元';
+    const url=us?'https://api.stockanalysis.com/api/symbol/s/'+k+'/history?range=5Y':
+      'https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=116.'+k+'&klt=101&fqt=0&beg='+start.replaceAll('-','')+'&end='+end.replaceAll('-','')+'&fields1=f1,f2,f3&fields2=f51,f52,f53';
+    const controller=new host.AbortController();
+    const timer=host.setTimeout(()=>controller.abort(),6500);
+    try {
+      const res=await host.fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+      if(!res.ok) throw Error('行情不可用');
+      const data=(await res.json()).data;
+      if(us && Array.isArray(data)){
+        // 备用源历史价按拆股调整。以同日持仓价或本地收盘价核对单位，拒绝无法核对的大幅偏差。
+        const anchor=data.find(r=>r?.t<=end && r.t===holding?.报价日 && r?.c>0 && holding?.现价>0)
+          || data.find(r=>r?.t<=end && r.c>0 && byDay.has(r.t));
+        let scale=1;
+        if(anchor){
+          const base=anchor.t===holding?.报价日?holding.现价:byDay.get(anchor.t);
+          const ratio=base/anchor.c;
+          if(Math.abs(ratio-1)>.02){
+            scale=ratio>1?Math.round(ratio):1/Math.round(1/ratio);
+            if(Math.abs(ratio/scale-1)>.001) throw Error('报价单位不匹配');
+          }
+        }
+        for(const r of data) if(r?.t>verified || !byDay.has(r?.t)) accept(r?.t,r?.c*scale);
+      }else if(!us && data?.code===k && data.market===116){
+        for(const line of data.klines){
+          const [d,,c]=line.split(',');
+          accept(d,Number(c));
+        }
+        if(verified && data.name) name=String(data.name).slice(0,60);
+      }
+    } catch {} finally { host.clearTimeout(timer); }
+  }
   const rows=[...byDay].sort(([a],[b])=>a.localeCompare(b));
-  if(online) try { host.localStorage.setItem(key,JSON.stringify(rows.slice(-360))); } catch {}
-  return {online,name,rows:rows.filter(([d])=>d<=end).slice(-24)};
+  const recent=rows.filter(([d])=>d<=end).slice(-24);
+  const last=recent.at(-1)?.[0];
+  const online=!!verified && verified===last && Date.parse(end)-Date.parse(last)<=4*86400000;
+  const tradable=last===expected || online;
+  if(verified) try { host.localStorage.setItem(key,JSON.stringify(rows.slice(-360))); } catch {}
+  return {online,name,rows:recent,tradable};
 }
 
 // 只对最新回复的持仓估值。定时检查弥补生成结束早于 MVU 写回、浏览器休眠和断网。
@@ -1387,16 +1433,16 @@ function startClosingPrices(){
     pending=true;
     try{
       const quoteOrders=[], checks=[], fetched=new Map();
-      let offline=0;
+      const offline=[];
       for(let i=0;i<tasks.length;i+=4){
         if(!current()) return '存档已变化，取消更新';
         await Promise.all(tasks.slice(i,i+4).map(async({k,end,key,h,forPending})=>{
-          const {rows,name,online}=await hkHistory(appWindow,k,end);
+          const {rows,name,online,tradable}=await hkHistory(appWindow,k,end,h);
           const last=rows.at(-1);
-          if(!online) offline++;
-          fetched.set(k,{last,name,online,end});
+          if(!online) offline.push(k+' '+(last?.[0]||h?.报价日||'无报价'));
+          fetched.set(k,{last:tradable?last:null,name});
           if(forPending){
-            if(!last) checks.push([key,Date.now()+300000]);
+            if(!tradable) checks.push([key,Date.now()+300000]);
             if(h && last && !(last[0]<h.报价日 || (last[0]===h.报价日 && last[1]===h.现价 && h.名称!==k))){
               quoteOrders.push({操作:'报价',代码:k,名称:name,行情日:last[0],价格:last[1]});
             }
@@ -1471,7 +1517,7 @@ function startClosingPrices(){
         if(missingCodes.length) return missingHint;
         return pendingResult+(quoteOrders.length?'，更新 '+quoteOrders.length+' 只持股估值':'');
       }
-      return '已核对 '+tasks.length+' 只持股，更新 '+quoteOrders.length+' 只'+(offline?'，'+offline+' 只使用本地记录':'');
+      return '已核对 '+tasks.length+' 只持股，更新 '+quoteOrders.length+' 只'+(offline.length?'，未核实最新收盘价：'+offline.join('、'):'');
     } finally { pending=false; }
   }
   const safe=async force=>{
@@ -1599,20 +1645,21 @@ function openHkDesk(){
     const a=view.stat.主角.投资;
     const orders=[];
     let online=0;
-    const result=await Promise.all(keys.map(k=>hkHistory(appWindow,k,hkCutoff(view.stat.世界,hkCurrency(k)==='美元'))));
+    const result=await Promise.all(keys.map(k=>hkHistory(appWindow,k,hkCutoff(view.stat.世界,hkCurrency(k)==='美元'),a.持仓[k])));
     check();
-    result.forEach(({online:ok,rows,name},i)=>{
+    result.forEach(({online:ok,rows,name,tradable},i)=>{
       const k=keys[i],latest=rows.at(-1);
       series[k]=rows;
       if(ok) online++;
+      quotes.delete(k);
       if(!latest) return;
-      quotes.set(k,{name,day:latest[0],price:latest[1]});
+      quotes.set(k,{name,tradable,day:latest[0],price:latest[1]});
       const h=a.持仓[k];
       if(!h || latest[0]<(h.报价日||'') || (latest[0]===h.报价日 && h.现价===latest[1] && h.名称!==k)) return;
       orders.push({操作:'报价',代码:k,名称:name,价格:latest[1],行情日:latest[0]});
     });
     const pendingOrders=Array.isArray(a.待结算)?a.待结算:[];
-    const canSettlePending=pendingOrders.length>0 && pendingOrders.every(o=>!['买入','卖出'].includes(o?.操作) || o?.价格!=null || quotes.get(stockCode(o.代码))?.price);
+    const canSettlePending=pendingOrders.length>0 && pendingOrders.every(o=>!['买入','卖出'].includes(o?.操作) || o?.价格!=null || quotes.get(stockCode(o.代码))?.tradable);
     if(orders.length || canSettlePending) await write(p=>{
       const lastNotice=p.投资.提示;
       let pendingNotice='';
@@ -1695,6 +1742,8 @@ function openHkDesk(){
     preview();
   }
   function trade(side){
+    const q=quote(selected);
+    if(!quotes.get(selected)?.tradable && q.day && Date.parse(hkCutoff(view.stat.世界,hkCurrency(selected)==='美元'))-Date.parse(q.day)>4*86400000) throw Error('报价停在 '+q.day+'，请先更新行情');
     return [{操作:side,代码:selected,名称:quote(selected).name,股数:qty,价格:quote(selected).price,行情日:quote(selected).day}];
   }
   function preview(){

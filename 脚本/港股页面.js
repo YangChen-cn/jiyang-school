@@ -89,20 +89,21 @@ function openHkDesk(){
     const a=view.stat.主角.投资;
     const orders=[];
     let online=0;
-    const result=await Promise.all(keys.map(k=>hkHistory(appWindow,k,hkCutoff(view.stat.世界,hkCurrency(k)==='美元'))));
+    const result=await Promise.all(keys.map(k=>hkHistory(appWindow,k,hkCutoff(view.stat.世界,hkCurrency(k)==='美元'),a.持仓[k])));
     check();
-    result.forEach(({online:ok,rows,name},i)=>{
+    result.forEach(({online:ok,rows,name,tradable},i)=>{
       const k=keys[i],latest=rows.at(-1);
       series[k]=rows;
       if(ok) online++;
+      quotes.delete(k);
       if(!latest) return;
-      quotes.set(k,{name,day:latest[0],price:latest[1]});
+      quotes.set(k,{name,tradable,day:latest[0],price:latest[1]});
       const h=a.持仓[k];
       if(!h || latest[0]<(h.报价日||'') || (latest[0]===h.报价日 && h.现价===latest[1] && h.名称!==k)) return;
       orders.push({操作:'报价',代码:k,名称:name,价格:latest[1],行情日:latest[0]});
     });
     const pendingOrders=Array.isArray(a.待结算)?a.待结算:[];
-    const canSettlePending=pendingOrders.length>0 && pendingOrders.every(o=>!['买入','卖出'].includes(o?.操作) || o?.价格!=null || quotes.get(stockCode(o.代码))?.price);
+    const canSettlePending=pendingOrders.length>0 && pendingOrders.every(o=>!['买入','卖出'].includes(o?.操作) || o?.价格!=null || quotes.get(stockCode(o.代码))?.tradable);
     if(orders.length || canSettlePending) await write(p=>{
       const lastNotice=p.投资.提示;
       let pendingNotice='';
@@ -185,6 +186,8 @@ function openHkDesk(){
     preview();
   }
   function trade(side){
+    const q=quote(selected);
+    if(!quotes.get(selected)?.tradable && q.day && Date.parse(hkCutoff(view.stat.世界,hkCurrency(selected)==='美元'))-Date.parse(q.day)>4*86400000) throw Error('报价停在 '+q.day+'，请先更新行情');
     return [{操作:side,代码:selected,名称:quote(selected).name,股数:qty,价格:quote(selected).price,行情日:quote(selected).day}];
   }
   function preview(){

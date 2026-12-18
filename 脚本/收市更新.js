@@ -49,16 +49,16 @@ function startClosingPrices(){
     pending=true;
     try{
       const quoteOrders=[], checks=[], fetched=new Map();
-      let offline=0;
+      const offline=[];
       for(let i=0;i<tasks.length;i+=4){
         if(!current()) return '存档已变化，取消更新';
         await Promise.all(tasks.slice(i,i+4).map(async({k,end,key,h,forPending})=>{
-          const {rows,name,online}=await hkHistory(appWindow,k,end);
+          const {rows,name,online,tradable}=await hkHistory(appWindow,k,end,h);
           const last=rows.at(-1);
-          if(!online) offline++;
-          fetched.set(k,{last,name,online,end});
+          if(!online) offline.push(k+' '+(last?.[0]||h?.报价日||'无报价'));
+          fetched.set(k,{last:tradable?last:null,name});
           if(forPending){
-            if(!last) checks.push([key,Date.now()+300000]);
+            if(!tradable) checks.push([key,Date.now()+300000]);
             if(h && last && !(last[0]<h.报价日 || (last[0]===h.报价日 && last[1]===h.现价 && h.名称!==k))){
               quoteOrders.push({操作:'报价',代码:k,名称:name,行情日:last[0],价格:last[1]});
             }
@@ -133,7 +133,7 @@ function startClosingPrices(){
         if(missingCodes.length) return missingHint;
         return pendingResult+(quoteOrders.length?'，更新 '+quoteOrders.length+' 只持股估值':'');
       }
-      return '已核对 '+tasks.length+' 只持股，更新 '+quoteOrders.length+' 只'+(offline?'，'+offline+' 只使用本地记录':'');
+      return '已核对 '+tasks.length+' 只持股，更新 '+quoteOrders.length+' 只'+(offline.length?'，未核实最新收盘价：'+offline.join('、'):'');
     } finally { pending=false; }
   }
   const safe=async force=>{
