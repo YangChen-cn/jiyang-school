@@ -2129,6 +2129,23 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
      {ok:false,status:501};
    const fallback=await tape.hkHistory(host,'SCHD','2024-09-11',previous);
    assert.equal(fallback.online,true);
+   assert.equal(fallback.source,'Stock Analysis');
+   assert.match(fallback.errors[0],/501/);
+   const routes=[];
+   host.fetch=async url=>{
+     routes.push(url);
+     return url.includes('dolthub.com')?{ok:true,json:()=>({query_execution_status:'Success',rows:[
+       {act_symbol:'QQQ',date:'2024-09-11',close:'468.62'},{act_symbol:'SPY',date:'2024-09-11',close:'554.42'}]})}:{ok:false,status:503};
+   };
+   const switched=await tape.hkHistory(host,'QQQ','2024-09-11');
+   assert.equal(switched.source,'DoltHub');
+   assert.equal(switched.rows.at(-1)[1],468.62);
+   assert.equal(routes.length,3);
+   routes.length=0;
+   const fixed=await tape.hkHistory(host,'QQQ','2024-09-11',null,'tencent');
+   assert.equal(routes.length,1);
+   assert.match(fixed.errors[0],/503/);
+   assert.equal(fixed.source,'本地记录');
    assert.equal(fallback.rows.at(-1)[0],'2024-09-11');
    assert.equal(fallback.rows.at(-1)[1],82.55);
    host.fetch=async()=>{throw Error('offline')};
@@ -2146,6 +2163,20 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    const desk=md.querySelector('#jy-invest>div').shadowRoot;
    const tap=async selector=>{desk.querySelector(selector).click();await settle()};
    await tap('[data-do=enable]');
+   assert.match(desk.querySelector('.results').textContent,/连接失败/);
+   const chooseFeed=(currency,value)=>{
+     const select=desk.querySelector('[data-feed="'+currency+'"]');
+     select.value=value;
+     select.dispatchEvent(new mw.Event('change',{bubbles:true}));
+   };
+   chooseFeed('港币','analysis');
+   const hits=[];
+   mw.fetch=async url=>{hits.push(url);return {ok:false,status:503}};
+   await tap('[data-do=single]');
+   assert.equal(hits.length,1);
+   assert.match(hits[0],/HKG-0700/);
+   assert.match(desk.querySelector('.results').textContent,/Stock Analysis · HTTP 503/);
+   chooseFeed('港币','auto');
    const initialInvestment=JSON.stringify(mockChats.B.stat_data.主角.投资);
    assert.doesNotMatch(initialInvestment,/行情|AAPL|00700/);
    mw.fetch=async url=>({ok:true,json:()=>({data:url.includes('usSPY.AM,')?{'usSPY.AM':{day:[['2024-08-30','10','11']],qt:{'usSPY.AM':['','标普 ETF']}}}:{}})});

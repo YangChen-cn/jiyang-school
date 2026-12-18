@@ -1288,8 +1288,9 @@ function hkCutoff(world,us,now=Date.now()){
   const last=day-(us ? 1 : /傍晚|夜晚|深夜|夜间/.test(world.时间段)?0:1)*86400000;
   return new Date(Math.min(last,cap)).toISOString().slice(0,10);
 }
-async function hkHistory(host,k,end,holding){
+async function hkHistory(host,k,end,holding,mode='auto'){
   if(!k || stockCode(k)!==k) throw Error('无效代码');
+  if(!stockDay(end) || stockDay(end)!==end) throw Error('无效行情日期');
   const metaKey='jy:stock:v2:'+k;
   let meta={};
   try { meta=JSON.parse(host.localStorage.getItem(metaKey)||'{}')||{}; } catch {}
@@ -1314,7 +1315,16 @@ async function hkHistory(host,k,end,holding){
   const weekday=target.getUTCDay();
   if(weekday===0 || weekday===6) target.setUTCDate(target.getUTCDate()-(weekday===0?2:1));
   const expected=target.toISOString().slice(0,10);
-  let verified='';
+  let verified='',source='本地记录';
+  const errors=[];
+  const request=async(url,signal)=>{
+    let res;
+    try { res=await host.fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal}); }
+    catch { throw Error(signal.aborted?'请求超时':'连接失败或浏览器跨域限制'); }
+    if(!res.ok) throw Error('HTTP '+res.status);
+    try { return await res.json(); }
+    catch { throw Error(signal.aborted?'请求超时':'返回格式异常'); }
+  };
   const accept=(day,price)=>{
     if(typeof day!=='string'||day<start||day>end||stockDay(day)!==day||!(price>0)) return;
     add(day,price);
@@ -1322,35 +1332,56 @@ async function hkHistory(host,k,end,holding){
   };
   const abort=new host.AbortController();
   const timeout=host.setTimeout(()=>abort.abort(),5500);
-  for(const symbol of symbols) try {
+  const tencent=mode==='auto'||mode==='tencent';
+  if(tencent) for(const symbol of symbols) try {
     const url='https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param='+symbol+',day,'+start+','+end+',45,';
-    const res=await host.fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:abort.signal});
-    if(!res.ok){ if(res.status===404) continue; break; }
-    const data=(await res.json()).data?.[symbol];
+    const data=(await request(url,abort.signal))?.data?.[symbol];
     const rows=data?.day;
     if(Array.isArray(rows)) for(const row of rows){
       if(!Array.isArray(row) || row[0]<start || row[0]>end) continue;
       accept(row[0],Number(row[2]));
     }
     if(verified){
+      source='腾讯';
       const label=data.qt?.[symbol]?.[1];
       if(typeof label==='string' && label.trim()) name=label.trim().slice(0,60);
       try { host.localStorage.setItem(metaKey,JSON.stringify({symbol,name})); } catch {}
       break;
     }
-  } catch { if(abort.signal.aborted) break; }
+  } catch(e) {
+    if(e.message==='HTTP 404') continue;
+    errors.push('腾讯 · '+e.message);
+    break;
+  }
   host.clearTimeout(timeout);
-  if(verified<expected){
-    const us=hkCurrency(k)==='美元';
-    const url=us?'https://api.stockanalysis.com/api/symbol/s/'+k+'/history?range=5Y':
-      'https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=116.'+k+'&klt=101&fqt=0&beg='+start.replaceAll('-','')+'&end='+end.replaceAll('-','')+'&fields1=f1,f2,f3&fields2=f51,f52,f53';
+  if(tencent && verified<expected && !errors.length)
+    errors.push(verified?'腾讯 · 仅至 '+verified:'腾讯 · 无匹配日线');
+  const us=hkCurrency(k)==='美元';
+  const feeds=us?['analysis','dolt']:['east','analysis'];
+  for(const feed of feeds){
+    if(verified>=expected || (mode!=='auto' && mode!==feed)) continue;
+    const backup={dolt:'DoltHub',analysis:'Stock Analysis',east:'东方财富'}[feed];
+    const before=verified;
+    let url;
+    if(feed==='dolt'){
+      // 只接受已校验的美股代码与 ISO 日期，查询公开历史收盘价。
+      const query=`SELECT date,act_symbol,close FROM ohlcv WHERE act_symbol='${k}' AND date='${expected}'`;
+      url='https://www.dolthub.com/api/v1alpha1/post-no-preference/stocks/master?q='+encodeURIComponent(query);
+    }else if(feed==='analysis'){
+      const ticker=us?'s/'+k:'a/HKG-'+k.replace(/^0/,'');
+      url='https://api.stockanalysis.com/api/symbol/'+ticker+'/history?range=5Y';
+    }else{
+      url='https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=116.'+k+'&klt=101&fqt=0&beg='+start.replaceAll('-','')+'&end='+end.replaceAll('-','')+'&fields1=f1,f2,f3&fields2=f51,f52,f53';
+    }
     const controller=new host.AbortController();
-    const timer=host.setTimeout(()=>controller.abort(),6500);
+    const timer=host.setTimeout(()=>controller.abort(),feed==='dolt'?13000:6500);
     try {
-      const res=await host.fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
-      if(!res.ok) throw Error('行情不可用');
-      const data=(await res.json()).data;
-      if(us && Array.isArray(data)){
+      const payload=await request(url,controller.signal);
+      const data=payload?.data;
+      if(feed==='dolt'){
+        if(payload?.query_execution_status!=='Success'||!Array.isArray(payload.rows)) throw Error('历史查询失败');
+        for(const row of payload.rows) if(row?.act_symbol===k) accept(row.date,Number(row.close));
+      }else if(feed==='analysis' && Array.isArray(data)){
         // 备用源历史价按拆股调整。以同日持仓价或本地收盘价核对单位，拒绝无法核对的大幅偏差。
         const anchor=data.find(r=>r?.t<=end && r.t===holding?.报价日 && r?.c>0 && holding?.现价>0)
           || data.find(r=>r?.t<=end && r.c>0 && byDay.has(r.t));
@@ -1364,14 +1395,20 @@ async function hkHistory(host,k,end,holding){
           }
         }
         for(const r of data) if(r?.t>verified || !byDay.has(r?.t)) accept(r?.t,r?.c*scale);
-      }else if(!us && data?.code===k && data.market===116){
+      }else if(feed==='east' && data?.code===k && data.market===116){
         for(const line of data.klines){
           const [d,,c]=line.split(',');
           accept(d,Number(c));
         }
         if(verified && data.name) name=String(data.name).slice(0,60);
       }
-    } catch {} finally { host.clearTimeout(timer); }
+      if(verified>before){
+        source=backup;
+        if(verified<expected) errors.push(backup+' · 仅至 '+verified);
+      }
+      else errors.push(backup+' · 无更新日线');
+    } catch(e){ errors.push(backup+' · '+e.message); }
+    finally { host.clearTimeout(timer); }
   }
   const rows=[...byDay].sort(([a],[b])=>a.localeCompare(b));
   const recent=rows.filter(([d])=>d<=end).slice(-24);
@@ -1379,7 +1416,8 @@ async function hkHistory(host,k,end,holding){
   const online=!!verified && verified===last && Date.parse(end)-Date.parse(last)<=4*86400000;
   const tradable=last===expected || online;
   if(verified) try { host.localStorage.setItem(key,JSON.stringify(rows.slice(-360))); } catch {}
-  return {online,name,rows:recent,tradable};
+  if(!last || last!==verified) source=last?'本地记录':'无报价';
+  return {online,name,rows:recent,tradable,source,errors};
 }
 
 // 只对最新回复的持仓估值。定时检查弥补生成结束早于 MVU 写回、浏览器休眠和断网。
@@ -1591,7 +1629,7 @@ function openHkDesk(){
     *{box-sizing:border-box}main{font:14px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:22px;color:#19253a}
     header,section,.pair{display:flex;align-items:center;justify-content:space-between;gap:12px}
     h2,h3,p{margin:0}h2{font:600 24px/1.5 Georgia,"Songti SC",serif}h3{font-size:15px;margin-bottom:10px}
-    button,input{font:inherit;color:inherit;border:1px solid #d8dfea;border-radius:9px;padding:9px 12px;background:white;min-height:42px}
+    button,input,select{font:inherit;color:inherit;border:1px solid #d8dfea;border-radius:9px;padding:9px 12px;background:white;min-height:42px}
     input{width:100%;min-width:0;margin:6px 0}button{cursor:pointer;font-weight:600}button:disabled{opacity:.46;cursor:default}
     button:hover:not(:disabled),button[aria-pressed=true]{border-color:#7562b9;background:#f1edff;color:#44308e}
     button.primary{background:#493599;color:white;border-color:#493599}small,footer{display:block;font-size:12px;color:#59677c}footer{margin-top:14px}
@@ -1604,9 +1642,21 @@ function openHkDesk(){
     .row button{padding:5px}.up{color:#00755e}.down{color:#af384f}.hero .up{color:#78ebc8}.hero .down{color:#ffb5bf}
     svg{display:block;width:100%;height:104px;margin:8px 0}.pair>*{flex:1}.stack{display:grid;gap:12px;min-width:0}
     output{display:block;margin:10px 0;font-weight:550;color:#533e97;overflow-wrap:anywhere}
+    .feeds{margin-bottom:12px}.feeds section{flex-wrap:wrap;gap:8px}.feeds label{flex:1;min-width:0;color:#59677c;font-size:12px}.feeds select{display:block;width:100%;margin-top:3px;font-size:14px;color:#19253a}.feeds section{align-items:end}
+    .feeds button,.feeds select{min-height:44px}.feeds summary{cursor:pointer;padding:9px 0;font-weight:600}
+    .feeds details{margin-top:6px}.feeds .results{max-height:220px;overflow:auto;overscroll-behavior:contain}
+    .feeds .results div{padding:7px 0;border-top:1px solid #e2e5ee;overflow-wrap:anywhere}.feeds .issue{color:#914515}
+    @media(max-width:650px){.feeds label{flex-basis:45%}.feeds button{flex:1;padding:8px}}
     @media(max-width:650px){main{padding:12px}.grid{grid-template-columns:1fr}.hero{grid-template-columns:1fr 1fr}.hero div:first-child{grid-column:1/-1}.list{grid-template-columns:repeat(2,minmax(0,1fr))}.list button{display:block;padding:7px;font-size:13px}.list button span:last-child{text-align:left}article{padding:12px}.sum{font-size:23px}h2{font-size:20px}}
   </style>`;
   let selected=stocks[0],busy=false,view=live,report='',series={},qty=1;
+  const modes={美元:'auto',港币:'auto'};
+  let details='';
+  function feedSelect(currency){
+    const market=currency==='美元'?'美股':'港股';
+    const options=[['auto','自动换源'],['tencent','腾讯'],currency==='美元'?['dolt','DoltHub']:['east','东方财富'],['analysis','Stock Analysis']];
+    return `<label>${market}行情源<select data-feed="${currency}">${options.map(([id,label])=>`<option value="${id}" ${modes[currency]===id?'selected':''}>${label}</option>`).join('')}</select></label>`;
+  }
   const get=s=>ui.querySelector(s);
   const tone=n=>n<0?'down':n>0?'up':'';
   const fingerprint=s=>JSON.stringify([s?.世界?.当前校区,s?.世界?.日期,s?.世界?.时间段,s?.主角?.钱包,s?.主角?.投资]);
@@ -1645,8 +1695,21 @@ function openHkDesk(){
     const a=view.stat.主角.投资;
     const orders=[];
     let online=0;
-    const result=await Promise.all(keys.map(k=>hkHistory(appWindow,k,hkCutoff(view.stat.世界,hkCurrency(k)==='美元'),a.持仓[k])));
+    const result=[];
+    for(let i=0;i<keys.length;i+=4){
+      check();
+      get('output').textContent='正在拉取行情 · '+i+' / '+keys.length;
+      result.push(...await Promise.all(keys.slice(i,i+4).map(k=>
+        hkHistory(appWindow,k,hkCutoff(view.stat.世界,hkCurrency(k)==='美元'),a.持仓[k],modes[hkCurrency(k)]))));
+    }
     check();
+    const issues=result.filter(r=>r.errors.length).length;
+    details='<details '+(issues?'open':'')+'><summary>行情明细 · '+(issues?issues+' 只存在提示':'全部正常')+'</summary><div class="results">'+
+      result.map(({source,errors,rows},i)=>{
+        const k=keys[i],last=rows.at(-1);
+        return '<div><b>'+esc(k)+'</b> · '+esc(source)+' · '+esc(last?last[0]+' · '+money(last[1]):'暂无日线')+
+          (errors.length?'<small class="issue">'+esc(errors.join(' / '))+'</small>':'')+'</div>';
+      }).join('')+'</div></details>';
     result.forEach(({online:ok,rows,name,tradable},i)=>{
       const k=keys[i],latest=rows.at(-1);
       series[k]=rows;
@@ -1693,7 +1756,7 @@ function openHkDesk(){
         else if(lastNotice) p.投资.提示=lastNotice;
       }
     });
-    report=online===keys.length?'已核对历史收盘价':('联网 '+online+'/'+keys.length+' · 其余沿用本地记录，缺价暂停交易');
+    report=new Date().toLocaleTimeString('zh-CN')+' · 联网核实 '+online+' / '+keys.length+(online<keys.length?' · 其余保留原记录':'');
   }
   function chart(points){
     if(points.length<2) return '<p>暂无连续记录</p>';
@@ -1704,7 +1767,7 @@ function openHkDesk(){
   function render(){
     const p=view.stat.主角,a=p.投资,w=p.钱包||{};
     const head=style+`<main><header><div><small>香港大学　/　投资 DLC　 ·　${esc(view.stat.世界.日期)}</small><h2>港美股交易室</h2></div><button data-do="close">关闭</button></header>`;
-    const foot=`<footer>${rate}<br>${fxHelp}<br>剧情交易 · 腾讯历史日线，不复权。按整股撮合，未计税费、分红和拆股。</footer>`;
+    const foot=`<footer>${rate}<br>${fxHelp}<br>剧情交易 · 手动选源仅本次打开有效，后台收市自动换源。按整股撮合，未计税费、分红和拆股。</footer>`;
     if(!a?.已开启){
       ui.innerHTML=head+`<article style="margin-top:16px"><h3>${a?'恢复投资':'确认角色现金余额'}</h3>
         <p>使用当前存档的钱包。已有余额保留，未设币种可填入起始现金。开启后向腾讯查询股票代码与日期对应的历史收盘价，买股本币不足时自动按汇率补兑。</p>
@@ -1720,7 +1783,12 @@ function openHkDesk(){
       <div><small>总资产折港元</small><div class="sum">${money(hkCashValue(w)+a.市值)}</div></div>
       ${stat('投资市值 · HKD',money(a.市值))}${stat('累计盈亏 · HKD',pnl(a.总盈亏))}
       ${Object.keys(HK_FX).map(k=>stat(k+'现金',money(w[k]))).join('')}
-      </article><section><small>${esc(report)}</small><button data-do="refresh">更新行情</button></section>
+      </article><article class="feeds">
+      <h3>收盘行情</h3>
+      <section>${feedSelect('美元')}${feedSelect('港币')}
+      <button data-do="single">刷新 ${esc(selected)}</button><button class="primary" data-do="refresh">拉取最新行情</button></section>
+      <small>剧情截止 · 美股 ${hkCutoff(view.stat.世界,true)}　港股 ${hkCutoff(view.stat.世界,false)}</small>
+      <div role="status">${esc(report)}</div>${details}</article>
       <form data-lookup style="display:flex;align-items:center;gap:8px">
         <input aria-label="股票代码或列表内名称" maxlength="60" placeholder="输入代码，如 02800、SPY、BRK.B，或列表内名称" autocomplete="off" required>
         <button style="flex:none" type="submit">查行情</button>
@@ -1755,6 +1823,7 @@ function openHkDesk(){
       get('[data-cost]').textContent='买入预计 '+money(order[0].价格*qty)+' '+hkCurrency(selected)+' · '+(copy.投资.提示||'本币支付');
     }catch(e){get('[data-cost]').textContent='买入预览 · '+e.message;}
   }
+  ui.addEventListener('change',e=>{if(e.target.matches('[data-feed]')) modes[e.target.dataset.feed]=e.target.value;});
   ui.addEventListener('input',e=>{if(e.target.matches('[data-qty]')) preview();});
   ui.addEventListener('submit',e=>{
     e.preventDefault();
@@ -1765,7 +1834,9 @@ function openHkDesk(){
     busy=true;
     const out=get('output');
     ui.querySelectorAll('input:not(:disabled)').forEach(i=>i.readOnly=true);
-    out.textContent=['lookup','refresh','enable'].includes(action)?'正在读取历史收盘价…':'正在结算…';
+    const feeds=ui.querySelectorAll('[data-feed]');
+    feeds.forEach(f=>f.disabled=true);
+    out.textContent=['lookup','refresh','single','enable'].includes(action)?'正在读取历史收盘价…':'正在结算…';
     try{
       check();
       if(action==='enable'){
@@ -1785,11 +1856,12 @@ function openHkDesk(){
         const code=stocks.find(k=>quote(k).name===input)||stockCode(input);
         if(!code) throw Error('请输入港股或美股代码，名称仅匹配当前列表。');
         await refresh([code]);
-        if(!quote(code).price) throw Error('该日期暂无可用行情或缓存，请核对代码。');
+        if(!quote(code).price){ report+=' · '+code+' 暂无报价，请核对代码或换源'; render(); return; }
         selected=code;
         qty=1;
         if(!stocks.includes(code)) stocks.unshift(code);
       }
+      else if(action==='single') await refresh([selected]);
       else if(action==='refresh'||action==='enable') await refresh();
       else if(action==='pause') await write(p=>{p.投资.已开启=false;});
       else {
@@ -1799,7 +1871,7 @@ function openHkDesk(){
       }
       if(hkDesk===modal) render();
     }catch(e){out.textContent=e.message;}
-    finally{busy=false;ui.querySelectorAll('input').forEach(i=>i.readOnly=false);}
+    finally{busy=false;feeds.forEach(f=>f.disabled=false);ui.querySelectorAll('input').forEach(i=>i.readOnly=false);}
   }
   ui.addEventListener('click',e=>{
     const btn=e.target.closest('button');

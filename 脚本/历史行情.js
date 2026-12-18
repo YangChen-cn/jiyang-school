@@ -15,8 +15,9 @@ function hkCutoff(world,us,now=Date.now()){
   const last=day-(us ? 1 : /傍晚|夜晚|深夜|夜间/.test(world.时间段)?0:1)*86400000;
   return new Date(Math.min(last,cap)).toISOString().slice(0,10);
 }
-async function hkHistory(host,k,end,holding){
+async function hkHistory(host,k,end,holding,mode='auto'){
   if(!k || stockCode(k)!==k) throw Error('无效代码');
+  if(!stockDay(end) || stockDay(end)!==end) throw Error('无效行情日期');
   const metaKey='jy:stock:v2:'+k;
   let meta={};
   try { meta=JSON.parse(host.localStorage.getItem(metaKey)||'{}')||{}; } catch {}
@@ -41,7 +42,16 @@ async function hkHistory(host,k,end,holding){
   const weekday=target.getUTCDay();
   if(weekday===0 || weekday===6) target.setUTCDate(target.getUTCDate()-(weekday===0?2:1));
   const expected=target.toISOString().slice(0,10);
-  let verified='';
+  let verified='',source='本地记录';
+  const errors=[];
+  const request=async(url,signal)=>{
+    let res;
+    try { res=await host.fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal}); }
+    catch { throw Error(signal.aborted?'请求超时':'连接失败或浏览器跨域限制'); }
+    if(!res.ok) throw Error('HTTP '+res.status);
+    try { return await res.json(); }
+    catch { throw Error(signal.aborted?'请求超时':'返回格式异常'); }
+  };
   const accept=(day,price)=>{
     if(typeof day!=='string'||day<start||day>end||stockDay(day)!==day||!(price>0)) return;
     add(day,price);
@@ -49,35 +59,56 @@ async function hkHistory(host,k,end,holding){
   };
   const abort=new host.AbortController();
   const timeout=host.setTimeout(()=>abort.abort(),5500);
-  for(const symbol of symbols) try {
+  const tencent=mode==='auto'||mode==='tencent';
+  if(tencent) for(const symbol of symbols) try {
     const url='https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param='+symbol+',day,'+start+','+end+',45,';
-    const res=await host.fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:abort.signal});
-    if(!res.ok){ if(res.status===404) continue; break; }
-    const data=(await res.json()).data?.[symbol];
+    const data=(await request(url,abort.signal))?.data?.[symbol];
     const rows=data?.day;
     if(Array.isArray(rows)) for(const row of rows){
       if(!Array.isArray(row) || row[0]<start || row[0]>end) continue;
       accept(row[0],Number(row[2]));
     }
     if(verified){
+      source='腾讯';
       const label=data.qt?.[symbol]?.[1];
       if(typeof label==='string' && label.trim()) name=label.trim().slice(0,60);
       try { host.localStorage.setItem(metaKey,JSON.stringify({symbol,name})); } catch {}
       break;
     }
-  } catch { if(abort.signal.aborted) break; }
+  } catch(e) {
+    if(e.message==='HTTP 404') continue;
+    errors.push('腾讯 · '+e.message);
+    break;
+  }
   host.clearTimeout(timeout);
-  if(verified<expected){
-    const us=hkCurrency(k)==='美元';
-    const url=us?'https://api.stockanalysis.com/api/symbol/s/'+k+'/history?range=5Y':
-      'https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=116.'+k+'&klt=101&fqt=0&beg='+start.replaceAll('-','')+'&end='+end.replaceAll('-','')+'&fields1=f1,f2,f3&fields2=f51,f52,f53';
+  if(tencent && verified<expected && !errors.length)
+    errors.push(verified?'腾讯 · 仅至 '+verified:'腾讯 · 无匹配日线');
+  const us=hkCurrency(k)==='美元';
+  const feeds=us?['analysis','dolt']:['east','analysis'];
+  for(const feed of feeds){
+    if(verified>=expected || (mode!=='auto' && mode!==feed)) continue;
+    const backup={dolt:'DoltHub',analysis:'Stock Analysis',east:'东方财富'}[feed];
+    const before=verified;
+    let url;
+    if(feed==='dolt'){
+      // 只接受已校验的美股代码与 ISO 日期，查询公开历史收盘价。
+      const query=`SELECT date,act_symbol,close FROM ohlcv WHERE act_symbol='${k}' AND date='${expected}'`;
+      url='https://www.dolthub.com/api/v1alpha1/post-no-preference/stocks/master?q='+encodeURIComponent(query);
+    }else if(feed==='analysis'){
+      const ticker=us?'s/'+k:'a/HKG-'+k.replace(/^0/,'');
+      url='https://api.stockanalysis.com/api/symbol/'+ticker+'/history?range=5Y';
+    }else{
+      url='https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=116.'+k+'&klt=101&fqt=0&beg='+start.replaceAll('-','')+'&end='+end.replaceAll('-','')+'&fields1=f1,f2,f3&fields2=f51,f52,f53';
+    }
     const controller=new host.AbortController();
-    const timer=host.setTimeout(()=>controller.abort(),6500);
+    const timer=host.setTimeout(()=>controller.abort(),feed==='dolt'?13000:6500);
     try {
-      const res=await host.fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
-      if(!res.ok) throw Error('行情不可用');
-      const data=(await res.json()).data;
-      if(us && Array.isArray(data)){
+      const payload=await request(url,controller.signal);
+      const data=payload?.data;
+      if(feed==='dolt'){
+        if(payload?.query_execution_status!=='Success'||!Array.isArray(payload.rows)) throw Error('历史查询失败');
+        for(const row of payload.rows) if(row?.act_symbol===k) accept(row.date,Number(row.close));
+      }else if(feed==='analysis' && Array.isArray(data)){
         // 备用源历史价按拆股调整。以同日持仓价或本地收盘价核对单位，拒绝无法核对的大幅偏差。
         const anchor=data.find(r=>r?.t<=end && r.t===holding?.报价日 && r?.c>0 && holding?.现价>0)
           || data.find(r=>r?.t<=end && r.c>0 && byDay.has(r.t));
@@ -91,14 +122,20 @@ async function hkHistory(host,k,end,holding){
           }
         }
         for(const r of data) if(r?.t>verified || !byDay.has(r?.t)) accept(r?.t,r?.c*scale);
-      }else if(!us && data?.code===k && data.market===116){
+      }else if(feed==='east' && data?.code===k && data.market===116){
         for(const line of data.klines){
           const [d,,c]=line.split(',');
           accept(d,Number(c));
         }
         if(verified && data.name) name=String(data.name).slice(0,60);
       }
-    } catch {} finally { host.clearTimeout(timer); }
+      if(verified>before){
+        source=backup;
+        if(verified<expected) errors.push(backup+' · 仅至 '+verified);
+      }
+      else errors.push(backup+' · 无更新日线');
+    } catch(e){ errors.push(backup+' · '+e.message); }
+    finally { host.clearTimeout(timer); }
   }
   const rows=[...byDay].sort(([a],[b])=>a.localeCompare(b));
   const recent=rows.filter(([d])=>d<=end).slice(-24);
@@ -106,5 +143,6 @@ async function hkHistory(host,k,end,holding){
   const online=!!verified && verified===last && Date.parse(end)-Date.parse(last)<=4*86400000;
   const tradable=last===expected || online;
   if(verified) try { host.localStorage.setItem(key,JSON.stringify(rows.slice(-360))); } catch {}
-  return {online,name,rows:recent,tradable};
+  if(!last || last!==verified) source=last?'本地记录':'无报价';
+  return {online,name,rows:recent,tradable,source,errors};
 }
