@@ -1789,7 +1789,18 @@ function openHkDesk(){
   const rate='固定剧情汇率 · 1 人民币 = 1.08 港币 · 1 美元 = 7.80 港币';
   const fxHelp='先扣本币，差额按港币、人民币、美元顺序补兑，扣款向上取整到分。';
   const pendingCodes=(live.stat.主角.投资?.待结算||[]).map(o=>stockCode(o?.代码)).filter(Boolean);
-  const stocks=[...new Set([...pendingCodes,...Object.keys(live.stat.主角.投资?.持仓||{}).filter(k=>stockCode(k)===k),...Object.keys(HK_DEFAULTS)])];
+  const watchKey='jy:watch:v1:'+live.chatId;
+  const initial=[...pendingCodes,...Object.keys(live.stat.主角.投资?.持仓||{}),...Object.keys(HK_DEFAULTS)];
+  let saved;
+  try { saved=JSON.parse(appWindow.localStorage.getItem(watchKey)); } catch {}
+  const stocks=[...new Set((Array.isArray(saved?.codes)?saved.codes:initial).filter(k=>k && stockCode(k)===k))];
+  const aliases=new Map(stocks.map(k=>[k,String(saved?.names?.[k]||'').slice(0,40)]));
+  function saveWatch(){
+    try { appWindow.localStorage.setItem(watchKey,JSON.stringify({codes:stocks,names:Object.fromEntries(aliases)})); }
+    catch { report='浏览器无法保存，自选更改仅本次有效'; }
+  }
+  const watchName=k=>aliases.get(k)||quote(k).name;
+  const allCodes=()=>[...new Set([...stocks,...pendingCodes,...Object.keys(view.stat.主角.投资.持仓)])].filter(k=>k && stockCode(k)===k);
   const quotes=new Map();
   function quote(k){
     const a=view.stat.主角.投资;
@@ -1817,14 +1828,21 @@ function openHkDesk(){
     .row button{padding:5px}.up{color:#00755e}.down{color:#af384f}.hero .up{color:#78ebc8}.hero .down{color:#ffb5bf}
     svg{display:block;width:100%;height:104px;margin:8px 0}.pair>*{flex:1}.stack{display:grid;gap:12px;min-width:0}
     output{display:block;margin:10px 0;font-weight:550;color:#533e97;overflow-wrap:anywhere}
+    .watch{display:flex;gap:5px;align-items:center;min-width:0}.watch [data-stock]{flex:1;min-width:0;overflow-wrap:anywhere}
+    .watch .edit,.watch .remove{width:auto;min-height:44px;padding:6px;font-size:13px}.remove{color:#a73449}
+    .list form{background:#f5f3fd;border-radius:10px;padding:10px;grid-column:1/-1}.list form .pair{gap:5px}
+    .list form button{justify-content:center;min-height:44px}.watchhead{margin:6px 0 12px}
     .feeds{margin-bottom:12px}.feeds section{flex-wrap:wrap;gap:8px}.feeds label{flex:1;min-width:0;color:#59677c;font-size:12px}.feeds select{display:block;width:100%;margin-top:3px;font-size:14px;color:#19253a}.feeds section{align-items:end}
     .feeds button,.feeds select{min-height:44px}.feeds summary{cursor:pointer;padding:9px 0;font-weight:600}
     .feeds details{margin-top:6px}.feeds .results{max-height:220px;overflow:auto;overscroll-behavior:contain}
     .feeds .results div{padding:7px 0;border-top:1px solid #e2e5ee;overflow-wrap:anywhere}.feeds .issue{color:#914515}
     @media(max-width:650px){.feeds label{flex-basis:45%}.feeds button{flex:1;padding:8px}}
-    @media(max-width:650px){main{padding:12px}.grid{grid-template-columns:1fr}.hero{grid-template-columns:1fr 1fr}.hero div:first-child{grid-column:1/-1}.list{grid-template-columns:repeat(2,minmax(0,1fr))}.list button{display:block;padding:7px;font-size:13px}.list button span:last-child{text-align:left}article{padding:12px}.sum{font-size:23px}h2{font-size:20px}}
+    @media(max-width:650px){main{padding:12px}.grid{grid-template-columns:1fr}.hero{grid-template-columns:1fr 1fr}.hero div:first-child{grid-column:1/-1}.list{grid-template-columns:minmax(0,1fr)}.list button{display:block;padding:7px;font-size:13px}.list button span:last-child{text-align:left}article{padding:12px}.sum{font-size:23px}h2{font-size:20px}}
   </style>`;
-  let selected=stocks[0],busy=false,view=live,report='',series={},qty=1;
+  let selected=stocks[0]||'',busy=false,view=live,report='',series={},qty=1;
+  let market=selected?hkCurrency(selected):'港币',editing='';
+  const choose=k=>{selected=k||'';if(k) market=hkCurrency(k);qty=1;editing='';};
+  const visibleStocks=()=>stocks.filter(k=>hkCurrency(k)===market);
   const modes={美元:'auto',港币:'auto'};
   let details='',income={waiting:[],errors:[]};
   function feedSelect(currency){
@@ -1956,7 +1974,7 @@ function openHkDesk(){
         <button class="primary" data-do="enable">启用并读取行情</button><output role="status"></output></article>`+foot+'</main>';
       return;
     }
-    const pos=a.持仓[selected],cur=hkCurrency(selected),price=quote(selected).price,rows=series[selected]||[];
+    const pos=a.持仓[selected],cur=market,price=quote(selected).price,rows=series[selected]||[];
     const stat=(title,value)=>`<div><small>${title}</small><b>${value}</b></div>`;
     const basis=performanceBasis(a);
     const dividends=dividendIncome(a),ledger=a.股息||{};
@@ -1986,7 +2004,7 @@ function openHkDesk(){
       </article><article class="feeds">
       <h3>收盘行情</h3>
       <section>${feedSelect('美元')}${feedSelect('港币')}
-      <button data-do="single">刷新 ${esc(selected)}</button><button class="primary" data-do="refresh">拉取最新行情</button></section>
+      <button data-do="single" ${selected?'':'disabled'}>刷新 ${esc(selected)}</button><button class="primary" data-do="refresh">拉取最新行情</button></section>
       <small>剧情截止 · 美股 ${hkCutoff(view.stat.世界,true)}　港股 ${hkCutoff(view.stat.世界,false)}</small>
       <div role="status">${esc(report)}</div>${details}</article>
       <article class="feeds"><h3>股息 · 税后累计 HKD ${money(dividends)}　股息收益率 ${returnRate(dividends,basis.total)}</h3>
@@ -2000,13 +2018,21 @@ function openHkDesk(){
       <div class="results">${incomeDetails||'<small>暂无到账记录</small>'}</div></details></article>
       <form data-lookup style="display:flex;align-items:center;gap:8px">
         <input aria-label="股票代码或列表内名称" maxlength="60" placeholder="输入代码，如 02800、SPY、BRK.B，或列表内名称" autocomplete="off" required>
-        <button style="flex:none" type="submit">查行情</button>
+        <button style="flex:none" type="submit">查询并添加</button>
       </form>
       <output role="status">${esc(a.提示)}</output>
-      <div class="grid"><article><div class="pair"><button data-stock="00700" aria-pressed="${cur==='港币'}">港股 · HKD</button><button data-stock="AAPL" aria-pressed="${cur==='美元'}">美股 · USD</button></div>
-      <div class="list" style="max-height:425px;overflow:auto">${stocks.filter(k=>hkCurrency(k)===cur).map(k=>`<button data-stock="${k}" aria-pressed="${selected===k}"><span>${esc(quote(k).name)}<small>${k}</small></span><span>${quote(k).price?money(quote(k).price):'—'}<small>${esc(quote(k).day||'暂无报价')}</small></span></button>`).join('')}</div>
+      <div class="grid"><article>
+      <section class="watchhead"><b>我的自选 · ${visibleStocks().length}</b><button data-add>＋ 添加</button></section>
+      <div class="pair"><button data-market="港币" aria-pressed="${cur==='港币'}">港股 · HKD</button><button data-market="美元" aria-pressed="${cur==='美元'}">美股 · USD</button></div>
+      <div class="list" style="max-height:425px;overflow:auto">
+      ${editing==='new'?watchForm():''}
+      ${visibleStocks().map(k=>editing===k?watchForm():`<div class="watch">
+        <button data-stock="${k}" aria-pressed="${selected===k}"><span>${esc(watchName(k))}<small>${k}${a.持仓[k]?' · 持仓':''}</small></span><span>${quote(k).price?money(quote(k).price):'—'}<small>${esc(quote(k).day||'暂无报价')}</small></span></button>
+        <button class="edit" data-edit="${k}" aria-label="修改 ${k}">修改</button>
+        <button class="remove" data-remove="${k}" aria-label="移除 ${k}">移除</button></div>`).join('')||(!editing?'<small>暂无自选，点击添加或查询股票代码。</small>':'')}
+      </div><small>移除自选不影响持仓、估值与股息。</small>
       </article><div class="stack"><article>
-      <section><h2>${esc(quote(selected).name)} · ${selected}</h2><b>${cur} ${price?money(price):'—'}</b></section>
+      <section><h2>${selected?esc(watchName(selected))+' · '+selected:'请选择股票'}</h2><b>${cur} ${price?money(price):'—'}</b></section>
       <small>${rows.length?'历史收盘 · '+esc(rows[0][0])+' 至 '+esc(rows.at(-1)[0]):'暂无历史曲线'}</small>
       ${chart(rows.map(r=>r[1]))}
       <label>交易股数 · 可卖 ${pos?.股数||0} 股<input data-qty type="number" min="1" step="1" value="${qty}"></label>
@@ -2019,7 +2045,17 @@ function openHkDesk(){
       ${a.盈亏线.length>1?chart(a.盈亏线):''}${holding||'<small>暂无持仓</small>'}</article></div></div>
       <article style="margin-top:12px"><h3>最近五笔成交</h3>${a.最近成交.map(t=>`<div class="row"><span>${esc(t.日期)} · ${esc(t.操作)} ${esc(t.名称)} ${esc(t.代码)}</span><span>${t.股数} 股 × ${money(t.价格)} ${hkCurrency(t.代码)} ${t.盈亏!=null?pnl(t.盈亏,t.价格*t.股数-t.盈亏):''}</span></div>`).join('')||'<small>暂无成交</small>'}</article>
       ${foot}<button style="margin-top:14px" data-do="pause">暂停投资并保留持仓</button></main>`;
-    preview();
+    if(selected) preview();
+    if(editing){
+      get('[data-alias]').value=aliases.get(editing)||'';
+      get('[data-code]').focus();
+    }
+  }
+  function watchForm(){
+    return `<form data-watch><label>股票代码<input data-code required maxlength="16" placeholder="例如 SPY、00700" value="${editing==='new'?'':editing}"></label>
+    <label>自选名称（可选）<input data-alias maxlength="40" placeholder="留空使用原名"></label>
+    <div class="pair"><button type="button" data-cancel>取消</button><button class="primary" type="submit">保存</button></div>
+    <small role="alert"></small></form>`;
   }
   function trade(side){
     const q=quote(selected);
@@ -2039,7 +2075,21 @@ function openHkDesk(){
   ui.addEventListener('input',e=>{if(e.target.matches('[data-qty]')) preview();});
   ui.addEventListener('submit',e=>{
     e.preventDefault();
-    if(!busy) run('lookup');
+    if(busy) return;
+    if(e.target.matches('[data-watch]')){
+      const code=stockCode(get('[data-code]').value),alias=get('[data-alias]').value.trim();
+      if(!code || (code!==editing && stocks.includes(code))){
+        get('[data-watch] [role=alert]').textContent=code?'代码已在自选中':'请输入有效的港股或美股代码';
+        return;
+      }
+      if(editing==='new') stocks.unshift(code);
+      else { stocks[stocks.indexOf(editing)]=code; aliases.delete(editing); }
+      aliases.set(code,alias);
+      choose(code);
+      saveWatch();
+      render();
+      if(!quote(code).price) run('single');
+    }else run('lookup');
   });
   async function run(action){
     if(busy) return;
@@ -2065,16 +2115,15 @@ function openHkDesk(){
       }
       if(action==='lookup'){
         const input=get('[data-lookup] input').value.trim();
-        const code=stocks.find(k=>quote(k).name===input)||stockCode(input);
+        const code=stocks.find(k=>watchName(k)===input||quote(k).name===input)||stockCode(input);
         if(!code) throw Error('请输入港股或美股代码，名称仅匹配当前列表。');
         await refresh([code]);
         if(!quote(code).price){ report+=' · '+code+' 暂无报价，请核对代码或换源'; render(); return; }
-        selected=code;
-        qty=1;
-        if(!stocks.includes(code)) stocks.unshift(code);
+        choose(code);
+        if(!stocks.includes(code)){ stocks.unshift(code); saveWatch(); }
       }
       else if(action==='single') await refresh([selected]);
-      else if(action==='refresh'||action==='enable') await refresh(stocks,action==='refresh');
+      else if(action==='refresh'||action==='enable') await refresh(allCodes(),action==='refresh');
       else if(action==='income'){
         const rates={};
         for(const input of ui.querySelectorAll('[data-tax]')){
@@ -2107,7 +2156,20 @@ function openHkDesk(){
     if(!btn)return;
     if(btn.dataset.do==='close')return closeHkDesk();
     if(busy)return;
-    if(btn.dataset.stock){selected=btn.dataset.stock;qty=1;render();}
+    if(btn.hasAttribute('data-add')||btn.dataset.edit){editing=btn.dataset.edit||'new';render();}
+    else if(btn.hasAttribute('data-cancel')){editing='';render();}
+    else if(btn.dataset.remove){
+      const code=btn.dataset.remove,index=stocks.indexOf(code);
+      if(index<0) return;
+      stocks.splice(index,1);
+      aliases.delete(code);
+      editing='';
+      if(selected===code) choose(visibleStocks()[0]);
+      saveWatch();
+      render();
+    }
+    else if(btn.dataset.market){market=btn.dataset.market;choose(visibleStocks()[0]);render();}
+    else if(btn.dataset.stock){choose(btn.dataset.stock);render();}
     else if(btn.dataset.do) run(btn.dataset.do);
   });
   modal.addEventListener('close',()=>{if(hkDesk===modal)closeHkDesk();});
