@@ -44,11 +44,23 @@ function startClosingPrices(){
       tasks.push({k,end,key,h,forPending:false});
       taskCodes.add(k);
     }
-    if(!tasks.length && !pendingOrders.length) return '没有待更新的持仓';
-    if(!tasks.length && pendingNeed.size) return '待联网获取行情后结算';
+    const incomeKey=[chat,'div',stockDay(s.世界.日期),JSON.stringify(a.股息?.持股),Object.keys(a.股息?.到账||{}).length].join('|');
+    const initialize=!a.股息 && Object.keys(positions).length>0;
+    const checkIncome=initialize || (Object.keys(a.股息?.持股||{}).length && (force || !(checked.get(incomeKey)>Date.now())));
+    if(!checkIncome && !tasks.length && !pendingOrders.length) return '没有待更新的持仓';
+    if(!checkIncome && !tasks.length && pendingNeed.size) return '待联网获取行情后结算';
     pending=true;
     try{
-      const quoteOrders=[], checks=[], fetched=new Map();
+      const quoteOrders=[], checks=[], fetched=new Map(),prices=new Map();
+      const plan=checkIncome?await dividendPlan(appWindow,a,s.世界.日期,force):{due:[],errors:[]};
+      if(checkIncome) checks.push([incomeKey,Date.now()+(plan.errors.length?300000:3600000)]);
+      if(plan.due.length && a.股息?.再投){
+        for(const {k} of plan.due){
+          if(!positions[k] || taskCodes.has(k)) continue;
+          const end=hkCutoff(s.世界,hkCurrency(k)==='美元');
+          if(positions[k].报价日===end) prices.set(k,[end,positions[k].现价]);
+        }
+      }
       const offline=[];
       for(let i=0;i<tasks.length;i+=4){
         if(!current()) return '存档已变化，取消更新';
@@ -56,6 +68,7 @@ function startClosingPrices(){
           const {rows,name,online,tradable}=await hkHistory(appWindow,k,end,h);
           const last=rows.at(-1);
           if(!online) offline.push(k+' '+(last?.[0]||h?.报价日||'无报价'));
+          if(tradable && last && last[0]>=(h?.报价日||'')) prices.set(k,last);
           fetched.set(k,{last:tradable?last:null,name});
           if(forPending){
             if(!tradable) checks.push([key,Date.now()+300000]);
@@ -75,7 +88,7 @@ function startClosingPrices(){
       const missingCodes=[...pendingNeed].filter(k=>!fetched.get(k)?.last);
       const canSettlePending=pendingOrders.length>0 && missingCodes.length===0;
       const missingHint=missingCodes.length?'待获取行情结算：'+missingCodes.join('、')+'（联网或执行 /jy-close 后自动结算）':'';
-      const needWrite=canSettlePending || quoteOrders.length>0 || (missingHint && a.提示!==missingHint);
+      const needWrite=initialize || plan.due.length || canSettlePending || quoteOrders.length>0 || (missingHint && a.提示!==missingHint);
       let pendingResult='';
       if(needWrite){
         const filledPending=canSettlePending?pendingOrders.map(o=>{
@@ -118,6 +131,8 @@ function startClosingPrices(){
           } else if(missingHint){
             player.投资.提示=missingHint;
           }
+          if(initialize) trackShares(player.投资,state.世界.日期);
+          applyDividends(player,plan,state.世界.日期,prices);
           state.主角.钱包=player.钱包;
           state.主角.投资=player.投资;
           syncPlayerAssets(state);
@@ -133,7 +148,7 @@ function startClosingPrices(){
         if(missingCodes.length) return missingHint;
         return pendingResult+(quoteOrders.length?'，更新 '+quoteOrders.length+' 只持股估值':'');
       }
-      return '已核对 '+tasks.length+' 只持股，更新 '+quoteOrders.length+' 只'+(offline.length?'，未核实最新收盘价：'+offline.join('、'):'');
+      return (plan.due.length?'股息到账 '+plan.due.length+' 笔，':'')+(plan.errors.length?'股息待核实 '+plan.errors.length+' 项，':'')+'已核对 '+tasks.length+' 只持股，更新 '+quoteOrders.length+' 只'+(offline.length?'，未核实最新收盘价：'+offline.join('、'):'');
     } finally { pending=false; }
   }
   const safe=async force=>{

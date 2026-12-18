@@ -57,7 +57,7 @@ function openHkDesk(){
   </style>`;
   let selected=stocks[0],busy=false,view=live,report='',series={},qty=1;
   const modes={美元:'auto',港币:'auto'};
-  let details='';
+  let details='',income={waiting:[],errors:[]};
   function feedSelect(currency){
     const market=currency==='美元'?'美股':'港股';
     const options=[['auto','自动换源'],['tencent','腾讯'],currency==='美元'?['dolt','DoltHub']:['east','东方财富'],['analysis','Stock Analysis']];
@@ -97,9 +97,10 @@ function openHkDesk(){
     if(view.chatId!==live.chatId || view.floorId!==options.message_id || expected!==fingerprint(view.stat)) throw Error('未能核实保存结果，请重新打开。');
     appWindow.dispatchEvent(new appWindow.CustomEvent('jy-wallet-changed',{detail:view.floorId}));
   }
-  async function refresh(keys=stocks){
+  async function refresh(keys=stocks,forceIncome=false){
     const a=view.stat.主角.投资;
-    const orders=[];
+    const orders=[],prices=new Map();
+    const incomeRequest=dividendPlan(appWindow,a,view.stat.世界.日期,forceIncome);
     let online=0;
     const result=[];
     for(let i=0;i<keys.length;i+=4){
@@ -108,6 +109,8 @@ function openHkDesk(){
       result.push(...await Promise.all(keys.slice(i,i+4).map(k=>
         hkHistory(appWindow,k,hkCutoff(view.stat.世界,hkCurrency(k)==='美元'),a.持仓[k],modes[hkCurrency(k)]))));
     }
+    check();
+    income=await incomeRequest;
     check();
     const issues=result.filter(r=>r.errors.length).length;
     details='<details '+(issues?'open':'')+'><summary>行情明细 · '+(issues?issues+' 只存在提示':'全部正常')+'</summary><div class="results">'+
@@ -124,12 +127,13 @@ function openHkDesk(){
       if(!latest) return;
       quotes.set(k,{name,tradable,day:latest[0],price:latest[1]});
       const h=a.持仓[k];
+      if(tradable && latest[0]>=(h?.报价日||'')) prices.set(k,latest);
       if(!h || latest[0]<(h.报价日||'') || (latest[0]===h.报价日 && h.现价===latest[1] && h.名称!==k)) return;
       orders.push({操作:'报价',代码:k,名称:name,价格:latest[1],行情日:latest[0]});
     });
     const pendingOrders=Array.isArray(a.待结算)?a.待结算:[];
     const canSettlePending=pendingOrders.length>0 && pendingOrders.every(o=>!['买入','卖出'].includes(o?.操作) || o?.价格!=null || quotes.get(stockCode(o.代码))?.tradable);
-    if(orders.length || canSettlePending) await write(p=>{
+    if(orders.length || canSettlePending || income.due.length || (!a.股息 && Object.keys(a.持仓).length)) await write(p=>{
       const lastNotice=p.投资.提示;
       let pendingNotice='';
       if(canSettlePending){
@@ -161,6 +165,8 @@ function openHkDesk(){
         if(pendingNotice) p.投资.提示=pendingNotice;
         else if(lastNotice) p.投资.提示=lastNotice;
       }
+      trackShares(p.投资,view.stat.世界.日期);
+      applyDividends(p,income,view.stat.世界.日期,prices);
     });
     report=new Date().toLocaleTimeString('zh-CN')+' · 联网核实 '+online+' / '+keys.length+(online<keys.length?' · 其余保留原记录':'');
   }
@@ -173,7 +179,7 @@ function openHkDesk(){
   function render(){
     const p=view.stat.主角,a=p.投资,w=p.钱包||{};
     const head=style+`<main><header><div><small>香港大学　/　投资 DLC　 ·　${esc(view.stat.世界.日期)}</small><h2>港美股交易室</h2></div><button data-do="close">关闭</button></header>`;
-    const foot=`<footer>${rate}<br>${fxHelp}<br>剧情交易 · 手动选源仅本次打开有效，后台收市自动换源。按整股撮合，未计税费、分红和拆股。</footer>`;
+    const foot=`<footer>${rate}<br>${fxHelp}<br>剧情交易 · 手动选源仅本次打开有效，后台收市自动换源。按整股撮合，未计交易费和拆股。</footer>`;
     if(!a?.已开启){
       ui.innerHTML=head+`<article style="margin-top:16px"><h3>${a?'恢复投资':'确认角色现金余额'}</h3>
         <p>使用当前存档的钱包。已有余额保留，未设币种可填入起始现金。开启后向腾讯、Stock Analysis、DoltHub 或东方财富查询代码和日期对应的历史收盘价，买股本币不足时自动按汇率补兑。</p>
@@ -184,16 +190,24 @@ function openHkDesk(){
     const pos=a.持仓[selected],cur=hkCurrency(selected),price=quote(selected).price,rows=series[selected]||[];
     const stat=(title,value)=>`<div><small>${title}</small><b>${value}</b></div>`;
     const basis=performanceBasis(a);
+    const dividends=dividendIncome(a),ledger=a.股息||{};
+    const received=Object.entries(ledger.到账||{}).sort(([,x],[,y])=>y.日期.localeCompare(x.日期));
+    const incomeDetails=received.map(([id,r])=>{
+      const [code,ex]=id.split('@');
+      return `<div class="row"><span>${esc(code)} · ${r.股数} 股<small>除息 ${esc(ex)} · 到账 ${esc(r.日期)}</small></span>
+      <span>${hkCurrency(code)} ${money(r.净额)}<small>预扣 ${money(r.税前-r.净额)}${r.再投?' · 再投 '+r.再投+' 股':''}</small></span></div>`;
+    }).join('');
     const pnl=(n,cost)=>`<span class="${tone(n)}">${signed(n)} · ${returnRate(n,cost)}</span>`;
     const holding=Object.entries(a.持仓).filter(([k])=>stockCode(k)===k).map(([k,h])=>{
       const cost=Math.round(averageEntry(h)*h.股数*100)/100;
       const gain=Math.round((quote(k).price*h.股数-cost)*100)/100;
-      const sold=basis.book[k];
+      const sold=basis.book[k],incomeNet=dividendIncome(a,k);
       return `<div class="row"><button data-stock="${k}">${esc(quote(k).name)}<small>${k} · ${hkCurrency(k)}</small></button>
         <span>${h.股数} 股 · 均价 ${averageEntry(h).toLocaleString('zh-HK',{minimumFractionDigits:2,maximumFractionDigits:4})}
         <small>现价 ${money(quote(k).price)} · ${esc(quote(k).day)}</small>
         <small>浮动 ${pnl(gain,cost)}</small>
-        ${sold&&!basis.incomplete?`<small>累计 ${pnl(gain+sold.盈亏,cost+sold.本金)}</small>`:''}</span></div>`;
+        ${incomeNet?`<small>税后股息 ${money(incomeNet)}</small>`:''}
+        ${(sold||incomeNet)&&!basis.incomplete?`<small>累计 ${pnl(gain+(sold?.盈亏||0)+incomeNet,cost+(sold?.本金||0))}</small>`:''}</span></div>`;
     }).join('');
     const realized=Object.entries(basis.book).map(([k,h])=>`<div class="row"><span>${esc(k)} · ${hkCurrency(k)}</span><span>${pnl(h.盈亏,h.本金)}</span></div>`).join('');
     ui.innerHTML=head+`<article class="hero">
@@ -206,6 +220,15 @@ function openHkDesk(){
       <button data-do="single">刷新 ${esc(selected)}</button><button class="primary" data-do="refresh">拉取最新行情</button></section>
       <small>剧情截止 · 美股 ${hkCutoff(view.stat.世界,true)}　港股 ${hkCutoff(view.stat.世界,false)}</small>
       <div role="status">${esc(report)}</div>${details}</article>
+      <article class="feeds"><h3>股息 · 税后累计 HKD ${money(dividends)}　股息收益率 ${returnRate(dividends,basis.total)}</h3>
+      ${income.waiting.map(r=>`<small>${esc(r.k)} · ${r.qty} 股 × ${r.amount} ${hkCurrency(r.k)} · ${r.pay} 待派</small>`).join('')}
+      ${income.errors.length?`<details><summary class="issue">股息查询提示 · ${income.errors.length} 项</summary>${income.errors.map(e=>`<small>${esc(e)}</small>`).join('')}</details>`:''}
+      <details data-income><summary>到账明细（${received.length}）与分红设置</summary>
+      <section>${['美元','港币'].map(c=>`<label>${c==='美元'?'美股':'港股'}预扣税率 %<input type="number" min="0" max="100" step="0.01" required data-tax="${c}" value="${ledger.税率?.[c]??0}"></label>`).join('')}
+      <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" style="width:18px" data-drip ${ledger.再投?'checked':''}>股息再投资</label>
+      <button data-do="income">保存设置</button></section>
+      <small>设置对之后到账的股息生效。再投只买整股，已清仓或缺少有效报价时留作现金。</small>
+      <div class="results">${incomeDetails||'<small>暂无到账记录</small>'}</div></details></article>
       <form data-lookup style="display:flex;align-items:center;gap:8px">
         <input aria-label="股票代码或列表内名称" maxlength="60" placeholder="输入代码，如 02800、SPY、BRK.B，或列表内名称" autocomplete="off" required>
         <button style="flex:none" type="submit">查行情</button>
@@ -221,7 +244,7 @@ function openHkDesk(){
       <small data-cost></small>
       <div class="pair" style="margin-top:10px"><button class="primary" data-do="buy" ${price?'':'disabled'}>买入</button><button data-do="sell" ${pos&&price?'':'disabled'}>卖出</button></div></article>
       <article><h3>持仓与收益 · HKD</h3><section style="flex-wrap:wrap"><span>浮动 ${pnl(a.浮盈,basis.open)}</span><span>已实现 ${pnl(a.已实现,basis.closed)}</span></section>
-      <small>累计收益率按浮动与已实现盈亏之和除以累计买入金额计算。</small>
+      <small>累计收益含浮动、已实现盈亏和税后股息。收益率以累计买入金额为基数。</small>
       ${basis.incomplete?'<small>旧档卖出成本不全，累计与已实现收益率暂缺。分股只列可核实的卖出记录。</small>':''}
       ${realized?'<details><summary style="cursor:pointer;padding:10px 0">已卖出 · 按股票汇总</summary>'+realized+'</details>':''}
       ${a.盈亏线.length>1?chart(a.盈亏线):''}${holding||'<small>暂无持仓</small>'}</article></div></div>
@@ -282,14 +305,31 @@ function openHkDesk(){
         if(!stocks.includes(code)) stocks.unshift(code);
       }
       else if(action==='single') await refresh([selected]);
-      else if(action==='refresh'||action==='enable') await refresh();
+      else if(action==='refresh'||action==='enable') await refresh(stocks,action==='refresh');
+      else if(action==='income'){
+        const rates={};
+        for(const input of ui.querySelectorAll('[data-tax]')){
+          const n=input.valueAsNumber;
+          if(!Number.isFinite(n)||n<0||n>100||Math.abs(n*100-Math.round(n*100))>1e-6) throw Error('税率范围 0–100%，最多两位小数');
+          rates[input.dataset.tax]=n;
+        }
+        const drip=get('[data-drip]').checked;
+        await write(p=>{
+          trackShares(p.投资,view.stat.世界.日期);
+          Object.assign(p.投资.股息,{税率:rates,再投:drip});
+        });
+        report='股息设置已保存';
+      }
       else if(action==='pause') await write(p=>{p.投资.已开启=false;});
       else {
         const side=action==='buy'?'买入':'卖出';
         await write(p=>hkSettle(p,trade(side),view.stat.世界.日期,true));
         report=side+' '+selected+' × '+qty+' 股已记账';
       }
-      if(hkDesk===modal) render();
+      if(hkDesk===modal){
+        render();
+        if(action==='income') get('[data-income]').open=true;
+      }
     }catch(e){out.textContent=e.message;}
     finally{busy=false;feeds.forEach(f=>f.disabled=false);ui.querySelectorAll('input').forEach(i=>i.readOnly=false);}
   }

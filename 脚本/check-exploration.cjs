@@ -2123,6 +2123,38 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    assert.equal(cached.online,false);
    assert.equal(cached.rows.at(-1)[1],377.8);
    assert.equal((await tape.hkHistory(host,'00700','2024-08-01')).rows.length,0);
+   const div=vm.createContext({});
+   vm.runInContext(['三币折算','港股','股息'].map(k=>read('脚本/'+k+'.js')).join('\n'),div);
+   const investor={钱包:{美元:5000,人民币:0,港币:0},投资:div.hkAccount()};
+   const trade=(操作,股数,date)=>div.hkSettle(investor,[{操作,代码:'SCHD',股数,价格:10}],date);
+   trade('买入',100,'2024-09-24');
+   trade('买入',50,'2024-09-25');
+   const closed=structuredClone(investor);
+   div.hkSettle(closed,[{操作:'卖出',代码:'SCHD',股数:150,价格:10}],'2024-09-26');
+   host.fetch=async url=>({ok:true,json:()=>url.includes('dolthub')?
+     {rows:[{act_symbol:'SCHD',ex_date:'2024-09-25',amount:'0.75450'}]}:
+     {data:{history:[{dt:'2024-09-25',amt:'$0.2515',pay:'2024-09-30'}]}}});
+   const beforePay=await div.dividendPlan(host,investor.投资,'2024-09-25');
+   assert.equal(beforePay.due.length,0);
+   assert.equal(beforePay.waiting[0].qty,100);
+   host.fetch=async()=>{throw Error('offline')};
+   const plan=await div.dividendPlan(host,closed.投资,'2024-09-30');
+   assert.equal(plan.due.length,1);
+   assert.equal(plan.due[0].amount,0.7545);
+   const prices=new Map([['SCHD',['2024-09-27',10]]]);
+   for(const p of [investor,closed]){
+     p.投资.股息.再投=true;
+     p.投资.股息.税率={美元:10};
+     assert.equal(div.applyDividends(p,plan,'2024-09-30',prices),1);
+     assert.equal(div.applyDividends(p,plan,'2024-09-30',prices),0);
+     assert.equal(p.投资.总盈亏,529.62);
+     assert.equal((await div.dividendPlan(host,p.投资,'2024-10-01')).due.length,0);
+   }
+   assert.equal(closed.钱包.美元,5067.90);
+   assert.equal(closed.投资.持仓.SCHD,undefined);
+   assert.equal(investor.投资.持仓.SCHD.股数,156);
+   assert.equal(investor.钱包.美元,3507.90);
+   assert.equal(investor.投资.股息.到账['SCHD@2024-09-25'].再投,6);
    const previous={报价日:'2024-09-04',现价:83.5};
    host.fetch=async url=>url.includes('stockanalysis.com')?
      {ok:true,json:()=>({data:[{t:'2024-09-12',c:90},{t:'2024-09-11',c:27.517},{t:'2024-09-04',c:27.833}]})}:
@@ -2177,6 +2209,11 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    assert.match(hits[0],/HKG-0700/);
    assert.match(desk.querySelector('.results').textContent,/Stock Analysis · HTTP 503/);
    chooseFeed('港币','auto');
+   desk.querySelector('[data-tax="美元"]').value='15';
+   desk.querySelector('[data-drip]').checked=true;
+   await tap('[data-do=income]');
+   assert.equal(mockChats.B.stat_data.主角.投资.股息.税率.美元,15);
+   assert.equal(mockChats.B.stat_data.主角.投资.股息.再投,true);
    const initialInvestment=JSON.stringify(mockChats.B.stat_data.主角.投资);
    assert.doesNotMatch(initialInvestment,/行情|AAPL|00700/);
    mw.fetch=async url=>({ok:true,json:()=>({data:url.includes('usSPY.AM,')?{'usSPY.AM':{day:[['2024-08-30','10','11']],qt:{'usSPY.AM':['','标普 ETF']}}}:{}})});
@@ -2287,6 +2324,17 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    await closeTick();
    assert.equal(requests.length,requestCount);
    assert.match(await parser.commands['jy-close'].callback(),/更新 0 只/);
+   const quoteFetch=mw.fetch;
+   mw.fetch=async url=>url.includes('HKG-2800/dividend')?
+     {ok:true,json:()=>({data:{history:[{dt:'2024-09-04',pay:'2024-09-05',amt:'0.500 HKD'}]}})}:quoteFetch(url);
+   assert.match(await parser.commands['jy-close'].callback(),/股息到账 1 笔/);
+   const paid=mockChats.B.stat_data.主角;
+   assert.equal(paid.投资.股息.到账['02800@2024-09-04'].净额,1.5);
+   assert.equal(paid.投资.总盈亏,98.1);
+   const paidBalance=JSON.stringify(paid.钱包);
+   await parser.commands['jy-close'].callback();
+   assert.equal(JSON.stringify(mockChats.B.stat_data.主角.钱包),paidBalance);
+   mw.fetch=quoteFetch;
    const pendingClose=parser.commands['jy-close'].callback();
    mockChats.B.stat_data.世界.日期='2024-09-06';
    assert.match(await pendingClose,/取消更新/);

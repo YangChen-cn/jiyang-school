@@ -29,6 +29,26 @@ function normalizePortfolio(base){
   delete a.报价日;
   return a;
 }
+function trackShares(a,date){
+  const day=stockDay(date);
+  if(!day) return;
+  const book=(a.股息??={持股:{},到账:{}}).持股;
+  for(const k of new Set([...Object.keys(book),...Object.keys(a.持仓)])){
+    if(!k || stockCode(k)!==k) continue;
+    const history=book[k]??={},qty=a.持仓[k]?.股数||0;
+    const last=Object.keys(history).sort().at(-1);
+    if(history[last]!==qty) history[day]=qty;
+  }
+}
+function dividendIncome(a,code){
+  let cents=0;
+  for(const [id,r] of Object.entries(a.股息?.到账||{})){
+    const k=id.split('@')[0];
+    if(!code) cents+=hkEquivalent(k,Math.round(r.净额*100));
+    else if(k===code) cents+=Math.round(r.净额*100);
+  }
+  return cents/100;
+}
 function hkAccount() {
   return {已开启:true,市值:0,持仓:{},已实现:0,浮盈:0,总盈亏:0,最近成交:[],指令:[],盈亏线:[0]};
 }
@@ -108,7 +128,8 @@ function hkSettle(player, orders, date, feed=false) {
   }
   a.市值=market/100;
   a.浮盈=floating/100;
-  a.总盈亏=(floating+cents(a.已实现))/100;
+  trackShares(a,date);
+  a.总盈亏=(floating+cents(a.已实现)+cents(dividendIncome(a)))/100;
   if(!Number.isSafeInteger(cents(a.总盈亏)) || Object.keys(HK_FX).some(k=>!Number.isSafeInteger(cents(wallet[k])) || wallet[k]<0)) throw Error('金额超出模拟范围');
   a.盈亏线=[...a.盈亏线,a.总盈亏].slice(-24);
   a.指令=[];
@@ -155,6 +176,7 @@ function settleHkStory(state, before) {
   state.主角.投资={...normalizePortfolio(old),指令:[]};
   if(oldPending.length) state.主角.投资.待结算=oldPending;
   else delete state.主角.投资.待结算;
+  if(active) trackShares(state.主角.投资,before.世界.日期);
   if(!active || !orders?.length) return;
   const hasUnpriced=orders.some(o=>(o?.操作==='买入'||o?.操作==='卖出') && o?.价格==null);
   if(!oldPending.length && !hasUnpriced){
