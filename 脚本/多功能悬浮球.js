@@ -1881,12 +1881,12 @@ function openHkDesk(){
     check();
     income=await incomeRequest;
     check();
-    const issues=result.filter(r=>r.errors.length).length;
-    details='<details '+(issues?'open':'')+'><summary>行情明细 · '+(issues?issues+' 只存在提示':'全部正常')+'</summary><div class="results">'+
-      result.map(({source,errors,rows},i)=>{
+    const issues=result.filter(r=>!r.online).length;
+    details='<details '+(issues?'open':'')+'><summary>行情明细 · '+(issues?issues+' 只未核实':'全部正常')+'</summary><div class="results">'+
+      result.map(({source,errors,rows,online},i)=>{
         const k=keys[i],last=rows.at(-1);
         return '<div><b>'+esc(k)+'</b> · '+esc(source)+' · '+esc(last?last[0]+' · '+money(last[1]):'暂无日线')+
-          (errors.length?'<small class="issue">'+esc(errors.join(' / '))+'</small>':'')+'</div>';
+          (online?'':'<small class="issue">'+esc(errors.join(' / ')||'未取得近期收盘价')+'</small>')+'</div>';
       }).join('')+'</div></details>';
     result.forEach(({online:ok,rows,name,tradable},i)=>{
       const k=keys[i],latest=rows.at(-1);

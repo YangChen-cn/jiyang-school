@@ -2209,6 +2209,13 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    assert.match(hits[0],/HKG-0700/);
    assert.match(desk.querySelector('.results').textContent,/Stock Analysis · HTTP 503/);
    chooseFeed('港币','auto');
+   mw.fetch=async url=>url.includes('stockanalysis.com')?
+     {ok:true,json:()=>({data:[{t:'2024-09-02',c:377.80}]})}:{ok:false,status:503};
+   await tap('[data-do=single]');
+   assert.match(desk.querySelector('.results').textContent,/Stock Analysis/);
+   assert.doesNotMatch(desk.querySelector('.results').textContent,/503|腾讯|东方财富/);
+   assert.equal(desk.querySelector('.results').closest('details').open,false);
+   assert.match(desk.querySelector('.results').closest('details').textContent,/全部正常/);
    desk.querySelector('[data-tax="美元"]').value='15';
    desk.querySelector('[data-drip]').checked=true;
    await tap('[data-do=income]');
