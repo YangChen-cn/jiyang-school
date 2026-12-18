@@ -891,7 +891,8 @@ function checkRelationshipPace(update) {
    const rulesHkuFallback = ejs.render(rulesTpl, { getvar: k => k === 'stat_data.梁芷澄' ? { 好感度: 10 } : '' });
    assert.match(rulesJiyang, /信息隔离与反全知/);
    assert.match(rulesHku, /信息隔离与反全知/);
-   assert.match(rulesHku, /语言契约：各角色的对白、WhatsApp\/IG 私信[\s\S]*改用港普[\s\S]*伊丽莎白一律用自然英文/);
+   assert.match(rulesHku, /语言契约：各角色的对白、WhatsApp\/IG 私信[\s\S]*改用普通话或中英混搭[\s\S]*伊丽莎白一律用自然英文/);
+   assert.doesNotMatch(rulesHku, /勿机械全篇纯粤语/);
    assert.doesNotMatch(rulesJiyang, /伊丽莎白|繁体/);
    assert.match(rulesJiyang, /虞淑婉=留意及以上\(好感≥40\)/);
    assert.doesNotMatch(rulesJiyang, /顾以宁=|沈砚秋=/);
@@ -1497,7 +1498,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  const isolationState={世界:{当前校区:'香港大学'},梁芷澄:{是否在场:false,好感度:14,关系阶段:'初识',所在位置:'郑裕彤楼',动作:'端着热燕麦拿铁离开',心情:'微暖',内心独白:'居然装点错单'},林清禾:{是否在场:true,好感度:9,关系阶段:'初识',所在位置:'坚尼地城',动作:'递出八达通',心情:'感激',内心独白:'一定要请他喝柠茶'}};
  const isoSnap=render(snapshotTpl,{stat_data:isolationState});
  assert.match(isoSnap,/信息隔离|严格隔离视野/);
- assert.match(isoSnap,/遇听不懂粤语的内地人视性格切港普或中英；伊丽莎白一律用自然英文/);
+ assert.match(isoSnap,/遇听不懂粤语的内地人视性格切普通话或中英；伊丽莎白一律用自然英文/);
  assert.doesNotMatch(investmentSnapshot('暨阳中学',false),/勿一律默认简体普通话/);
  assert.match(isoSnap,/一定要请他喝柠茶/);
  assert.doesNotMatch(isoSnap,/端着热燕麦拿铁离开|居然装点错单/);
