@@ -378,8 +378,8 @@ function returnRate(gain,basis){
     "叶咏诗": ["hku/yeyongshi.webp", "原版 · 百周年校园"],
     "许浩然": ["hku/xuhaoran.webp", "工程课下课"],
     "陈子轩": ["hku/chenzixuan.webp", "舍堂会客厅"],
-    "陆泽铭": ["hku/luzeming.webp", "智华馆机房"],
-    "何家乐": ["hku/hejiale.webp", "西环胶片铺"],
+    "张家俊": ["hku/zhangjiajun.webp", "庙街夜游"],
+    "冯耀祖": ["hku/fengyaozu.webp", "舍堂跟班"],
     "郑芷晴": ["hku/zhengzhiqing.webp", "百周年咖啡角"]
   };
   // JY_HKU_PORTRAITS_END

@@ -924,7 +924,7 @@ function checkRelationshipPace(update) {
    assert.doesNotMatch(read('世界书/港大/角色/伊丽莎白/基础信息.yaml') + read('世界书/港大/角色/伊丽莎白/性格调色盘.yaml') + read('开场白/96-伊丽莎白-坚尼地城公寓.txt'), /男朋友|女朋友/, '伊丽莎白设定与开场白不应写死主角性别');
    assert.doesNotMatch(read('世界书/港大/角色/叶咏诗/基础信息.yaml') + read('世界书/港大/角色/叶咏诗/性格调色盘.yaml') + read('开场白/97-叶咏诗-智华馆讨论室.txt'), /男朋友|女朋友|主人哥哥/, '叶咏诗设定与开场白不应写死主角性别');
    assert.doesNotMatch(read('世界书/港大/角色/陆舒然/基础信息.yaml') + read('世界书/港大/角色/陆舒然/性格调色盘.yaml') + read('开场白/98-陆舒然-西环与深圳周末.txt'), /男朋友|女朋友/, '陆舒然设定与开场白不应写死主角性别');
-   for (const hkuNpc of ['许浩然', '陈子轩', '陆泽铭', '何家乐', '郑芷晴']) {
+   for (const hkuNpc of ['许浩然', '陈子轩', '张家俊', '冯耀祖', '郑芷晴']) {
      const npcText = read(`世界书/港大/NPC/${hkuNpc}/基础信息.yaml`);
      assert.ok(npcText.length >= 1000, `${hkuNpc} NPC档案应达到精细标准(>=1000字，当前${npcText.length})`);
      assert.doesNotMatch(npcText, /关系设定:|人际关系网|与<user>关系:/, `${hkuNpc} 不应包含关系设定块`);

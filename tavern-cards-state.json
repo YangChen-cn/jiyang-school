@@ -3637,88 +3637,6 @@
           "delay_until": null
         }
       },
-      "[港大]陆泽铭_基础信息": {
-        "keywords": [
-          "陆泽铭",
-          "Jason",
-          "助教",
-          "TA",
-          "量化",
-          "博士",
-          "内推"
-        ],
-        "abstract": "陆泽铭（Jason）：港大计算机与金融工程博二TA兼中环量化兼职研究员，毒舌务实的学术与职场百晓生工具人",
-        "contents": [
-          {
-            "file": "世界书/港大/NPC/陆泽铭/基础信息.yaml"
-          }
-        ],
-        "uid": 260,
-        "enabled": false,
-        "strategy": {
-          "type": "selective",
-          "keys": [
-            "陆泽铭",
-            "Jason",
-            "助教",
-            "TA",
-            "量化",
-            "博士",
-            "内推"
-          ],
-          "scan_depth": 3
-        },
-        "position": {
-          "type": "after_character_definition",
-          "order": 82
-        },
-        "recursion": {
-          "prevent_incoming": true,
-          "prevent_outgoing": true,
-          "delay_until": null
-        }
-      },
-      "[港大]何家乐_基础信息": {
-        "keywords": [
-          "何家乐",
-          "阿乐",
-          "Caleb",
-          "胶片",
-          "黑胶",
-          "摄影社",
-          "暗房"
-        ],
-        "abstract": "何家乐（阿乐/Caleb）：港大建筑视觉艺术系大四老鬼兼西环胶片黑胶小铺合伙人，老西环街坊活地图工具人",
-        "contents": [
-          {
-            "file": "世界书/港大/NPC/何家乐/基础信息.yaml"
-          }
-        ],
-        "uid": 261,
-        "enabled": false,
-        "strategy": {
-          "type": "selective",
-          "keys": [
-            "何家乐",
-            "阿乐",
-            "Caleb",
-            "胶片",
-            "黑胶",
-            "摄影社",
-            "暗房"
-          ],
-          "scan_depth": 3
-        },
-        "position": {
-          "type": "after_character_definition",
-          "order": 83
-        },
-        "recursion": {
-          "prevent_incoming": true,
-          "prevent_outgoing": true,
-          "delay_until": null
-        }
-      },
       "[港大]郑芷晴_基础信息": {
         "keywords": [
           "郑芷晴",
@@ -3757,6 +3675,92 @@
         "position": {
           "type": "after_character_definition",
           "order": 84
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]张家俊_基础信息": {
+        "keywords": [
+          "张家俊",
+          "阿俊",
+          "Derrick",
+          "富士大厦",
+          "发利大厦",
+          "庙街",
+          "一楼一凤",
+          "扫楼",
+          "约炮"
+        ],
+        "abstract": "张家俊（阿俊/Derrick）：港大社科系大三本地生，常年流连富士大厦、发利大厦、庙街与一楼一凤的爱PC约P风月老司机NPC",
+        "contents": [
+          {
+            "file": "世界书/港大/NPC/张家俊/基础信息.yaml"
+          }
+        ],
+        "uid": 260,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "张家俊",
+            "阿俊",
+            "Derrick",
+            "富士大厦",
+            "发利大厦",
+            "庙街",
+            "一楼一凤",
+            "扫楼",
+            "约炮"
+          ],
+          "scan_depth": 3
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 82
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]冯耀祖_基础信息": {
+        "keywords": [
+          "冯耀祖",
+          "阿祖",
+          "Terence",
+          "陈子轩",
+          "小弟",
+          "跟班",
+          "庄员"
+        ],
+        "abstract": "冯耀祖（阿祖/Terence）：港大经管学院二年级本地生，陈子轩的头号狗腿跟班小弟，狐假虎威欺软怕硬",
+        "contents": [
+          {
+            "file": "世界书/港大/NPC/冯耀祖/基础信息.yaml"
+          }
+        ],
+        "uid": 261,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "冯耀祖",
+            "阿祖",
+            "Terence",
+            "陈子轩",
+            "小弟",
+            "跟班",
+            "庄员"
+          ],
+          "scan_depth": 3
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 83
         },
         "recursion": {
           "prevent_incoming": true,
