@@ -57,7 +57,7 @@ assert.ok(!Object.keys(manifest.entryManifest.角色).some(key=>key.includes('�
 assert.ok(!Object.keys(manifest.entryManifest.NSFW指导).some(key=>key.includes('凌知夏')));
 
 async function checkOpeningMappings() {
- const greetingNames=['开学第一天','慕佳芊','苏晚棠','温书语','沈若微','许念安','陈芷汀','虞淑婉','云清晏','港大报到','梁芷澄','周嘉欣','顾以宁','林清禾','沈砚秋','伊丽莎白','叶咏诗','陆舒然'];
+ const greetingNames=['开学第一天','慕佳芊','苏晚棠','温书语','沈若微','许念安','陈芷汀','虞淑婉','云清晏','港大报到','梁芷澄','周嘉欣','顾以宁','林清禾','沈砚秋','伊丽莎白','叶咏诗','陆舒然','黎思琪'];
  const files=fs.readdirSync(path.join(root,'开场白')).filter(name=>/^\d+-.*\.txt$/.test(name)).sort();
  assert.equal(files.length,greetingNames.length);
  const greetings=files.map(file=>read('开场白/'+file));
@@ -481,6 +481,20 @@ async function checkOpeningArchives() {
    assert.equal(savedFloorZero.stat_data.世界.当前校区, '香港大学');
    assert.equal(savedFloorZero.stat_data.陆舒然.是否在场, true);
    assert.equal(savedFloorZero.stat_data.叶咏诗.是否在场, false);
+
+   // 选中 19-黎思琪 预设开场并提交：应正确激活黎思琪在场（戒备）与港大校区
+   savedFloorZero = { stat_data: initStatTemplate() };
+   get('[data-page="scene"]').click();
+   get('[data-action="select-greeting"][data-greeting="19"]').click();
+   await new Promise(r => w.setTimeout(r, 40));
+   get('[data-action="close-preview"]').click();
+   get('[data-page="review"]').click();
+   click('confirm');
+   await new Promise(r => w.setTimeout(r, 250));
+   assert.equal(savedFloorZero.stat_data.世界.当前校区, '香港大学');
+   assert.equal(savedFloorZero.stat_data.黎思琪.是否在场, true);
+   assert.equal(savedFloorZero.stat_data.黎思琪.关系阶段, '戒备');
+   assert.equal(savedFloorZero.stat_data.陆舒然.是否在场, false);
  } finally {
    w.__jiyangOpeningSetupControllerV7?.stop();
    w.close();
@@ -519,7 +533,7 @@ function checkRetiredCharacter(write) {
 for (const alias of ['老鹰山仙人','听风亭','旧值守屋','周伯','山路旧照']) assert.ok(manifest.entryManifest.事件['[暨阳]老鹰山仙人'].strategy.keys.includes(alias));
 assert.ok(!manifest.entryManifest.事件['[暨阳]远足'].strategy.keys.includes('老鹰山'));
 const eventEntries = Object.values(manifest.entryManifest.事件);
-assert.equal(eventEntries.length, 38);
+assert.equal(eventEntries.length, 39);
 for (const side of [
   '[暨阳]万风地库', '[暨阳]珍珠局',
   '[港大]半山夜梯与大状家宴', '[港大]深水埗冰室危局', '[港大]西环黑中介与回南天惊魂',
@@ -529,6 +543,7 @@ for (const side of [
   '[港大]坚尼地城海景公寓与落日微醺',
   '[港大]智华馆暗锁与西环私密契约',
   '[港大]过关北上与西环孤岛夜',
+  '[港大]富士发利霓虹与上岸暗夜',
 ]) {
   const entry = manifest.entryManifest.事件[side];
   assert.ok(entry && entry.enabled === false && entry.strategy.scan_depth === 2);
@@ -651,6 +666,14 @@ const evalHkuNightEntry = (entryName, vars, message, previous = '') => {
   const shuranHigh = evalHkuNightEntry('[港大]过关北上与西环孤岛夜', { 'stat_data.世界.当前校区': '香港大学', 'stat_data.世界.当前位置': '深圳南山', 'stat_data.世界.时间段': '夜晚', 'stat_data.陆舒然.好感度': 85 }, '在深圳酒店陪陆舒然休息');
   assert.equal(shuranHigh.allowed, true);
   assert.match(shuranHigh.body, /双城交付分支/);
+
+  assert.equal(evalHkuNightEntry('[港大]富士发利霓虹与上岸暗夜', hkuDayClass, '上午去百周年上课').allowed, false);
+  const kellyLow = evalHkuNightEntry('[港大]富士发利霓虹与上岸暗夜', { 'stat_data.世界.当前校区': '香港大学', 'stat_data.世界.当前位置': '尖沙咀发利大厦', 'stat_data.世界.时间段': '夜晚', 'stat_data.黎思琪.好感度': 10 }, '夜晚去尖沙咀发利大厦电梯口');
+  assert.equal(kellyLow.allowed, true);
+  assert.match(kellyLow.body, /撞破与惊恐/);
+  const kellyHigh = evalHkuNightEntry('[港大]富士发利霓虹与上岸暗夜', { 'stat_data.世界.当前校区': '香港大学', 'stat_data.世界.当前位置': '铜锣湾富士大厦', 'stat_data.世界.时间段': '夜晚', 'stat_data.黎思琪.好感度': 82 }, '陪黎思琪告别富士大厦');
+  assert.equal(kellyHigh.allowed, true);
+  assert.match(kellyHigh.body, /剪卡上岸与日光重逢/);
 }
 assert.equal(matchesWorldbookKey('[暨阳]地点_城东万风新天地', '周末去万风吃饭'), true);
 assert.equal(matchesWorldbookKey('[暨阳]地点_老鹰山', '周末去老鹰山步道跑步'), true);
@@ -776,26 +799,26 @@ function checkRelationshipPace(update) {
    fn(state);
    update({stat_data:state},{stat_data:prior});
  };
- // Positive gains are capped per character and date. Penalties don't refund the budget.
+ // Positive gains are capped per character and date (10/day). Penalties don't refund the budget.
  for(let i=0;i<10;i++) updateState(s=>{s.苏晚棠.好感度+=2;});
- assert.equal(state.苏晚棠.好感度,15);
+ assert.equal(state.苏晚棠.好感度,10);
  assert.equal(state.苏晚棠.关系阶段,'初识'); // 阶段解耦：不随好感度达标自动晋级（方案一）
  assert.equal(state.温书语.好感度,0);
 
  updateState(s=>{s.苏晚棠.好感度-=2;});
  updateState(s=>{s.世界.日期='2020/09/01'; s.苏晚棠.好感度+=5;});
- assert.equal(state.苏晚棠.好感度,13);
+ assert.equal(state.苏晚棠.好感度,8);
 
  // Trust stays independent. A new date restores only the new day's affection budget.
  updateState(s=>{s.沈若微.信任度+=35; s.沈若微.好感度+=30;});
  assert.equal(state.沈若微.信任度,35);
- assert.equal(state.沈若微.好感度,15);
+ assert.equal(state.沈若微.好感度,10);
  assert.equal(state.沈若微.关系阶段,'戒备'); // 阶段保持，直至剧情中明确突破
  updateState(s=>{s.世界.日期='2020-09-02';s.苏晚棠.好感度+=6;s.沈若微.好感度+=20;});
  updateState(s=>{s.世界.日期='';s.苏晚棠.好感度+=9;});
- assert.equal(state.苏晚棠.好感度,28);
- assert.equal(state.沈若微.好感度,30);
- assert.equal(schemaBox.schema.parse(state).剧情.当日好感增量.已用.苏晚棠,15);
+ assert.equal(state.苏晚棠.好感度,18);
+ assert.equal(state.沈若微.好感度,19);
+ assert.equal(schemaBox.schema.parse(state).剧情.当日好感增量.已用.苏晚棠,10);
  const currentSnapshot = ejs.render(read('世界书/变量/变量列表.txt'),{getvar:()=>state});
  assert.doesNotMatch(currentSnapshot,/当日好感增量/);
 
@@ -804,15 +827,16 @@ function checkRelationshipPace(update) {
  updateState(s=>{s.许念安={好感度:8};});
  const branchPoint=structuredClone(state);
  updateState(s=>{s.世界.日期='2020-09-01';s.许念安.好感度+=9;});
- assert.equal(state.许念安.好感度,15);
+ assert.equal(state.许念安.好感度,10);
  state=structuredClone(branchPoint);
  updateState(s=>{s.许念安.好感度+=1;});
  assert.equal(state.许念安.好感度,9);
  assert.equal(branchPoint.剧情.当日好感增量.已用.许念安,8);
 
- // Old saves keep existing scores. Only the points that fit before 100 are counted.
+ // Old saves at terminal stage keep existing scores. Only the points that fit before 100 are counted.
  state=start();
  state.苏晚棠.好感度=98;
+ state.苏晚棠.关系阶段='亲密恋人';
  updateState(s=>{s.苏晚棠.好感度=150; s.沈若微.信任度=-20;});
  assert.equal(state.苏晚棠.好感度,100);
  assert.equal(state.剧情.当日好感增量.已用.苏晚棠,2);
@@ -896,7 +920,7 @@ function checkRelationshipPace(update) {
    assert.doesNotMatch(rulesJiyang, /伊丽莎白|繁体/);
    assert.match(rulesJiyang, /虞淑婉=留意及以上\(好感≥40\)/);
    assert.doesNotMatch(rulesJiyang, /顾以宁=|沈砚秋=/);
-   assert.match(rulesHku, /顾以宁=暧昧推拉及以上\(好感≥45[\s\S]*沈砚秋=动摇及以上\(好感≥55/);
+   assert.match(rulesHku, /顾以宁=暧昧推拉及以上\(好感≥50[\s\S]*沈砚秋=动摇及以上\(好感≥55[\s\S]*伊丽莎白=暧昧及以上\(好感≥50[\s\S]*黎思琪=动心及以上\(好感≥55/);
    assert.doesNotMatch(rulesHku, /虞淑婉=|苏晚棠/);
    assert.match(rulesHkuFallback, /维港海雾[\s\S]*梁芷澄=/);
    const fmtTpl = read('世界书/扮演准则/正文对白格式.txt');
@@ -905,7 +929,7 @@ function checkRelationshipPace(update) {
    assert.match(fmtHku, /\{梁芷澄\}[\s\S]*\{周嘉欣\}|\{周嘉欣\}[\s\S]*\{梁芷澄\}/);
    assert.doesNotMatch(fmtHku, /苏晚棠|温书语/);
    assert.match(fmtJiyang, /\{苏晚棠\}[\s\S]*\{温书语\}/);
-   for (const hkuHeroine of ['梁芷澄', '周嘉欣', '林清禾', '顾以宁', '沈砚秋', '伊丽莎白', '叶咏诗', '陆舒然']) {
+   for (const hkuHeroine of ['梁芷澄', '周嘉欣', '林清禾', '顾以宁', '沈砚秋', '伊丽莎白', '叶咏诗', '陆舒然', '黎思琪']) {
      const base = read(`世界书/港大/角色/${hkuHeroine}/基础信息.yaml`);
      const pal = read(`世界书/港大/角色/${hkuHeroine}/性格调色盘.yaml`);
      const nsfw = read(`世界书/港大/角色/${hkuHeroine}/NSFW指导.yaml`);
@@ -924,6 +948,7 @@ function checkRelationshipPace(update) {
    assert.doesNotMatch(read('世界书/港大/角色/伊丽莎白/基础信息.yaml') + read('世界书/港大/角色/伊丽莎白/性格调色盘.yaml') + read('开场白/96-伊丽莎白-坚尼地城公寓.txt'), /男朋友|女朋友/, '伊丽莎白设定与开场白不应写死主角性别');
    assert.doesNotMatch(read('世界书/港大/角色/叶咏诗/基础信息.yaml') + read('世界书/港大/角色/叶咏诗/性格调色盘.yaml') + read('开场白/97-叶咏诗-智华馆讨论室.txt'), /男朋友|女朋友|主人哥哥/, '叶咏诗设定与开场白不应写死主角性别');
    assert.doesNotMatch(read('世界书/港大/角色/陆舒然/基础信息.yaml') + read('世界书/港大/角色/陆舒然/性格调色盘.yaml') + read('开场白/98-陆舒然-西环与深圳周末.txt'), /男朋友|女朋友/, '陆舒然设定与开场白不应写死主角性别');
+   assert.doesNotMatch(read('世界书/港大/角色/黎思琪/基础信息.yaml') + read('世界书/港大/角色/黎思琪/性格调色盘.yaml') + read('开场白/99-黎思琪-发利大厦霓虹夜.txt'), /男朋友|女朋友/, '黎思琪设定与开场白不应写死主角性别');
    for (const hkuNpc of ['许浩然', '陈子轩', '张家俊', '冯耀祖', '郑芷晴']) {
      const npcText = read(`世界书/港大/NPC/${hkuNpc}/基础信息.yaml`);
      assert.ok(npcText.length >= 1000, `${hkuNpc} NPC档案应达到精细标准(>=1000字，当前${npcText.length})`);
@@ -932,7 +957,7 @@ function checkRelationshipPace(update) {
    assert.match(read('脚本/开局设定按钮绑定脚本.js'), /var CORE_RULE_ENTRIES = \[/);
    assert.match(read('脚本/多功能悬浮球.js'), /const CORE_RULE_ENTRIES = \[/);
    assert.match(read('世界书/变量/变量更新规则.yaml'),/虞=留意及以上\(好感≥40\)/);
-   assert.match(read('世界书/变量/变量更新规则.yaml'),/顾=暧昧推拉及以上\(好感≥45\)/);
+   assert.match(read('世界书/变量/变量更新规则.yaml'),/顾=暧昧推拉及以上\(好感≥50\)/);
  }
  const tri=read('世界书/角色/沈若微/三面性.yaml');
  assert.doesNotThrow(()=>ejs.compile(tri));
@@ -969,7 +994,7 @@ function checkRelationshipPace(update) {
  assert.equal(rows.length,3);
  assert.ok(rows.at(-1).legacy.filter(score=>score>=80).length>=5);
  assert.ok(rows.at(-1).current.every(score=>score<50));
- assert.ok(rows.at(-1).stages.every(stage=>['初识','戒备','师生'].includes(stage)));
+ assert.ok(rows.at(-1).stages.every(stage=>['初识','戒备','师生','交易'].includes(stage)));
  console.log('PASS: 关系节奏模拟（角色顺序 '+people.join('、')+'）',JSON.stringify(rows));
 
  state=start();
@@ -978,9 +1003,32 @@ function checkRelationshipPace(update) {
    s.苏晚棠.好感度+=3;
    if(day===8) s.苏晚棠.关系阶段='熟悉'; // A stage change supplied by the story.
  });
- assert.equal(state.苏晚棠.好感度,60);
+ assert.equal(state.苏晚棠.好感度,49);
  assert.equal(state.苏晚棠.关系阶段,'熟悉');
  for(const other of people.slice(1)) assert.equal(state[other].好感度,0);
+ // 硬锁回归：严禁跳阶、未写 剧情.关系确立 拦截热恋/交付/归岸、每日涨幅上限 10。
+ state={世界:{日期:'2024/09/10'},剧情:{},伊丽莎白:{好感度:35,关系阶段:'熟稔'},黎思琪:{好感度:76,关系阶段:'动心'}};
+ updateState(s=>{s.伊丽莎白.好感度=85;s.伊丽莎白.关系阶段='热恋';});
+ assert.equal(state.伊丽莎白.关系阶段,'熟稔','熟稔禁止跳过暧昧直达热恋');
+ assert.equal(state.伊丽莎白.好感度,45,'每日涨幅受限于 10');
+ updateState(s=>{s.世界.日期='2024/09/11';s.伊丽莎白.好感度=55;s.伊丽莎白.关系阶段='暧昧';});
+ assert.equal(state.伊丽莎白.关系阶段,'暧昧');
+ assert.equal(state.伊丽莎白.好感度,55);
+ updateState(s=>{s.世界.日期='2024/09/12';s.伊丽莎白.好感度=65;});
+ updateState(s=>{s.世界.日期='2024/09/13';s.伊丽莎白.好感度=75;});
+ updateState(s=>{s.世界.日期='2024/09/14';s.伊丽莎白.好感度=85;s.伊丽莎白.关系阶段='热恋';});
+ assert.equal(state.伊丽莎白.关系阶段,'暧昧','未写入 剧情.关系确立 时禁止进入热恋');
+ assert.equal(state.伊丽莎白.好感度,79,'未晋级热恋前硬封顶于 79');
+ updateState(s=>{s.世界.日期='2024/09/15';s.伊丽莎白.好感度=82;s.伊丽莎白.关系阶段='热恋';s.剧情.关系确立=['伊丽莎白'];});
+ assert.equal(state.伊丽莎白.关系阶段,'热恋','明确确认关系后才可进入热恋');
+ assert.equal(state.伊丽莎白.好感度,82);
+ assert.equal(state.剧情.关系确立,undefined,'结算后瞬时字段须清理');
+ updateState(s=>{s.世界.日期='2024/09/15';s.黎思琪.好感度=82;s.黎思琪.关系阶段='恋人初期';});
+ assert.equal(state.黎思琪.关系阶段,'动心','黎思琪未确认关系前硬锁动心');
+ assert.equal(state.黎思琪.好感度,79);
+ updateState(s=>{s.世界.日期='2024/09/16';s.黎思琪.好感度=82;s.黎思琪.关系阶段='恋人初期';s.剧情.关系确立=['黎思琪'];});
+ assert.equal(state.黎思琪.关系阶段,'恋人初期');
+ assert.equal(state.黎思琪.好感度,82);
 }
 const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_message_variable::stat_data.世界.日期}}','2021/07/03').replaceAll('{{format_message_variable::stat_data.世界.起始年份}}','2020').replaceAll('{{format_message_variable::stat_data.世界.当前位置}}','我找到的小巷').replaceAll('{{format_message_variable::stat_data.主角.出生日期}}','2000/07/03').replaceAll('{{format_message_variable::stat_data.主角.班级}}','返乡实习生').replaceAll('{{format_message_variable::stat_data.许念安.是否在场}}','true').replaceAll('{{format_message_variable::stat_data.许念安.当前上装}}','蓝白色校服外套和柔软的浅色针织衫');
 (async () => {
@@ -1025,7 +1073,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  migrated.许念安.控制欲=160;
  callbackBox.pace({stat_data:migrated},{stat_data:legacy});
  callbackBox.write({variables:{stat_data:migrated}});
- assert.equal(migrated.许念安.好感度,15);
+ assert.equal(migrated.许念安.好感度,10);
  assert.equal(migrated.许念安.控制欲,100);
  assert.equal(legacy.许念安,undefined);
  const state={世界:{当前校区:'暨阳中学',日期:'2021/07/03'},校园:structuredClone(stored.stat_data.校园)};
@@ -1464,7 +1512,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  const hkuInvestRules=render(updateRulesTpl,{...investFlag,'stat_data.世界.当前校区':'香港大学','stat_data.主角.钱包':{港币:100}});
  assert.match(hkuInvestRules,/主角\/投资\/指令[\s\S]*省略「价格」/);
  assert.doesNotMatch(hkuInvestRules,/"操作":"支付"/);
- assert.match(hkuInvestRules,/日常消费、入账、退款与兑换直接按已设币种 replace 结余[\s\S]*股票买卖由投资指令自动扣款入账，勿重复改钱包/);
+ assert.match(hkuInvestRules,/日常消费（含信用卡，立即扣现金）、入账、退款与兑换直接按已设币种 replace 结余[\s\S]*股票买卖由投资指令自动扣款入账，勿重复改钱包/);
  assert.doesNotMatch(render(updateRulesTpl,{...investFlag,'stat_data.世界.当前校区':'暨阳中学'}),/主角.投资/);
  const rulesOn=render(updateRulesTpl,{...enabled,'stat_data.世界.当前校区':'暨阳中学'});
  assert.doesNotMatch(rulesOff,/云清晏|谢昭宁|灵气复苏|主角\.修行|观澜|道侣|观风|执剑/);
@@ -1517,7 +1565,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.equal(plainParsed.剧情.灵气复苏,undefined);
  assert.equal(plainParsed.苏晚棠.当前境界,undefined);
  assert.equal(plainParsed.苏晚棠.灵根,undefined);
- const dlcSave={世界:{日期:'2020-10-18'},剧情:{灵气复苏:{已开启:true,开启日期:'2020-09-03',阶段:'旧值'}},主角:{修行:{境界:'筑基初期',灵气感应:35,功法与秘术:['太微引气篇']}},苏晚棠:{好感度:35,当前境界:'炼气二层',灵根:'先天沧溟水脉'},云清晏:{已入班:true,是否在场:true,好感度:22,关系阶段:'问道',当前境界:'炼气大圆满（轮回重修）'},谢昭宁:{是否在场:true,好感度:18,关系阶段:'观风',当前境界:'筑基中期'}};
+ const dlcSave={世界:{日期:'2020-10-18'},剧情:{灵气复苏:{已开启:true,开启日期:'2020-09-03',阶段:'旧值'}},主角:{修行:{境界:'筑基初期',灵气感应:35,功法与秘术:['太微引气篇']}},苏晚棠:{好感度:35,关系阶段:'熟悉',当前境界:'炼气二层',灵根:'先天沧溟水脉'},云清晏:{已入班:true,是否在场:true,好感度:22,关系阶段:'问道',当前境界:'炼气大圆满（轮回重修）'},谢昭宁:{是否在场:true,好感度:18,关系阶段:'试锋',当前境界:'筑基中期'}};
  const sealedSave=structuredClone(dlcSave);
  sealedSave.剧情.灵气复苏.已开启=false;
  const leaked=structuredClone(dlcSave);
@@ -1553,8 +1601,8 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  dlcSave.云清晏.好感度+=30;
  dlcSave.谢昭宁.好感度+=30;
  callbackBox.pace({stat_data:dlcSave},{stat_data:dlcPrior});
- assert.equal(dlcSave.云清晏.好感度,37);
- assert.equal(dlcSave.谢昭宁.好感度,33);
+ assert.equal(dlcSave.云清晏.好感度,32);
+ assert.equal(dlcSave.谢昭宁.好感度,28);
  const lateDlcSave={世界:{日期:'2021-10-08'},剧情:{灵气复苏:{已开启:true,开启日期:'2020-09-03',阶段:'旧值'}}};
  await callbackBox.write({variables:{stat_data:lateDlcSave}});
  assert.equal(lateDlcSave.剧情.灵气复苏.阶段,'百宗出山期');
@@ -1850,7 +1898,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  const saveAffection=()=>affectionForm.querySelector('button[type="submit"]').click();
  assert.equal(affectionForm.hidden,false);
  assert.equal(affectionToggle.checked,true);
- assert.equal(affectionLimit.value,'15');
+ assert.equal(affectionLimit.value,'10');
  affectionLimit.value='101';
  saveAffection();
  assert.equal(chatPreferences.A.jy_daily_affection_cap,undefined);
@@ -1860,7 +1908,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.equal(chatPreferences.A.unrelated,'preserved');
 
  callbackBox.getVariables = option=>mw.getVariables(option);
- let rapport={世界:{日期:'2020/09/01'},剧情:{当日好感增量:{日期:'2020-09-01',已用:{苏晚棠:4}}},苏晚棠:{好感度:4},温书语:{好感度:0}};
+ let rapport={世界:{日期:'2020/09/01'},剧情:{当日好感增量:{日期:'2020-09-01',已用:{苏晚棠:4}}},苏晚棠:{好感度:4,关系阶段:'熟悉'},温书语:{好感度:0}};
  const addRapport=(name, points)=>{
    const prior=structuredClone(rapport);
    rapport[name].好感度+=points;
@@ -1882,7 +1930,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  chatId='B';
  onChatChanged();
  assert.equal(affectionToggle.checked,true);
- assert.equal(affectionLimit.value,'15');
+ assert.equal(affectionLimit.value,'10');
  chatId='A';
  onChatChanged();
  assert.equal(affectionToggle.checked,false);
@@ -2443,15 +2491,15 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.equal(bookWrites,oldWrites);
  await beforeGeneration('normal',{},false);
  const activeRows=prefix=>mockBook.filter(e=>e.name.startsWith(prefix)&&e.enabled).length;
- assert.equal(activeRows('[港大]'),63);
+ assert.equal(activeRows('[港大]'),67);
  assert.equal(activeRows('[暨阳]'),0);
- assert.match(mp.querySelector('[data-role=campus-module-hint]').textContent,/63\/63/);
+ assert.match(mp.querySelector('[data-role=campus-module-hint]').textContent,/67\/67/);
  await beforeGeneration('normal',{},false);
  assert.equal(bookWrites,oldWrites+1);
  for (const e of mockBook) if (e.name.startsWith('[港大]')) e.enabled=false;
  mp.querySelector('[data-console-tab="dlc"]').click();
  await settle();
- assert.equal(activeRows('[港大]'),63);
+ assert.equal(activeRows('[港大]'),67);
  mockChats.B.stat_data.世界.当前校区='暨阳中学';
  await onChatChanged();
  assert.equal(activeRows('[港大]'),0);
@@ -2527,12 +2575,12 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
     assert.equal(hd.querySelector('[data-idcard-uid]').textContent,'3036240142');
     assert.equal(hd.querySelector('[data-idcard-class-label]').textContent,'院系');
     assert.equal(hd.querySelector('[data-idcard-stamp]').textContent,'注册有效');
-    assert.equal(hd.querySelectorAll('.jy-person:not([hidden])').length,8,'香港大学模式下应仅展示 8 位港大人物卡');
-    assert.equal(hd.querySelector('[data-people-all-btn]').textContent,'全部角色 (8)');
-    assert.equal(hd.querySelector('[data-quest-count]').textContent,'14');
+    assert.equal(hd.querySelectorAll('.jy-person:not([hidden])').length,9,'香港大学模式下应仅展示 9 位港大人物卡');
+    assert.equal(hd.querySelector('[data-people-all-btn]').textContent,'全部角色 (9)');
+    assert.equal(hd.querySelector('[data-quest-count]').textContent,'15');
     hd.querySelector('[data-tab-target="quests"]').click();
-    assert.equal(hd.querySelectorAll('[data-quest-list] .jy-quest-card').length,14);
-    assert.equal(hd.querySelectorAll('[data-quest-list] .jy-quest-card[data-quest-kind="night"]').length,6);
+    assert.equal(hd.querySelectorAll('[data-quest-list] .jy-quest-card').length,15);
+    assert.equal(hd.querySelectorAll('[data-quest-list] .jy-quest-card[data-quest-kind="night"]').length,7);
     hd.querySelector('[data-quest-filter="night"]').click();
     assert.equal(hd.querySelector('[data-quest-list]').dataset.questView,'night');
     assert.equal(hd.querySelector('[data-quest-filter="night"]').getAttribute('aria-pressed'),'true');
@@ -2556,7 +2604,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
     assert.match(read('正则/变量更新中美化.html'),/html\[data-jy-theme="dark"\] \.loading-details/);
     hd.querySelector('[data-action="open-constellation"]').click();
     assert.equal(hd.querySelector('.jy-constellation-modal').dataset.open,'true');
-    assert.equal(hd.querySelectorAll('[data-star-node]').length,8,'港大星盘应包含 8 位女主节点');
+    assert.equal(hd.querySelectorAll('[data-star-node]').length,9,'港大星盘应包含 9 位女主节点');
     hd.querySelector('[data-star-node="梁芷澄"]').dispatchEvent(new hw.MouseEvent('click',{bubbles:true}));
     assert.match(hd.querySelector('[data-constellation-detail]').textContent,/梁芷澄/);
     hd.querySelector('[data-action="close-constellation"]').click();

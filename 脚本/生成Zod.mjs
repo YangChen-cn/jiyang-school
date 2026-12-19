@@ -125,6 +125,7 @@ const out = [
   '    delete state?.凌知夏;',
   '    delete state?.云清晏?.已入班;',
   '    delete state?.剧情?.当日关系增量;',
+  '    delete state?.剧情?.关系确立;',
   '    delete state?.剧情?.重大情感申请;',
   '    delete state?.剧情?.已结算重大情感事件;',
   '    delete state?.剧情?.推进节奏;',

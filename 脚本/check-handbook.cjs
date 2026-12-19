@@ -26,7 +26,7 @@ async function run() {
    }
    d.querySelector('[data-action="close-album"]').click();
  }
- for(const [name,file] of [['伊丽莎白','elizabeth'],['陆舒然','lushuran']]){
+ for(const [name,file] of [['伊丽莎白','elizabeth'],['陆舒然','lushuran'],['黎思琪','laisiqi']]){
    w.dispatchEvent(new w.CustomEvent('jy-open-character-album',{detail:{name}}));
    const src=d.querySelector('[data-album-grid] img').src;
    assert.ok(src.endsWith('/albums/v1/hku/'+file+'.webp'));

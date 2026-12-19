@@ -3461,6 +3461,80 @@
           "prevent_outgoing": true,
           "delay_until": null
         }
+      },
+      "[港大]黎思琪_基础信息": {
+        "keywords": [
+          "黎思琪",
+          "Kelly",
+          "思琪",
+          "发利大厦",
+          "富士大厦",
+          "短租",
+          "透析"
+        ],
+        "abstract": "黎思琪（Kelly Lai）：20岁港大文学院二年级本地生，因家庭重病旧债误入发利大厦、至今隔两三个月短租富士/发利凑学费药费的割裂双面女主",
+        "contents": [
+          {
+            "file": "世界书/港大/角色/黎思琪/基础信息.yaml"
+          }
+        ],
+        "uid": 263,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "黎思琪",
+            "Kelly",
+            "思琪",
+            "发利大厦",
+            "富士大厦",
+            "短租",
+            "透析"
+          ],
+          "scan_depth": 4
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 42
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]黎思琪_性格调色盘": {
+        "keywords": [
+          "黎思琪",
+          "Kelly",
+          "思琪"
+        ],
+        "abstract": "黎思琪的动态五阶性格调色盘（戒备/松动/动心/恋人初期/归岸）",
+        "contents": [
+          {
+            "file": "世界书/港大/角色/黎思琪/性格调色盘.yaml"
+          }
+        ],
+        "uid": 264,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "黎思琪",
+            "Kelly",
+            "思琪"
+          ],
+          "scan_depth": 4
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 43
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
       }
     },
     "NPC": {
@@ -4277,6 +4351,39 @@
         "position": {
           "type": "after_character_definition",
           "order": 67
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]黎思琪_NSFW指导": {
+        "keywords": [
+          "黎思琪",
+          "Kelly",
+          "思琪"
+        ],
+        "abstract": "黎思琪的NSFW实战指导（好感≥55动心及以上且当前nsfw为true时激活）",
+        "contents": [
+          {
+            "file": "世界书/港大/角色/黎思琪/NSFW指导.yaml"
+          }
+        ],
+        "uid": 265,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "黎思琪",
+            "Kelly",
+            "思琪"
+          ],
+          "scan_depth": 3
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 118
         },
         "recursion": {
           "prevent_incoming": true,
@@ -5663,6 +5770,47 @@
           "prevent_outgoing": true,
           "delay_until": null
         }
+      },
+      "[港大]富士发利霓虹与上岸暗夜": {
+        "keywords": [
+          "黎思琪",
+          "Kelly",
+          "发利大厦",
+          "富士大厦",
+          "尖沙咀",
+          "铜锣湾",
+          "庙街",
+          "短租",
+          "上岸"
+        ],
+        "abstract": "港大夜色暗线：发利大厦与富士大厦撞破、张家俊扫楼暗线、药费逼账与剪卡上岸",
+        "uid": 266,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "黎思琪",
+            "Kelly",
+            "发利大厦",
+            "富士大厦",
+            "尖沙咀",
+            "铜锣湾",
+            "庙街",
+            "短租",
+            "上岸"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 128
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        },
+        "path": "世界书/港大/事件/富士发利霓虹与上岸暗夜.yaml"
       }
     },
     "MVU": {
