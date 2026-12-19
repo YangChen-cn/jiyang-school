@@ -799,26 +799,26 @@ function checkRelationshipPace(update) {
    fn(state);
    update({stat_data:state},{stat_data:prior});
  };
- // Positive gains are capped per character and date (10/day). Penalties don't refund the budget.
+ // Positive gains are capped per character and date (15/day). Penalties don't refund the budget.
  for(let i=0;i<10;i++) updateState(s=>{s.苏晚棠.好感度+=2;});
- assert.equal(state.苏晚棠.好感度,10);
+ assert.equal(state.苏晚棠.好感度,15);
  assert.equal(state.苏晚棠.关系阶段,'初识'); // 阶段解耦：不随好感度达标自动晋级（方案一）
  assert.equal(state.温书语.好感度,0);
 
  updateState(s=>{s.苏晚棠.好感度-=2;});
  updateState(s=>{s.世界.日期='2020/09/01'; s.苏晚棠.好感度+=5;});
- assert.equal(state.苏晚棠.好感度,8);
+ assert.equal(state.苏晚棠.好感度,13);
 
  // Trust stays independent. A new date restores only the new day's affection budget.
  updateState(s=>{s.沈若微.信任度+=35; s.沈若微.好感度+=30;});
  assert.equal(state.沈若微.信任度,35);
- assert.equal(state.沈若微.好感度,10);
+ assert.equal(state.沈若微.好感度,15);
  assert.equal(state.沈若微.关系阶段,'戒备'); // 阶段保持，直至剧情中明确突破
  updateState(s=>{s.世界.日期='2020-09-02';s.苏晚棠.好感度+=6;s.沈若微.好感度+=20;});
  updateState(s=>{s.世界.日期='';s.苏晚棠.好感度+=9;});
- assert.equal(state.苏晚棠.好感度,18);
+ assert.equal(state.苏晚棠.好感度,19);
  assert.equal(state.沈若微.好感度,19);
- assert.equal(schemaBox.schema.parse(state).剧情.当日好感增量.已用.苏晚棠,10);
+ assert.equal(schemaBox.schema.parse(state).剧情.当日好感增量.已用.苏晚棠,15);
  const currentSnapshot = ejs.render(read('世界书/变量/变量列表.txt'),{getvar:()=>state});
  assert.doesNotMatch(currentSnapshot,/当日好感增量/);
 
@@ -827,7 +827,7 @@ function checkRelationshipPace(update) {
  updateState(s=>{s.许念安={好感度:8};});
  const branchPoint=structuredClone(state);
  updateState(s=>{s.世界.日期='2020-09-01';s.许念安.好感度+=9;});
- assert.equal(state.许念安.好感度,10);
+ assert.equal(state.许念安.好感度,15);
  state=structuredClone(branchPoint);
  updateState(s=>{s.许念安.好感度+=1;});
  assert.equal(state.许念安.好感度,9);
@@ -1006,11 +1006,11 @@ function checkRelationshipPace(update) {
  assert.equal(state.苏晚棠.好感度,49);
  assert.equal(state.苏晚棠.关系阶段,'熟悉');
  for(const other of people.slice(1)) assert.equal(state[other].好感度,0);
- // 硬锁回归：严禁跳阶、未写 剧情.关系确立 拦截热恋/交付/归岸、每日涨幅上限 10。
+ // 硬锁回归：严禁跳阶、未写 剧情.关系确立 拦截热恋/交付/归岸、每日涨幅上限 15（叠加熟稔封顶 49）。
  state={世界:{日期:'2024/09/10'},剧情:{},伊丽莎白:{好感度:35,关系阶段:'熟稔'},黎思琪:{好感度:76,关系阶段:'动心'}};
  updateState(s=>{s.伊丽莎白.好感度=85;s.伊丽莎白.关系阶段='热恋';});
  assert.equal(state.伊丽莎白.关系阶段,'熟稔','熟稔禁止跳过暧昧直达热恋');
- assert.equal(state.伊丽莎白.好感度,45,'每日涨幅受限于 10');
+ assert.equal(state.伊丽莎白.好感度,49,'每日涨幅受限于 15，且未晋级暧昧封顶 49');
  updateState(s=>{s.世界.日期='2024/09/11';s.伊丽莎白.好感度=55;s.伊丽莎白.关系阶段='暧昧';});
  assert.equal(state.伊丽莎白.关系阶段,'暧昧');
  assert.equal(state.伊丽莎白.好感度,55);
@@ -1073,7 +1073,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  migrated.许念安.控制欲=160;
  callbackBox.pace({stat_data:migrated},{stat_data:legacy});
  callbackBox.write({variables:{stat_data:migrated}});
- assert.equal(migrated.许念安.好感度,10);
+ assert.equal(migrated.许念安.好感度,15);
  assert.equal(migrated.许念安.控制欲,100);
  assert.equal(legacy.许念安,undefined);
  const state={世界:{当前校区:'暨阳中学',日期:'2021/07/03'},校园:structuredClone(stored.stat_data.校园)};
@@ -1601,8 +1601,8 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  dlcSave.云清晏.好感度+=30;
  dlcSave.谢昭宁.好感度+=30;
  callbackBox.pace({stat_data:dlcSave},{stat_data:dlcPrior});
- assert.equal(dlcSave.云清晏.好感度,32);
- assert.equal(dlcSave.谢昭宁.好感度,28);
+ assert.equal(dlcSave.云清晏.好感度,37);
+ assert.equal(dlcSave.谢昭宁.好感度,33);
  const lateDlcSave={世界:{日期:'2021-10-08'},剧情:{灵气复苏:{已开启:true,开启日期:'2020-09-03',阶段:'旧值'}}};
  await callbackBox.write({variables:{stat_data:lateDlcSave}});
  assert.equal(lateDlcSave.剧情.灵气复苏.阶段,'百宗出山期');
@@ -1898,7 +1898,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  const saveAffection=()=>affectionForm.querySelector('button[type="submit"]').click();
  assert.equal(affectionForm.hidden,false);
  assert.equal(affectionToggle.checked,true);
- assert.equal(affectionLimit.value,'10');
+ assert.equal(affectionLimit.value,'15');
  affectionLimit.value='101';
  saveAffection();
  assert.equal(chatPreferences.A.jy_daily_affection_cap,undefined);
@@ -1930,7 +1930,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  chatId='B';
  onChatChanged();
  assert.equal(affectionToggle.checked,true);
- assert.equal(affectionLimit.value,'10');
+ assert.equal(affectionLimit.value,'15');
  chatId='A';
  onChatChanged();
  assert.equal(affectionToggle.checked,false);

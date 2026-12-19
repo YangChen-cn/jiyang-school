@@ -2470,7 +2470,7 @@ function openHkDesk(){
         <form data-panel="relationship" hidden>
           <fieldset class="jy-affection-settings" aria-label="每日好感上限">
             <label class="jy-affection-row"><span>启用每日好感上限</span><input type="checkbox" data-role="affection-enabled" checked></label>
-            <label class="jy-affection-row"><span>每名角色每日上限</span><input type="number" data-role="affection-limit" min="1" max="100" step="1" value="10" required></label>
+            <label class="jy-affection-row"><span>每名角色每日上限</span><input type="number" data-role="affection-limit" min="1" max="100" step="1" value="15" required></label>
             <div class="jy-dlc-meta">只作用于当前聊天，保存后从下次好感结算生效。</div>
             <button class="jy-affection-save" type="submit">保存</button>
           </fieldset>

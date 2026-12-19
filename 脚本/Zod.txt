@@ -882,7 +882,7 @@ const relationshipStageRules = {
   '黎思琪': { stages: ['戒备', '松动', '动心', '恋人初期', '归岸'], mins: [0, 25, 55, 80, 90] },
 };
 
-const defaultDailyAffectionLimit = 10;
+const defaultDailyAffectionLimit = 15;
 
 function normalizeRelationshipScore(value) {
   const score = Number(value);
