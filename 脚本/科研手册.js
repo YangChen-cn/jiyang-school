@@ -63,6 +63,7 @@ function openResearch(){
   let original=copy(live.stat.主角.科研||{}),book=researchStats(original),busy=false,page='mentors',school=0;
   const drafts=new Map();
   const css=`
+    ${publicationCSS}
     :host{display:block;font:15px/1.6 system-ui,sans-serif;padding:clamp(12px,3vw,26px);--deep:#145248}
     *{box-sizing:border-box}header,nav,footer{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
     header{justify-content:space-between}nav,footer{margin:12px 0}h2,h3,p{margin:6px 0}h2{font:600 24px/1.4 serif}
@@ -111,10 +112,13 @@ function openResearch(){
     const phd=book.博士进度;
     return `<div class="columns"><section><small>科研能力</small><h2>${book.科研能力} / 100</h2>
       <progress aria-label="科研能力" max="100" value="${book.科研能力}"></progress>
-      <h3>正式发表 · ${total} 篇</h3><p>SCI ${book.SCI}　顶会 ${book.顶会}　其他 ${book.其他论文}</p>
+      <h3>正式发表 · ${total} 篇</h3><small>其他论文 ${book.其他论文} 篇</small>${publicationIndex(book)}
       <h3>博士进度 · ${phd?phd+'%':'未入读'}</h3>
       ${phd?`<progress aria-label="博士进度" max="100" value="${phd}"></progress><p>${next?next[1]+'还差 '+(next[0]-phd)+' 点，距毕业 '+(100-phd)+' 点':'已获授博士学位'}</p>`:'<p>本科即可联系导师、参加研究和发表论文。正式入读博士后开启毕业进度。</p>'}
-      <details><summary>校准档案</summary><form>${['科研能力','博士进度','SCI','顶会','其他论文'].map(k=>`<label>${k}<input required type="number" name="${k}" value="${book[k]}" min="0" max="${k==='科研能力'||k==='博士进度'?100:Number.MAX_SAFE_INTEGER}"></label>`).join('')}<button type="submit">保存校准</button></form></details>
+      <details><summary>校准档案</summary><form>${['科研能力','博士进度','其他论文'].map(k=>`<label>${k}<input required type="number" name="${k}" value="${book[k]}" min="0" max="${k==='科研能力'||k==='博士进度'?100:Number.MAX_SAFE_INTEGER}"></label>`).join('')}
+        <small style="grid-column:1/-1">每篇一行，格式为「刊会名 年份｜论文完整标题」。补录旧作时同步减少待补录篇数。</small>
+        ${['SCI','顶会'].map(k=>`<label style="grid-column:1/-1">${k} 书目<textarea rows="4" name="${k}">${esc(book[k])}</textarea></label>`).join('')}
+        <button type="submit">保存校准</button></form></details>
     </section><aside><h3>申请与评定</h3><small>游戏条件，满足后可在剧情中申请。实际结果由评审决定。</small>
       ${targets.map(t=>`<article><b>${t.name}</b><small>能力 ${t.ability}${t.papers?' · 论文 '+t.papers+' 篇':''}${t.quality?'（含 SCI / 顶会 '+t.quality+' 篇）':''}${t.degree?' · 博士学位':''}</small>${t.missing.join('，')||'已满足申请条件'}</article>`).join('')}
     </aside></div>`;
@@ -138,6 +142,7 @@ function openResearch(){
     try{
       const next=copy(book);
       if(action==='calibrate'){
+        for(const area of get('form').querySelectorAll('textarea')) next[area.name]=paperList(area.value).text;
         for(const input of get('form').querySelectorAll('input')){
           if(!input.checkValidity()||!Number.isSafeInteger(input.valueAsNumber)) throw Error('请填写范围内的整数。');
           next[input.name]=input.valueAsNumber;

@@ -2296,15 +2296,57 @@ function openHkDesk(){
   if(view.stat.主角.投资?.已开启) run('refresh');
 }
 
-// 档案仅保存计数和进度。旧项目只提取可确认已发表的总数，未分类成果留给玩家校准。
+// 旧档仅有篇数，用一行保留评定权重，避免虚构书目。
+function paperList(value){
+  const text=Number.isSafeInteger(value)&&value>0?'旧档待补录 × '+value:typeof value==='string'?value:'';
+  const entries=new Map();
+  for(const line of text.split(/\r?\n/)){
+    const raw=line.trim();
+    if(!raw) continue;
+    const legacy=raw.match(/^旧档待补录 × (\d+)$/);
+    const [venue,...parts]=raw.split(/[｜|]/).map(x=>x.trim());
+    const title=parts.join('｜')||venue;
+    const weight=legacy?Number(legacy[1]):1;
+    const key=legacy?'':title.toLowerCase().replace(/\s+/g,' ');
+    entries.set(key,{title,venue:parts.length?venue:'',raw,weight:Number.isSafeInteger(weight)?weight:1});
+  }
+  const rows=[...entries.values()];
+  return {rows,text:rows.map(x=>x.raw).join('\n'),count:rows.reduce((n,x)=>n+x.weight,0)};
+}
+
+function publicationIndex(book){
+  const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  const groups=[['SCI','SCI 期刊','JOURNALS'],['顶会','顶级会议','PROCEEDINGS']];
+  return '<div class="jy-bib">'+groups.map(([key,label,en])=>{
+    const {rows,count}=paperList(book[key]);
+    if(!rows.length) return '';
+    return `<div class="jy-bib-head">${label} <span>${en}</span> · ${count} 篇</div>`+
+      rows.reverse().map(({title,venue},i)=>`<div class="jy-cite"><span>[${String(rows.length-i).padStart(2,'0')}]</span><div><b>${escape(title)}</b>${venue?`<cite>${escape(venue)}</cite>`:''}</div></div>`).join('');
+  }).join('')+'</div>';
+}
+const publicationCSS=`
+  .jy-bib{overflow-wrap:anywhere;line-height:1.5}
+  .jy-bib-head{margin-top:14px;border-top:3px double currentColor;padding:7px 0;color:var(--book,#145248);font:600 14px/1.6 system-ui,sans-serif}
+  .jy-bib-head span{font:11px Georgia,serif;letter-spacing:.12em;margin-left:5px}
+  .jy-cite{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid #8884}
+  .jy-cite>span{color:var(--book,#145248);font:13px/1.8 Georgia,serif}
+  .jy-cite b{display:block;font:600 16px/1.5 Georgia,"Songti SC",serif}
+  .jy-cite cite{display:block;margin-top:3px;font:italic 14px/1.5 Georgia,"Songti SC",serif;color:var(--book,#145248)}
+`;
+
+// 旧项目只提取可确认已发表的总数，未分类成果留给玩家校准。
 function researchStats(old={},patch={}){
   const count=(key,max=Number.MAX_SAFE_INTEGER,fallback=0)=>{
     const n=Number.isSafeInteger(patch[key])?patch[key]:old[key];
     return Number.isSafeInteger(n)?Math.min(max,Math.max(n,0)):fallback;
   };
+  const publications=key=>{
+    const prior=paperList(old[key]).text;
+    return typeof patch[key]==='string'?paperList(prior+'\n'+patch[key]).text:prior;
+  };
   const legacy=Object.values(old.项目||{}).filter(p=>p?.阶段==='已发表').length;
   return {已开启:old.已开启===true,科研能力:count('科研能力',100),博士进度:count('博士进度',100),
-    SCI:count('SCI'),顶会:count('顶会'),其他论文:count('其他论文',Number.MAX_SAFE_INTEGER,legacy)};
+    SCI:publications('SCI'),顶会:publications('顶会'),其他论文:count('其他论文',Number.MAX_SAFE_INTEGER,legacy)};
 }
 function settleResearch(state,before){
   if(!state?.主角) return;
@@ -2313,11 +2355,11 @@ function settleResearch(state,before){
   const active=old.已开启 && state.世界?.当前校区==='香港大学' && before.世界?.当前校区==='香港大学';
   const baseline=researchStats(old);
   const next=researchStats(old,active?state.主角.科研||{}:{});
-  for(const key of ['SCI','顶会','其他论文','博士进度','科研能力']) next[key]=Math.max(next[key],baseline[key]);
+  for(const key of ['其他论文','博士进度','科研能力']) next[key]=Math.max(next[key],baseline[key]);
   state.主角.科研=next;
 }
 function researchReview(s){
-  const core=s.SCI+s.顶会,total=core+s.其他论文;
+  const core=paperList(s.SCI).count+paperList(s.顶会).count,total=core+s.其他论文;
   const milestones=[[1,'正式入读'],[20,'通过开题'],[50,'通过中期评估'],[80,'完成学位论文'],[90,'通过送审'],[99,'通过答辩'],[100,'获授博士学位']];
   const next=milestones.find(([n])=>n>s.博士进度);
   const targets=[
@@ -2399,6 +2441,7 @@ function openResearch(){
   let original=copy(live.stat.主角.科研||{}),book=researchStats(original),busy=false,page='mentors',school=0;
   const drafts=new Map();
   const css=`
+    ${publicationCSS}
     :host{display:block;font:15px/1.6 system-ui,sans-serif;padding:clamp(12px,3vw,26px);--deep:#145248}
     *{box-sizing:border-box}header,nav,footer{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
     header{justify-content:space-between}nav,footer{margin:12px 0}h2,h3,p{margin:6px 0}h2{font:600 24px/1.4 serif}
@@ -2447,10 +2490,13 @@ function openResearch(){
     const phd=book.博士进度;
     return `<div class="columns"><section><small>科研能力</small><h2>${book.科研能力} / 100</h2>
       <progress aria-label="科研能力" max="100" value="${book.科研能力}"></progress>
-      <h3>正式发表 · ${total} 篇</h3><p>SCI ${book.SCI}　顶会 ${book.顶会}　其他 ${book.其他论文}</p>
+      <h3>正式发表 · ${total} 篇</h3><small>其他论文 ${book.其他论文} 篇</small>${publicationIndex(book)}
       <h3>博士进度 · ${phd?phd+'%':'未入读'}</h3>
       ${phd?`<progress aria-label="博士进度" max="100" value="${phd}"></progress><p>${next?next[1]+'还差 '+(next[0]-phd)+' 点，距毕业 '+(100-phd)+' 点':'已获授博士学位'}</p>`:'<p>本科即可联系导师、参加研究和发表论文。正式入读博士后开启毕业进度。</p>'}
-      <details><summary>校准档案</summary><form>${['科研能力','博士进度','SCI','顶会','其他论文'].map(k=>`<label>${k}<input required type="number" name="${k}" value="${book[k]}" min="0" max="${k==='科研能力'||k==='博士进度'?100:Number.MAX_SAFE_INTEGER}"></label>`).join('')}<button type="submit">保存校准</button></form></details>
+      <details><summary>校准档案</summary><form>${['科研能力','博士进度','其他论文'].map(k=>`<label>${k}<input required type="number" name="${k}" value="${book[k]}" min="0" max="${k==='科研能力'||k==='博士进度'?100:Number.MAX_SAFE_INTEGER}"></label>`).join('')}
+        <small style="grid-column:1/-1">每篇一行，格式为「刊会名 年份｜论文完整标题」。补录旧作时同步减少待补录篇数。</small>
+        ${['SCI','顶会'].map(k=>`<label style="grid-column:1/-1">${k} 书目<textarea rows="4" name="${k}">${esc(book[k])}</textarea></label>`).join('')}
+        <button type="submit">保存校准</button></form></details>
     </section><aside><h3>申请与评定</h3><small>游戏条件，满足后可在剧情中申请。实际结果由评审决定。</small>
       ${targets.map(t=>`<article><b>${t.name}</b><small>能力 ${t.ability}${t.papers?' · 论文 '+t.papers+' 篇':''}${t.quality?'（含 SCI / 顶会 '+t.quality+' 篇）':''}${t.degree?' · 博士学位':''}</small>${t.missing.join('，')||'已满足申请条件'}</article>`).join('')}
     </aside></div>`;
@@ -2474,6 +2520,7 @@ function openResearch(){
     try{
       const next=copy(book);
       if(action==='calibrate'){
+        for(const area of get('form').querySelectorAll('textarea')) next[area.name]=paperList(area.value).text;
         for(const input of get('form').querySelectorAll('input')){
           if(!input.checkValidity()||!Number.isSafeInteger(input.valueAsNumber)) throw Error('请填写范围内的整数。');
           next[input.name]=input.valueAsNumber;

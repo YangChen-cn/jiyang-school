@@ -3,6 +3,45 @@
   'use strict';
 
   const ENGINE_KEY = '__jyStatusEngineV1';
+  // BIB_BEGIN
+// 旧档仅有篇数，用一行保留评定权重，避免虚构书目。
+function paperList(value){
+  const text=Number.isSafeInteger(value)&&value>0?'旧档待补录 × '+value:typeof value==='string'?value:'';
+  const entries=new Map();
+  for(const line of text.split(/\r?\n/)){
+    const raw=line.trim();
+    if(!raw) continue;
+    const legacy=raw.match(/^旧档待补录 × (\d+)$/);
+    const [venue,...parts]=raw.split(/[｜|]/).map(x=>x.trim());
+    const title=parts.join('｜')||venue;
+    const weight=legacy?Number(legacy[1]):1;
+    const key=legacy?'':title.toLowerCase().replace(/\s+/g,' ');
+    entries.set(key,{title,venue:parts.length?venue:'',raw,weight:Number.isSafeInteger(weight)?weight:1});
+  }
+  const rows=[...entries.values()];
+  return {rows,text:rows.map(x=>x.raw).join('\n'),count:rows.reduce((n,x)=>n+x.weight,0)};
+}
+
+function publicationIndex(book){
+  const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  const groups=[['SCI','SCI 期刊','JOURNALS'],['顶会','顶级会议','PROCEEDINGS']];
+  return '<div class="jy-bib">'+groups.map(([key,label,en])=>{
+    const {rows,count}=paperList(book[key]);
+    if(!rows.length) return '';
+    return `<div class="jy-bib-head">${label} <span>${en}</span> · ${count} 篇</div>`+
+      rows.reverse().map(({title,venue},i)=>`<div class="jy-cite"><span>[${String(rows.length-i).padStart(2,'0')}]</span><div><b>${escape(title)}</b>${venue?`<cite>${escape(venue)}</cite>`:''}</div></div>`).join('');
+  }).join('')+'</div>';
+}
+const publicationCSS=`
+  .jy-bib{overflow-wrap:anywhere;line-height:1.5}
+  .jy-bib-head{margin-top:14px;border-top:3px double currentColor;padding:7px 0;color:var(--book,#145248);font:600 14px/1.6 system-ui,sans-serif}
+  .jy-bib-head span{font:11px Georgia,serif;letter-spacing:.12em;margin-left:5px}
+  .jy-cite{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid #8884}
+  .jy-cite>span{color:var(--book,#145248);font:13px/1.8 Georgia,serif}
+  .jy-cite b{display:block;font:600 16px/1.5 Georgia,"Songti SC",serif}
+  .jy-cite cite{display:block;margin-top:3px;font:italic 14px/1.5 Georgia,"Songti SC",serif;color:var(--book,#145248)}
+`;
+  // BIB_END
   // FX_BEGIN
 // 剧情固定汇率，以百分之一港元为一单位。顺序即补兑优先级。
 const HK_FX={港币:100,人民币:108,美元:780};
@@ -4226,6 +4265,7 @@ function returnRate(gain,basis){
       .book-prefs{font-size:13px;border-bottom:1px solid #8884}
       .book-prefs select{border:1px solid #8885;border-radius:6px}
       .book-prefs label{display:flex;align-items:center;gap:4px;min-height:40px}
+      ${publicationCSS}
       .book-growth{padding:14px 16px;line-height:2;font-size:15px;border-bottom:1px solid #8884}
       .book-now img{display:block;width:100%;aspect-ratio:2.5;object-fit:cover;border-radius:8px;margin-bottom:12px}
       .book-now strong{display:block;font:600 20px/1.6 "Songti SC",serif;margin-bottom:8px}
@@ -4321,8 +4361,9 @@ function returnRate(gain,basis){
     const totalAssets = formatTotalAssets(player);
     if(stat.世界?.当前校区==='香港大学' && player.科研?.已开启){
       const a=player.科研;
-      line('科研能力 '+(a.科研能力||0)+'/100　SCI '+(a.SCI||0)+' 篇 · 顶会 '+(a.顶会||0)+' 篇 · 其他 '+(a.其他论文||0)+' 篇');
+      line('科研能力 '+(a.科研能力||0)+'/100　其他论文 '+(a.其他论文||0)+' 篇');
       line(a.博士进度===100?'博士学位已授予':a.博士进度?'博士进度 '+a.博士进度+'% · 距毕业还差 '+(100-a.博士进度)+' 个百分点':'博士阶段未入读');
+      growth.insertAdjacentHTML('beforeend',publicationIndex(a));
     }
     if (totalAssets && (stat.世界?.当前校区==='香港大学' || player.投资)) {
       const a = player.投资;

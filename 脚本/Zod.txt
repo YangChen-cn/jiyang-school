@@ -33,12 +33,15 @@ const CampusPost = z.object({
   ...CampusInteractions.shape,
 });
 
+const PublicationList = z.union([z.string(),z.number().int().nonnegative()])
+  .transform(value => typeof value === 'string' ? value : value ? '旧档待补录 × '+value : '').prefault('');
+
 const ResearchFields = {
   已开启:z.boolean(),
   科研能力:z.number().int().min(0).max(100).prefault(0),
   博士进度:z.number().int().min(0).max(100).prefault(0),
-  SCI:z.number().int().nonnegative().prefault(0),
-  顶会:z.number().int().nonnegative().prefault(0),
+  SCI:PublicationList,
+  顶会:PublicationList,
   其他论文:z.number().int().nonnegative().prefault(0),
 };
 
@@ -395,15 +398,37 @@ export const Schema = z.object({
     })).prefault([]),
   }).prefault({}),
 }).prefault({});
-// 档案仅保存计数和进度。旧项目只提取可确认已发表的总数，未分类成果留给玩家校准。
+// 旧档仅有篇数，用一行保留评定权重，避免虚构书目。
+function paperList(value){
+  const text=Number.isSafeInteger(value)&&value>0?'旧档待补录 × '+value:typeof value==='string'?value:'';
+  const entries=new Map();
+  for(const line of text.split(/\r?\n/)){
+    const raw=line.trim();
+    if(!raw) continue;
+    const legacy=raw.match(/^旧档待补录 × (\d+)$/);
+    const [venue,...parts]=raw.split(/[｜|]/).map(x=>x.trim());
+    const title=parts.join('｜')||venue;
+    const weight=legacy?Number(legacy[1]):1;
+    const key=legacy?'':title.toLowerCase().replace(/\s+/g,' ');
+    entries.set(key,{title,venue:parts.length?venue:'',raw,weight:Number.isSafeInteger(weight)?weight:1});
+  }
+  const rows=[...entries.values()];
+  return {rows,text:rows.map(x=>x.raw).join('\n'),count:rows.reduce((n,x)=>n+x.weight,0)};
+}
+
+// 旧项目只提取可确认已发表的总数，未分类成果留给玩家校准。
 function researchStats(old={},patch={}){
   const count=(key,max=Number.MAX_SAFE_INTEGER,fallback=0)=>{
     const n=Number.isSafeInteger(patch[key])?patch[key]:old[key];
     return Number.isSafeInteger(n)?Math.min(max,Math.max(n,0)):fallback;
   };
+  const publications=key=>{
+    const prior=paperList(old[key]).text;
+    return typeof patch[key]==='string'?paperList(prior+'\n'+patch[key]).text:prior;
+  };
   const legacy=Object.values(old.项目||{}).filter(p=>p?.阶段==='已发表').length;
   return {已开启:old.已开启===true,科研能力:count('科研能力',100),博士进度:count('博士进度',100),
-    SCI:count('SCI'),顶会:count('顶会'),其他论文:count('其他论文',Number.MAX_SAFE_INTEGER,legacy)};
+    SCI:publications('SCI'),顶会:publications('顶会'),其他论文:count('其他论文',Number.MAX_SAFE_INTEGER,legacy)};
 }
 function settleResearch(state,before){
   if(!state?.主角) return;
@@ -412,11 +437,11 @@ function settleResearch(state,before){
   const active=old.已开启 && state.世界?.当前校区==='香港大学' && before.世界?.当前校区==='香港大学';
   const baseline=researchStats(old);
   const next=researchStats(old,active?state.主角.科研||{}:{});
-  for(const key of ['SCI','顶会','其他论文','博士进度','科研能力']) next[key]=Math.max(next[key],baseline[key]);
+  for(const key of ['其他论文','博士进度','科研能力']) next[key]=Math.max(next[key],baseline[key]);
   state.主角.科研=next;
 }
 function researchReview(s){
-  const core=s.SCI+s.顶会,total=core+s.其他论文;
+  const core=paperList(s.SCI).count+paperList(s.顶会).count,total=core+s.其他论文;
   const milestones=[[1,'正式入读'],[20,'通过开题'],[50,'通过中期评估'],[80,'完成学位论文'],[90,'通过送审'],[99,'通过答辩'],[100,'获授博士学位']];
   const next=milestones.find(([n])=>n>s.博士进度);
   const targets=[

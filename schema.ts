@@ -29,12 +29,15 @@ const CampusPost = z.object({
   ...CampusInteractions.shape,
 });
 
+const PublicationList = z.union([z.string(),z.number().int().nonnegative()])
+  .transform(value => typeof value === 'string' ? value : value ? '旧档待补录 × '+value : '').prefault('');
+
 const ResearchFields = {
   已开启:z.boolean(),
   科研能力:z.number().int().min(0).max(100).prefault(0),
   博士进度:z.number().int().min(0).max(100).prefault(0),
-  SCI:z.number().int().nonnegative().prefault(0),
-  顶会:z.number().int().nonnegative().prefault(0),
+  SCI:PublicationList,
+  顶会:PublicationList,
   其他论文:z.number().int().nonnegative().prefault(0),
 };
 

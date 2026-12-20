@@ -11,8 +11,9 @@ if(snapshot.主角?.科研){
   const {科研:book,...player}=snapshot.主角;
   snapshot.主角=player;
   if(_isHkuSnap && book.已开启){
-    const {科研能力=0,博士进度=0,SCI=0,顶会=0,其他论文=0}=book;
-    player.科研={科研能力,博士进度,SCI,顶会,其他论文};
+    const {科研能力=0,博士进度=0,SCI='',顶会='',其他论文=0}=book;
+    const papers=v=>typeof v==='string'?v:v?'旧档待补录 × '+v:'';
+    player.科研={科研能力,博士进度,SCI:papers(SCI),顶会:papers(顶会),其他论文};
   }
 }
 if(snapshot.主角?.投资){
