@@ -2220,6 +2220,37 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    const cross=await tape.hkHistory(host,'SCHD','2024-10-11',null,'analysis');
    assert.equal(cross.rows.at(-2)[1],84.9);
    assert.equal(cross.rows.at(-1)[1],28.54);
+   const oldSplit=structuredClone(schd.投资);
+   oldSplit.股息.SCHD拆股=true;
+   delete oldSplit.股息.拆并;
+   assert.equal(div.applySplits(oldSplit,'2024-10-15'),false);
+   const splitStore=new Map();
+   const splitHost={...host,localStorage:{getItem:k=>splitStore.get(k),setItem:(k,v)=>splitStore.set(k,v)},
+     fetch:async()=>({ok:true,json:()=>({query_execution_status:'Success',rows:[
+       {act_symbol:'NVDA',ex_date:'2024-06-10',to_factor:'10',for_factor:'1'},
+       {act_symbol:'NVDA',ex_date:'2021-07-20',to_factor:'4',for_factor:'1'},
+       {act_symbol:'SQQQ',ex_date:'2024-11-07',to_factor:'1',for_factor:'5'}]})})};
+   await tape.loadSplitCalendar(splitHost,['NVDA','SQQQ']);
+   const multi={钱包:{港币:0,人民币:0,美元:10000},投资:div.hkAccount()};
+   div.hkSettle(multi,[{操作:'买入',代码:'NVDA',股数:2,价格:400},{操作:'买入',代码:'SQQQ',股数:7,价格:10}],'2021-01-01');
+   assert.equal(div.applySplits(multi.投资,'2024-11-07',splitHost),true);
+   assert.equal(multi.投资.持仓.NVDA.股数,80);
+   assert.equal(multi.投资.持仓.NVDA.平均买入价,10);
+   assert.equal(multi.投资.持仓.SQQQ.股数,7);
+   assert.equal(div.applySplits(multi.投资,'2024-11-08',splitHost),true);
+   assert.equal(div.applySplits(multi.投资,'2024-11-08',splitHost),false);
+   assert.equal(multi.投资.持仓.SQQQ.股数,1.4);
+   assert.equal(multi.投资.持仓.SQQQ.平均买入价,50);
+   div.hkSettle(multi,[{操作:'卖出',代码:'SQQQ',股数:1.4,价格:50}],'2024-11-08');
+   assert.equal(multi.钱包.美元,9200);
+   assert.equal(multi.投资.已实现,0);
+   const manual={钱包:{港币:1000,人民币:0,美元:0},投资:div.hkAccount()};
+   div.hkSettle(manual,[{操作:'买入',代码:'00700',股数:3,价格:100}],'2024-01-01');
+   const action={k:'00700',row:['2024-02-02',1,2]};
+   assert.equal(div.applySplits(manual.投资,'2024-02-02',splitHost,action),true);
+   assert.equal(div.applySplits(manual.投资,'2024-02-02',splitHost,action),false);
+   assert.equal(manual.投资.持仓['00700'].股数,1.5);
+   assert.equal(manual.投资.持仓['00700'].平均买入价,200);
    const previous={报价日:'2024-09-04',现价:83.5};
    host.fetch=async url=>url.includes('stockanalysis.com')?
      {ok:true,json:()=>({data:[{t:'2024-09-12',c:90},{t:'2024-09-11',c:27.517},{t:'2024-09-04',c:27.833}]})}:

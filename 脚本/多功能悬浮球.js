@@ -1075,7 +1075,7 @@ function formatTotalAssets(player) {
   for(const [k,h] of Object.entries(player.投资?.持仓||{})){
     if(!h || !Number.isFinite(h.股数) || h.股数<=0) continue;
     const price=Number.isFinite(h.现价)?h.现价:(Number.isFinite(h.平均买入价)?h.平均买入价:(Number.isFinite(h.成本)?h.成本/h.股数:0));
-    const cents=Math.round(price*100)*h.股数;
+    const cents=Math.round(Math.round(price*100)*h.股数);
     if(/^\d/.test(k)) hkStock+=cents;
     else usStock+=cents;
   }
@@ -1179,32 +1179,56 @@ function hkAccount() {
 }
 function hkCurrency(k) { return /^\d/.test(k)?'港币':'美元'; }
 function hkEquivalent(k,cents) { return Math.round(cents*HK_FX[hkCurrency(k)]/100); }
-// Schwab 2024-09-25 公告。香港剧情从次日才使用 10 月 11 日美股收盘价。
-const SCHD_SPLIT='2024-10-11';
-function schdSplitDue(a,date){
-  const h=a.持仓.SCHD;
-  if(!h || a.股息?.SCHD拆股 || stockDay(date)<=SCHD_SPLIT) return false;
-  const history=a.股息?.持股?.SCHD||{};
-  const last=Object.keys(history).filter(d=>d<SCHD_SPLIT).sort().at(-1);
-  if(Object.entries(history).some(([d,n])=>d>=SCHD_SPLIT && !n)) return false;
-  return last?history[last]>0:!!h.报价日 && h.报价日<SCHD_SPLIT;
-}
-function splitSchd(a){
-  const h=a.持仓.SCHD;
-  const ledger=a.股息??={持股:{},到账:{}};
-  const history=ledger.持股.SCHD??={};
-  const last=Object.keys(history).filter(d=>d<SCHD_SPLIT).sort().at(-1);
-  const eligible=history[last]??h.股数;
-  const basis=Math.round(h.平均买入价*h.股数*100);
-  h.股数+=2*eligible;
-  h.平均买入价=basis/100/h.股数;
-  if(h.报价日<SCHD_SPLIT){
-    h.现价=Math.round(h.现价*100/3)/100;
-    // 等待首个拆股后收盘价，不能把折算价标成真实收盘价。
+// 公告日历与持仓分离。旧版内置的 SCHD 事件离线仍可用。
+const splitSeed={SCHD:[['2024-10-11',3,1]]};
+function splitEvents(k,host=globalThis,ledger){
+  const days=new Map();
+  let rows;
+  try{rows=JSON.parse(host.localStorage.getItem('jy:splits:1:'+k))?.rows;}catch{}
+  for(const [day,to,from] of [...(Array.isArray(rows)?rows:[]),...(splitSeed[k]||[])]){
+    if(day && stockDay(day)===day && [to,from].every(v=>Number.isFinite(v)&&v>0) && to!==from)
+      days.set(day,[day,to,from]);
   }
-  history[SCHD_SPLIT]??=eligible;
-  for(const d of Object.keys(history)) if(d>=SCHD_SPLIT) history[d]+=2*eligible;
-  ledger.SCHD拆股=true;
+  for(const [id,[to,from]] of Object.entries(ledger?.拆并||{})){
+    if(id.startsWith(k+'@')) days.set(id.split('@')[1],[id.split('@')[1],to,from]);
+  }
+  return [...days.values()].sort(([a],[b])=>a.localeCompare(b));
+}
+function applySplits(a,date,host=globalThis,manual=null){
+  const today=stockDay(date);
+  let changed=false;
+  for(const [k,h] of Object.entries(a.持仓)){
+    const events=manual?(manual.k===k?[manual.row]:[]):splitEvents(k,host);
+    for(const [day,to,from] of events){
+      const key=k+'@'+day;
+      if(!today || (hkCurrency(k)==='美元'?today<=day:today<day) ||
+        a.股息?.拆并?.[key] || (key==='SCHD@2024-10-11' && a.股息?.SCHD拆股)) continue;
+      const history=a.股息?.持股?.[k]||{};
+      const prior=Object.keys(history).filter(d=>d<day).sort().at(-1);
+      const qty=prior?history[prior]:(h.报价日 && h.报价日<day?h.股数:0);
+      if(!qty || Object.entries(history).some(([d,n])=>d>=day && !n)) continue;
+      const delta=qty*(to/from-1);
+      const adjust=n=>Number((n+delta).toFixed(10));
+      const after=adjust(h.股数);
+      if(!(after>0 && after<=Number.MAX_SAFE_INTEGER) || Object.entries(history).some(([d,n])=>d>=day&&adjust(n)<=0)) continue;
+      const basis=Math.round(h.平均买入价*h.股数*100);
+      h.股数=after;
+      h.平均买入价=basis/100/after;
+      if(h.报价日<day) h.现价=Math.max(.01,Math.round(h.现价*100*from/to)/100);
+      const ledger=a.股息??={持股:{},到账:{}};
+      ledger.持股[k]=history;
+      history[day]??=qty;
+      for(const d of Object.keys(history)) if(d>=day) history[d]=adjust(history[d]);
+      (ledger.拆并??={})[key]=[to,from];
+      changed=true;
+    }
+  }
+  return changed;
+}
+function latestSplit(a,k){
+  const days=Object.keys(a.股息?.拆并||{}).filter(key=>key.startsWith(k+'@')).map(key=>key.split('@')[1]);
+  if(k==='SCHD' && a.股息?.SCHD拆股) days.push('2024-10-11');
+  return days.sort().at(-1)||'';
 }
 function hkSettle(player, orders, date, feed=false) {
   const base=player.投资;
@@ -1229,7 +1253,7 @@ function hkSettle(player, orders, date, feed=false) {
     wallet[currency]=Math.floor(Math.abs(need)/HK_FX[currency])/100;
   }
   const a = normalizePortfolio(base);
-  if(schdSplitDue(a,date)) splitSchd(a);
+  applySplits(a,date);
   if (!a.已开启 || !Array.isArray(orders)) throw Error('请检查账户和指令格式');
   const cents = x => Math.round(x*100);
   for(const o of orders) {
@@ -1250,8 +1274,8 @@ function hkSettle(player, orders, date, feed=false) {
       p.报价日=(feed && o.行情日) || stockDay(date);
     }
     if(side==='报价') continue;
-    if(!['买入','卖出'].includes(side) || !Number.isSafeInteger(qty) || qty<1 || qty>10000000) throw Error('股数须为正整数');
-    const value=cents(price)*qty;
+    if(!['买入','卖出'].includes(side) || !(side==='卖出' && qty===p.股数) && (!Number.isSafeInteger(qty) || qty<1 || qty>10000000)) throw Error('股数须为正整数');
+    const value=Math.round(cents(price)*qty);
     if(!Number.isSafeInteger(value)) throw Error('成交额超出范围');
     const basis=cents(p.平均买入价*p.股数);
     let gain=0;
@@ -1275,7 +1299,7 @@ function hkSettle(player, orders, date, feed=false) {
   }
   let market=0, floating=0;
   for(const [k,p] of Object.entries(a.持仓)){
-    const value=cents(p.现价)*p.股数;
+    const value=Math.round(cents(p.现价)*p.股数);
     market+=hkEquivalent(k,value);
     floating+=hkEquivalent(k,value-cents(p.平均买入价*p.股数));
   }
@@ -1330,7 +1354,7 @@ function settleHkStory(state, before) {
   if(oldPending.length) state.主角.投资.待结算=oldPending;
   else delete state.主角.投资.待结算;
   if(active) trackShares(state.主角.投资,before.世界.日期);
-  if(active && schdSplitDue(state.主角.投资,state.世界.日期)){
+  if(active && applySplits(state.主角.投资,state.世界.日期)){
     hkSettle(state.主角,[],state.世界.日期);
   }
   if(!active || !orders?.length) return;
@@ -1375,7 +1399,34 @@ function hkCutoff(world,us,now=Date.now()){
   const last=day-(us ? 1 : /傍晚|夜晚|深夜|夜间/.test(world.时间段)?0:1)*86400000;
   return new Date(Math.min(last,cap)).toISOString().slice(0,10);
 }
-async function hkHistory(host,k,end,holding,mode='auto'){
+// 每日按代码批量缓存公开事件，不发送持仓或钱包。
+async function loadSplitCalendar(host,codes,force=false){
+  const keys=[...new Set(codes)].filter(k=>{
+    if(!k || stockCode(k)!==k || hkCurrency(k)!=='美元') return false;
+    try{if(!force && Date.now()-JSON.parse(host.localStorage.getItem('jy:splits:1:'+k))?.time<86400000) return false;}catch{}
+    return true;
+  });
+  const failed=[];
+  for(let i=0;i<keys.length;i+=16){
+    const group=keys.slice(i,i+16);
+    const q="SELECT act_symbol,ex_date,to_factor,for_factor FROM split WHERE act_symbol IN ('"+group.join("','")+"')";
+    const abort=new host.AbortController(),timer=host.setTimeout(()=>abort.abort(),6000);
+    try{
+      const res=await host.fetch('https://www.dolthub.com/api/v1alpha1/post-no-preference/stocks/master?q='+encodeURIComponent(q),
+        {signal:abort.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+      if(!res.ok) throw Error();
+      const data=await res.json();
+      if(data.query_execution_status!=='Success'||!Array.isArray(data.rows)) throw Error();
+      for(const k of group){
+        const rows=data.rows.filter(r=>r.act_symbol===k).map(r=>[r.ex_date,Number(r.to_factor),Number(r.for_factor)]);
+        host.localStorage.setItem('jy:splits:1:'+k,JSON.stringify({time:Date.now(),rows}));
+      }
+    }catch{failed.push(...group);}
+    finally{host.clearTimeout(timer);}
+  }
+  return failed;
+}
+async function hkHistory(host,k,end,holding,mode='auto',ledger){
   if(!k || stockCode(k)!==k) throw Error('无效代码');
   if(!stockDay(end) || stockDay(end)!==end) throw Error('无效行情日期');
   const metaKey='jy:stock:v2:'+k;
@@ -1386,14 +1437,15 @@ async function hkHistory(host,k,end,holding,mode='auto'){
   if(symbols.includes(meta.symbol)) symbols.sort((a,b)=>Number(b===meta.symbol)-Number(a===meta.symbol));
   let name=HK_DEFAULTS[k]?.[0]||String(meta.name||k).slice(0,60);
   const start=new Date(Date.parse(end)-43*86400000).toISOString().slice(0,10);
-  const key=(k==='SCHD'?'jy:prices:v3:':'jy:prices:v2:')+k;
+  const splits=splitEvents(k,host,ledger);
+  const key=(splits.length?'jy:prices:v4:':'jy:prices:v2:')+k;
   const byDay=new Map();
   function add(d,n) {
     if(/^\d{4}-\d\d-\d\d$/.test(d) && Number.isFinite(n) && n>=.01 && Number.isSafeInteger(Math.round(n*100)))
       byDay.set(d,Math.round(n*100)/100);
   }
   if(HK_DEFAULTS[k]) add('2024-08-30',HK_DEFAULTS[k][1]);
-  if(k!=='SCHD') for(const symbol of symbols){
+  if(!splits.length) for(const symbol of symbols){
     try { for(const [d,n] of JSON.parse(host.localStorage.getItem('jy:close:v1:'+symbol)||'[]')) add(d,n); } catch {}
   }
   try { for(const [d,n] of JSON.parse(host.localStorage.getItem(key)||'[]')) add(d,n); } catch {}
@@ -1473,7 +1525,7 @@ async function hkHistory(host,k,end,holding,mode='auto'){
         const anchor=data.find(r=>r?.t<=end && r.t===holding?.报价日 && r?.c>0 && holding?.现价>0)
           || data.find(r=>r?.t<=end && r.c>0 && byDay.has(r.t));
         let scale=1;
-        if(anchor && k!=='SCHD'){
+        if(anchor && !splits.length){
           const base=anchor.t===holding?.报价日?holding.现价:byDay.get(anchor.t);
           const ratio=base/anchor.c;
           if(Math.abs(ratio-1)>.02){
@@ -1481,7 +1533,7 @@ async function hkHistory(host,k,end,holding,mode='auto'){
             if(Math.abs(ratio/scale-1)>.001) throw Error('报价单位不匹配');
           }
         }
-        for(const r of data) if(r?.t>verified || !byDay.has(r?.t)) accept(r?.t,r?.c*(k==='SCHD' && r?.t<SCHD_SPLIT?3:scale));
+        for(const r of data) if(r?.t>verified || !byDay.has(r?.t)) accept(r?.t,r?.c*splits.reduce((v,[d,to,from])=>r.t<d?v*to/from:v,scale));
       }else if(feed==='east' && data?.code===k && data.market===116){
         for(const line of data.klines){
           const [d,,c]=line.split(',');
@@ -1501,7 +1553,7 @@ async function hkHistory(host,k,end,holding,mode='auto'){
   const recent=rows.filter(([d])=>d<=end).slice(-24);
   const last=recent.at(-1)?.[0];
   const online=!!verified && verified===last && Date.parse(end)-Date.parse(last)<=4*86400000;
-  const tradable=(last===expected || online) && !(k==='SCHD' && end>=SCHD_SPLIT && last<SCHD_SPLIT);
+  const tradable=(last===expected || online) && !splits.some(([d])=>last<d && d<=end);
   if(verified) try { host.localStorage.setItem(key,JSON.stringify(rows.slice(-360))); } catch {}
   if(!last || last!==verified) source=last?'本地记录':'无报价';
   return {online,name,rows:recent,tradable,source,errors};
@@ -1633,8 +1685,7 @@ function startClosingPrices(){
       getLastFloorId()===id && context()?.chat?.[id]?.swipe_id===swipe && !active(context()) &&
       !doc.querySelector('#mes_stop')?.offsetWidth;
     const projected=normalizePortfolio(a);
-    const split=schdSplitDue(projected,s.世界.日期);
-    if(split) splitSchd(projected);
+
     const positions=projected.持仓;
     const pendingOrders=Array.isArray(a.待结算)?a.待结算:[];
     const pendingNeed=new Set();
@@ -1662,13 +1713,16 @@ function startClosingPrices(){
     }
     const incomeKey=[chat,'div',stockDay(s.世界.日期),JSON.stringify(a.股息?.持股),Object.keys(a.股息?.到账||{}).length].join('|');
     const initialize=!a.股息 && Object.keys(positions).length>0;
-    const checkIncome=split || initialize || (Object.keys(a.股息?.持股||{}).length && (force || !(checked.get(incomeKey)>Date.now())));
+    const checkIncome=initialize || (Object.keys(a.股息?.持股||{}).length && (force || !(checked.get(incomeKey)>Date.now())));
     if(!checkIncome && !tasks.length && !pendingOrders.length) return '没有待更新的持仓';
     if(!checkIncome && !tasks.length && pendingNeed.size) return '待联网获取行情后结算';
     pending=true;
     try{
+      await loadSplitCalendar(appWindow,Object.keys(positions).concat([...pendingNeed]),force);
+      if(!current()) return '存档已变化，取消更新';
+      const split=applySplits(projected,s.世界.日期,appWindow);
       const quoteOrders=[], checks=[], fetched=new Map(),prices=new Map();
-      const plan=checkIncome?await dividendPlan(appWindow,projected,s.世界.日期,force):{due:[],errors:[]};
+      const plan=checkIncome||split?await dividendPlan(appWindow,projected,s.世界.日期,force):{due:[],errors:[]};
       if(checkIncome) checks.push([incomeKey,Date.now()+(plan.errors.length?300000:3600000)]);
       if(plan.due.length && a.股息?.再投){
         for(const {k} of plan.due){
@@ -1681,9 +1735,9 @@ function startClosingPrices(){
       for(let i=0;i<tasks.length;i+=4){
         if(!current()) return '存档已变化，取消更新';
         await Promise.all(tasks.slice(i,i+4).map(async({k,end,key,h,forPending})=>{
-          const {rows,name,online,tradable}=await hkHistory(appWindow,k,end,h);
+          const {rows,name,online,tradable}=await hkHistory(appWindow,k,end,h,'auto',projected.股息);
           const row=rows.at(-1);
-          const last=k==='SCHD' && projected.股息?.SCHD拆股 && row?.[0]<SCHD_SPLIT?null:row;
+          const last=row?.[0]<latestSplit(projected,k)?null:row;
           if(!online) offline.push(k+' '+(last?.[0]||h?.报价日||'无报价'));
           if(tradable && last && last[0]>=(h?.报价日||'')) prices.set(k,last);
           fetched.set(k,{last:tradable?last:null,name});
@@ -1718,7 +1772,7 @@ function startClosingPrices(){
           const state=vars.stat_data;
           if(!current() || stamp(state)!==signature) throw Error('持仓或楼层已变化');
           const player=JSON.parse(JSON.stringify(state.主角));
-          if(split) hkSettle(player,[],state.世界.日期);
+          if(split){ player.投资=projected; hkSettle(player,[],state.世界.日期); }
           let pendingNotice='';
           if(filledPending.length){
             try{
@@ -1922,8 +1976,9 @@ function openHkDesk(){
   }
   async function refresh(keys=stocks,forceIncome=false){
     const a=normalizePortfolio(view.stat.主角.投资);
-    const split=schdSplitDue(a,view.stat.世界.日期);
-    if(split) splitSchd(a);
+    const failed=await loadSplitCalendar(appWindow,[...keys,...Object.keys(a.持仓)],forceIncome);
+    check();
+    const split=applySplits(a,view.stat.世界.日期,appWindow);
     const orders=[],prices=new Map();
     const incomeRequest=dividendPlan(appWindow,a,view.stat.世界.日期,forceIncome);
     let online=0;
@@ -1932,7 +1987,7 @@ function openHkDesk(){
       check();
       get('output').textContent='正在拉取行情 · '+i+' / '+keys.length;
       result.push(...await Promise.all(keys.slice(i,i+4).map(k=>
-        hkHistory(appWindow,k,hkCutoff(view.stat.世界,hkCurrency(k)==='美元'),a.持仓[k],modes[hkCurrency(k)]))));
+        hkHistory(appWindow,k,hkCutoff(view.stat.世界,hkCurrency(k)==='美元'),a.持仓[k],modes[hkCurrency(k)],a.股息))));
     }
     check();
     income=await incomeRequest;
@@ -1949,7 +2004,7 @@ function openHkDesk(){
       series[k]=rows;
       if(ok) online++;
       quotes.delete(k);
-      if(!latest || (k==='SCHD' && a.股息?.SCHD拆股 && latest[0]<SCHD_SPLIT)) return;
+      if(!latest || latest[0]<latestSplit(a,k)) return;
       quotes.set(k,{name,tradable,day:latest[0],price:latest[1]});
       const h=a.持仓[k];
       if(tradable && latest[0]>=(h?.报价日||'')) prices.set(k,latest);
@@ -1960,7 +2015,7 @@ function openHkDesk(){
     const canSettlePending=pendingOrders.length>0 && pendingOrders.every(o=>!['买入','卖出'].includes(o?.操作) || o?.价格!=null || quotes.get(stockCode(o.代码))?.tradable);
     if(split || orders.length || canSettlePending || income.due.length || (!a.股息 && Object.keys(a.持仓).length)) await write(p=>{
       const lastNotice=p.投资.提示;
-      if(split) hkSettle(p,[],view.stat.世界.日期);
+      if(split){p.投资=a;hkSettle(p,[],view.stat.世界.日期);}
       let pendingNotice='';
       if(canSettlePending){
         const filled=pendingOrders.map(o=>{
@@ -1994,7 +2049,7 @@ function openHkDesk(){
       trackShares(p.投资,view.stat.世界.日期);
       applyDividends(p,income,view.stat.世界.日期,prices);
     });
-    report=new Date().toLocaleTimeString('zh-CN')+' · 联网核实 '+online+' / '+keys.length+(online<keys.length?' · 其余保留原记录':'');
+    report=new Date().toLocaleTimeString('zh-CN')+' · 联网核实 '+online+' / '+keys.length+(online<keys.length?' · 其余保留原记录':'')+(failed.some(k=>a.持仓[k])?' · 拆并股日历使用本地记录':'');
   }
   function chart(points){
     if(points.length<2) return '<p>暂无连续记录</p>';
@@ -2005,7 +2060,7 @@ function openHkDesk(){
   function render(){
     const p=view.stat.主角,a=p.投资,w=p.钱包||{};
     const head=style+`<main><header><div><small>香港大学　/　投资 DLC　 ·　${esc(view.stat.世界.日期)}</small><h2>港美股交易室</h2></div><button data-do="close">关闭</button></header>`;
-    const foot=`<footer>${rate}<br>${fxHelp}<br>剧情交易 · 手动选源仅本次打开有效，后台收市自动换源。按整股撮合，未计交易费。已处理 SCHD 2024 年 1 拆 3。</footer>`;
+    const foot=`<footer>${rate}<br>${fxHelp}<br>剧情交易 · 手动选源仅本次打开有效，后台收市自动换源。按整股撮合，未计交易费。美股自动查拆并股，港股可手动补录。</footer>`;
     if(!a?.已开启){
       ui.innerHTML=head+`<article style="margin-top:16px"><h3>${a?'恢复投资':'确认角色现金余额'}</h3>
         <p>使用当前存档的钱包。已有余额保留，未设币种可填入起始现金。开启后向腾讯、Stock Analysis、DoltHub 或东方财富查询代码和日期对应的历史收盘价，买股本币不足时自动按汇率补兑。</p>
@@ -2074,9 +2129,16 @@ function openHkDesk(){
       <section><h2>${selected?esc(watchName(selected))+' · '+selected:'请选择股票'}</h2><b>${cur} ${price?money(price):'—'}</b></section>
       <small>${rows.length?'历史收盘 · '+esc(rows[0][0])+' 至 '+esc(rows.at(-1)[0]):'暂无历史曲线'}</small>
       ${chart(rows.map(r=>r[1]))}
+      ${pos?`<details data-splits><summary style="cursor:pointer;padding:10px 0">拆并股记录与补录 · ${selected}</summary>
+      ${Object.entries(ledger.拆并||{}).filter(([id])=>id.startsWith(selected+'@')).map(([id,[to,from]])=>`<small>${esc(id.split('@')[1])} · ${from} 股 → ${to} 股</small>`).join('')}
+      <small>仅补录持有期间尚未处理的事件。按生效日顺序填写，股数和均价将立即调整。</small>
+      <label>生效日<input data-ex type="date" max="${hkCutoff(view.stat.世界,cur==='美元')}"></label>
+      <div class="pair"><label>原股数<input data-from type="number" min="1" value="1"></label><label>新股数<input data-to-shares type="number" min="1"></label></div>
+      <button data-do="split">确认补录</button><small data-split-error role="alert"></small></details>`:''}
       <label>交易股数 · 可卖 ${pos?.股数||0} 股<input data-qty type="number" min="1" step="1" value="${qty}"></label>
       <small data-cost></small>
-      <div class="pair" style="margin-top:10px"><button class="primary" data-do="buy" ${price?'':'disabled'}>买入</button><button data-do="sell" ${pos&&price?'':'disabled'}>卖出</button></div></article>
+      <div class="pair" style="margin-top:10px"><button class="primary" data-do="buy" ${price?'':'disabled'}>买入</button><button data-do="sell" ${pos&&price?'':'disabled'}>卖出</button></div>
+      ${pos && !Number.isInteger(pos.股数)?'<button data-do="liquidate">含零股全部卖出</button>':''}</article>
       <article><h3>持仓与收益 · HKD</h3><section style="flex-wrap:wrap"><span>浮动 ${pnl(a.浮盈,basis.open)}</span><span>已实现 ${pnl(a.已实现,basis.closed)}</span></section>
       <small>累计收益含浮动、已实现盈亏和税后股息。收益率以累计买入金额为基数。</small>
       ${basis.incomplete?'<small>旧档卖出成本不全，累计与已实现收益率暂缺。分股只列可核实的卖出记录。</small>':''}
@@ -2098,6 +2160,7 @@ function openHkDesk(){
   }
   function trade(side){
     const q=quote(selected);
+    if((q.day||'')<latestSplit(view.stat.主角.投资,selected)) throw Error('请先更新拆并股后的行情');
     if(!quotes.get(selected)?.tradable && q.day && Date.parse(hkCutoff(view.stat.世界,hkCurrency(selected)==='美元'))-Date.parse(q.day)>4*86400000) throw Error('报价停在 '+q.day+'，请先更新行情');
     return [{操作:side,代码:selected,名称:quote(selected).name,股数:qty,价格:quote(selected).price,行情日:quote(selected).day}];
   }
@@ -2177,8 +2240,22 @@ function openHkDesk(){
         });
         report='股息设置已保存';
       }
+      else if(action==='split'){
+        const day=get('[data-ex]').value,to=get('[data-to-shares]').valueAsNumber,from=get('[data-from]').valueAsNumber;
+        const latest=hkCutoff(view.stat.世界,hkCurrency(selected)==='美元');
+        if(!day || day>latest || ![to,from].every(n=>Number.isSafeInteger(n)&&n>=1&&n<=100000) || to===from)
+          throw Error('请核对生效日和新旧股数');
+        await write(p=>{
+          if(day<=latestSplit(p.投资,selected) || !applySplits(p.投资,view.stat.世界.日期,appWindow,{k:selected,row:[day,to,from]}))
+            throw Error('已处理该日期，或缺少生效日前的持股记录');
+          hkSettle(p,[],view.stat.世界.日期);
+        });
+        quotes.delete(selected);
+        report=selected+' 已补录 '+from+' 股换 '+to+' 股';
+      }
       else if(action==='pause') await write(p=>{p.投资.已开启=false;});
       else {
+        if(action==='liquidate') qty=view.stat.主角.投资.持仓[selected].股数;
         const side=action==='buy'?'买入':'卖出';
         await write(p=>hkSettle(p,trade(side),view.stat.世界.日期,true));
         report=side+' '+selected+' × '+qty+' 股已记账';
@@ -2187,7 +2264,7 @@ function openHkDesk(){
         render();
         if(action==='income') get('[data-income]').open=true;
       }
-    }catch(e){out.textContent=e.message;}
+    }catch(e){out.textContent=e.message;if(action==='split' && get('[data-split-error]')) get('[data-split-error]').textContent=e.message;}
     finally{busy=false;feeds.forEach(f=>f.disabled=false);ui.querySelectorAll('input').forEach(i=>i.readOnly=false);}
   }
   ui.addEventListener('click',e=>{

@@ -16,7 +16,7 @@ function formatTotalAssets(player) {
   for(const [k,h] of Object.entries(player.投资?.持仓||{})){
     if(!h || !Number.isFinite(h.股数) || h.股数<=0) continue;
     const price=Number.isFinite(h.现价)?h.现价:(Number.isFinite(h.平均买入价)?h.平均买入价:(Number.isFinite(h.成本)?h.成本/h.股数:0));
-    const cents=Math.round(price*100)*h.股数;
+    const cents=Math.round(Math.round(price*100)*h.股数);
     if(/^\d/.test(k)) hkStock+=cents;
     else usStock+=cents;
   }

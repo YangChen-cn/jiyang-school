@@ -54,32 +54,56 @@ function hkAccount() {
 }
 function hkCurrency(k) { return /^\d/.test(k)?'港币':'美元'; }
 function hkEquivalent(k,cents) { return Math.round(cents*HK_FX[hkCurrency(k)]/100); }
-// Schwab 2024-09-25 公告。香港剧情从次日才使用 10 月 11 日美股收盘价。
-const SCHD_SPLIT='2024-10-11';
-function schdSplitDue(a,date){
-  const h=a.持仓.SCHD;
-  if(!h || a.股息?.SCHD拆股 || stockDay(date)<=SCHD_SPLIT) return false;
-  const history=a.股息?.持股?.SCHD||{};
-  const last=Object.keys(history).filter(d=>d<SCHD_SPLIT).sort().at(-1);
-  if(Object.entries(history).some(([d,n])=>d>=SCHD_SPLIT && !n)) return false;
-  return last?history[last]>0:!!h.报价日 && h.报价日<SCHD_SPLIT;
-}
-function splitSchd(a){
-  const h=a.持仓.SCHD;
-  const ledger=a.股息??={持股:{},到账:{}};
-  const history=ledger.持股.SCHD??={};
-  const last=Object.keys(history).filter(d=>d<SCHD_SPLIT).sort().at(-1);
-  const eligible=history[last]??h.股数;
-  const basis=Math.round(h.平均买入价*h.股数*100);
-  h.股数+=2*eligible;
-  h.平均买入价=basis/100/h.股数;
-  if(h.报价日<SCHD_SPLIT){
-    h.现价=Math.round(h.现价*100/3)/100;
-    // 等待首个拆股后收盘价，不能把折算价标成真实收盘价。
+// 公告日历与持仓分离。旧版内置的 SCHD 事件离线仍可用。
+const splitSeed={SCHD:[['2024-10-11',3,1]]};
+function splitEvents(k,host=globalThis,ledger){
+  const days=new Map();
+  let rows;
+  try{rows=JSON.parse(host.localStorage.getItem('jy:splits:1:'+k))?.rows;}catch{}
+  for(const [day,to,from] of [...(Array.isArray(rows)?rows:[]),...(splitSeed[k]||[])]){
+    if(day && stockDay(day)===day && [to,from].every(v=>Number.isFinite(v)&&v>0) && to!==from)
+      days.set(day,[day,to,from]);
   }
-  history[SCHD_SPLIT]??=eligible;
-  for(const d of Object.keys(history)) if(d>=SCHD_SPLIT) history[d]+=2*eligible;
-  ledger.SCHD拆股=true;
+  for(const [id,[to,from]] of Object.entries(ledger?.拆并||{})){
+    if(id.startsWith(k+'@')) days.set(id.split('@')[1],[id.split('@')[1],to,from]);
+  }
+  return [...days.values()].sort(([a],[b])=>a.localeCompare(b));
+}
+function applySplits(a,date,host=globalThis,manual=null){
+  const today=stockDay(date);
+  let changed=false;
+  for(const [k,h] of Object.entries(a.持仓)){
+    const events=manual?(manual.k===k?[manual.row]:[]):splitEvents(k,host);
+    for(const [day,to,from] of events){
+      const key=k+'@'+day;
+      if(!today || (hkCurrency(k)==='美元'?today<=day:today<day) ||
+        a.股息?.拆并?.[key] || (key==='SCHD@2024-10-11' && a.股息?.SCHD拆股)) continue;
+      const history=a.股息?.持股?.[k]||{};
+      const prior=Object.keys(history).filter(d=>d<day).sort().at(-1);
+      const qty=prior?history[prior]:(h.报价日 && h.报价日<day?h.股数:0);
+      if(!qty || Object.entries(history).some(([d,n])=>d>=day && !n)) continue;
+      const delta=qty*(to/from-1);
+      const adjust=n=>Number((n+delta).toFixed(10));
+      const after=adjust(h.股数);
+      if(!(after>0 && after<=Number.MAX_SAFE_INTEGER) || Object.entries(history).some(([d,n])=>d>=day&&adjust(n)<=0)) continue;
+      const basis=Math.round(h.平均买入价*h.股数*100);
+      h.股数=after;
+      h.平均买入价=basis/100/after;
+      if(h.报价日<day) h.现价=Math.max(.01,Math.round(h.现价*100*from/to)/100);
+      const ledger=a.股息??={持股:{},到账:{}};
+      ledger.持股[k]=history;
+      history[day]??=qty;
+      for(const d of Object.keys(history)) if(d>=day) history[d]=adjust(history[d]);
+      (ledger.拆并??={})[key]=[to,from];
+      changed=true;
+    }
+  }
+  return changed;
+}
+function latestSplit(a,k){
+  const days=Object.keys(a.股息?.拆并||{}).filter(key=>key.startsWith(k+'@')).map(key=>key.split('@')[1]);
+  if(k==='SCHD' && a.股息?.SCHD拆股) days.push('2024-10-11');
+  return days.sort().at(-1)||'';
 }
 function hkSettle(player, orders, date, feed=false) {
   const base=player.投资;
@@ -104,7 +128,7 @@ function hkSettle(player, orders, date, feed=false) {
     wallet[currency]=Math.floor(Math.abs(need)/HK_FX[currency])/100;
   }
   const a = normalizePortfolio(base);
-  if(schdSplitDue(a,date)) splitSchd(a);
+  applySplits(a,date);
   if (!a.已开启 || !Array.isArray(orders)) throw Error('请检查账户和指令格式');
   const cents = x => Math.round(x*100);
   for(const o of orders) {
@@ -125,8 +149,8 @@ function hkSettle(player, orders, date, feed=false) {
       p.报价日=(feed && o.行情日) || stockDay(date);
     }
     if(side==='报价') continue;
-    if(!['买入','卖出'].includes(side) || !Number.isSafeInteger(qty) || qty<1 || qty>10000000) throw Error('股数须为正整数');
-    const value=cents(price)*qty;
+    if(!['买入','卖出'].includes(side) || !(side==='卖出' && qty===p.股数) && (!Number.isSafeInteger(qty) || qty<1 || qty>10000000)) throw Error('股数须为正整数');
+    const value=Math.round(cents(price)*qty);
     if(!Number.isSafeInteger(value)) throw Error('成交额超出范围');
     const basis=cents(p.平均买入价*p.股数);
     let gain=0;
@@ -150,7 +174,7 @@ function hkSettle(player, orders, date, feed=false) {
   }
   let market=0, floating=0;
   for(const [k,p] of Object.entries(a.持仓)){
-    const value=cents(p.现价)*p.股数;
+    const value=Math.round(cents(p.现价)*p.股数);
     market+=hkEquivalent(k,value);
     floating+=hkEquivalent(k,value-cents(p.平均买入价*p.股数));
   }
@@ -205,7 +229,7 @@ function settleHkStory(state, before) {
   if(oldPending.length) state.主角.投资.待结算=oldPending;
   else delete state.主角.投资.待结算;
   if(active) trackShares(state.主角.投资,before.世界.日期);
-  if(active && schdSplitDue(state.主角.投资,state.世界.日期)){
+  if(active && applySplits(state.主角.投资,state.世界.日期)){
     hkSettle(state.主角,[],state.世界.日期);
   }
   if(!active || !orders?.length) return;
