@@ -4320,8 +4320,9 @@ function returnRate(gain,basis){
     }
     const totalAssets = formatTotalAssets(player);
     if(stat.世界?.当前校区==='香港大学' && player.科研?.已开启){
-      const papers=Object.values(player.科研.项目||{});
-      line('科研　'+papers.length+' 项 · 在审 '+papers.filter(p=>p.阶段==='在审').length+' · 返修 '+papers.filter(p=>p.阶段==='返修中').length+' · 已发表 '+papers.filter(p=>p.阶段==='已发表').length);
+      const a=player.科研;
+      line('科研能力 '+(a.科研能力||0)+'/100　SCI '+(a.SCI||0)+' 篇 · 顶会 '+(a.顶会||0)+' 篇 · 其他 '+(a.其他论文||0)+' 篇');
+      line(a.博士进度===100?'博士学位已授予':a.博士进度?'博士进度 '+a.博士进度+'% · 距毕业还差 '+(100-a.博士进度)+' 个百分点':'博士阶段未入读');
     }
     if (totalAssets && (stat.世界?.当前校区==='香港大学' || player.投资)) {
       const a = player.投资;

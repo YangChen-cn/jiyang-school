@@ -30,15 +30,20 @@ const CampusPost = z.object({
 });
 
 const ResearchFields = {
-  已开启:z.boolean(),提示:z.string().optional(),
-  项目:z.record(z.string(),z.object({
-    题目:z.string(),阶段:z.enum(['选题','研究中','初稿','在审','返修中','拒稿','已录用','已发表']),
-    团队:z.string(),署名:z.string(),刊会:z.string(),返修轮次:z.number().int().nonnegative(),发表日:z.string().optional(),
-    历程:z.array(z.object({日期:z.string(),操作:z.string(),记录:z.string(),刊会:z.string()}))
-  })),
-  指令:z.array(z.object({操作:z.string(),编号:z.string().optional(),题目:z.string().optional(),团队:z.string().optional(),
-    署名:z.string().optional(),刊会:z.string().optional(),记录:z.string().optional()}))
+  已开启:z.boolean(),
+  科研能力:z.number().int().min(0).max(100).prefault(0),
+  博士进度:z.number().int().min(0).max(100).prefault(0),
+  SCI:z.number().int().nonnegative().prefault(0),
+  顶会:z.number().int().nonnegative().prefault(0),
+  其他论文:z.number().int().nonnegative().prefault(0),
 };
+
+const migrateResearch = z.unknown().transform(value => {
+  if (!value || typeof value !== 'object' || !('项目' in value) || '其他论文' in value) return value;
+  const published = Object.values(value.项目 || {}).filter(item =>
+    item && typeof item === 'object' && '阶段' in item && item.阶段 === '已发表');
+  return {...value, 其他论文:published.length};
+});
 
 const InvestmentOrder = z.object({操作:z.string(),名称:z.string().optional(),币种:z.string().optional(),金额:z.number().optional(),代码:z.string().optional(),股数:z.number().optional(),价格:z.number().optional()});
 
@@ -373,7 +378,7 @@ export const Schema = z.object({
     外貌: z.string().prefault(''),
     性格: z.string().prefault(''),
     技能: z.record(z.string(), z.enum(['初步','熟练','大成','大师'])).optional(),
-    科研: z.object(ResearchFields).optional(),
+    科研: z.preprocess(value => migrateResearch.parse(value), z.object(ResearchFields)).optional(),
     投资: z.object(InvestmentFields).optional(),
     钱包: z.object({人民币: z.number().nonnegative().optional(), 港币: z.number().nonnegative().optional(), 美元: z.number().nonnegative().optional()}).optional(),
     总资产: z.string().optional(),

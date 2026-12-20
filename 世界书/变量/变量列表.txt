@@ -11,10 +11,8 @@ if(snapshot.主角?.科研){
   const {科研:book,...player}=snapshot.主角;
   snapshot.主角=player;
   if(_isHkuSnap && book.已开启){
-    player.科研=Object.fromEntries(Object.entries(book.项目||{}).map(([id,p])=>{
-      const {历程,...info}=p;
-      return [id,p.阶段==='已发表'?{题目:p.题目,刊会:p.刊会,署名:p.署名,发表日:p.发表日}:{...info,最近:历程?.at(-1)}];
-    }));
+    const {科研能力=0,博士进度=0,SCI=0,顶会=0,其他论文=0}=book;
+    player.科研={科研能力,博士进度,SCI,顶会,其他论文};
   }
 }
 if(snapshot.主角?.投资){

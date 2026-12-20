@@ -1,58 +1,37 @@
-// 正文与手册共用同一套项目状态转换。历史按项目保存，提示词只取最新进展。
-function researchActions(stage){
-  return ({
-    选题:{开题:'研究中'},研究中:{完成初稿:'初稿'},初稿:{投稿:'在审',补研究:'研究中'},
-    在审:{返修:'返修中',拒稿:'拒稿',录用:'已录用',撤稿:'初稿'},
-    返修中:{交回修订稿:'在审',撤稿:'初稿'},拒稿:{改稿:'初稿',补研究:'研究中'},
-    已录用:{发表:'已发表'},已发表:{}
-  })[stage]||{};
-}
-function researchStep(book,order,date){
-  const clean=(v,n=120)=>typeof v==='string'?v.trim().slice(0,n):'';
-  const action=clean(order?.操作),title=clean(order?.题目),note=clean(order?.记录,300);
-  const venue=clean(order?.刊会),team=clean(order?.团队),credit=clean(order?.署名);
-  const projects=book.项目;
-  let id=clean(order?.编号),p=projects[id];
-  if(action==='立项'){
-    if(!title) throw Error('请填写课题题目');
-    if(Object.values(projects).some(x=>x.题目===title)) throw Error('已有同名课题');
-    id='P'+(1+Math.max(0,...Object.keys(projects).map(k=>Number(k.slice(1))||0)));
-    p=projects[id]={题目:title,阶段:'选题',团队:'',署名:'',刊会:'',返修轮次:0,历程:[]};
-  }else{
-    if(!/^P\d+$/.test(id)||!p) throw Error('请选择已有项目');
-    const options=researchActions(p.阶段);
-    if(action!=='记录' && !Object.hasOwn(options,action)) throw Error(id+' 当前阶段无法执行「'+action+'」');
-    if(action==='投稿' && !venue) throw Error('请填写投稿期刊或会议');
-    if(!note && ['开题','完成初稿','返修','拒稿','交回修订稿','录用','发表','撤稿'].includes(action)) throw Error('请填写本次进展或通知摘要');
-    if(action==='记录' && !(note||title||team||credit)) throw Error('请填写进展或项目资料');
-    if(title && Object.values(projects).some(x=>x!==p && x.题目===title)) throw Error('已有同名课题');
-    if(title) p.题目=title;
-    if(action==='投稿'){p.刊会=venue;p.返修轮次=0;}
-    if(action==='返修') p.返修轮次++;
-    if(action==='发表') p.发表日=date;
-    if(action!=='记录') p.阶段=options[action];
-  }
-  if(team) p.团队=team;
-  if(credit) p.署名=credit;
-  const entry={日期:date,操作:action,记录:note,刊会:p.刊会};
-  const last=p.历程.at(-1);
-  if(!last || last.日期!==date || last.操作!==action || last.记录!==note) p.历程.push(entry);
-  delete book.提示;
-  return id;
+// 档案仅保存计数和进度。旧项目只提取可确认已发表的总数，未分类成果留给玩家校准。
+function researchStats(old={},patch={}){
+  const count=(key,max=Number.MAX_SAFE_INTEGER,fallback=0)=>{
+    const n=Number.isSafeInteger(patch[key])?patch[key]:old[key];
+    return Number.isSafeInteger(n)?Math.min(max,Math.max(n,0)):fallback;
+  };
+  const legacy=Object.values(old.项目||{}).filter(p=>p?.阶段==='已发表').length;
+  return {已开启:old.已开启===true,科研能力:count('科研能力',100),博士进度:count('博士进度',100),
+    SCI:count('SCI'),顶会:count('顶会'),其他论文:count('其他论文',Number.MAX_SAFE_INTEGER,legacy)};
 }
 function settleResearch(state,before){
   if(!state?.主角) return;
   const old=before?.主角?.科研;
   if(!old){delete state.主角.科研;return;}
-  const orders=state.主角.科研?.指令;
-  const book=JSON.parse(JSON.stringify(old));
-  book.指令=[];
-  state.主角.科研=book;
-  if(!book.已开启 || state.世界?.当前校区!=='香港大学'||before.世界?.当前校区!=='香港大学'||!Array.isArray(orders)) return;
-  const errors=[];
-  for(const order of orders){
-    try{ researchStep(book,order,state.世界.日期); }
-    catch(e){errors.push(e.message);}
-  }
-  if(errors.length) book.提示=errors.join(' · ');
+  const active=old.已开启 && state.世界?.当前校区==='香港大学' && before.世界?.当前校区==='香港大学';
+  const baseline=researchStats(old);
+  const next=researchStats(old,active?state.主角.科研||{}:{});
+  for(const key of ['SCI','顶会','其他论文','博士进度','科研能力']) next[key]=Math.max(next[key],baseline[key]);
+  state.主角.科研=next;
+}
+function researchReview(s){
+  const core=s.SCI+s.顶会,total=core+s.其他论文;
+  const milestones=[[1,'正式入读'],[20,'通过开题'],[50,'通过中期评估'],[80,'完成学位论文'],[90,'通过送审'],[99,'通过答辩'],[100,'获授博士学位']];
+  const next=milestones.find(([n])=>n>s.博士进度);
+  const targets=[
+    ['参与研究助理遴选',15,0,0],['独立研究项目申请',35,1,0],['博士奖学金评选',50,2,1],
+    ['博士后申请',65,3,2,true],['助理教授应聘',75,5,3,true],['副教授评审',85,9,5,true],['教授评审',95,15,8,true]
+  ].map(([name,ability,papers,quality,degree])=>{
+    const missing=[];
+    if(ability>s.科研能力) missing.push('能力差 '+(ability-s.科研能力)+' 点');
+    if(papers>total) missing.push('总论文差 '+(papers-total)+' 篇');
+    if(quality>core) missing.push('其中 SCI 或顶会需再发 '+(quality-core)+' 篇');
+    if(degree && s.博士进度<100) missing.push('需博士学位');
+    return {name,ability,papers,quality,degree,missing};
+  });
+  return {total,core,next,targets};
 }

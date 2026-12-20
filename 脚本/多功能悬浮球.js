@@ -2296,63 +2296,42 @@ function openHkDesk(){
   if(view.stat.主角.投资?.已开启) run('refresh');
 }
 
-// 正文与手册共用同一套项目状态转换。历史按项目保存，提示词只取最新进展。
-function researchActions(stage){
-  return ({
-    选题:{开题:'研究中'},研究中:{完成初稿:'初稿'},初稿:{投稿:'在审',补研究:'研究中'},
-    在审:{返修:'返修中',拒稿:'拒稿',录用:'已录用',撤稿:'初稿'},
-    返修中:{交回修订稿:'在审',撤稿:'初稿'},拒稿:{改稿:'初稿',补研究:'研究中'},
-    已录用:{发表:'已发表'},已发表:{}
-  })[stage]||{};
-}
-function researchStep(book,order,date){
-  const clean=(v,n=120)=>typeof v==='string'?v.trim().slice(0,n):'';
-  const action=clean(order?.操作),title=clean(order?.题目),note=clean(order?.记录,300);
-  const venue=clean(order?.刊会),team=clean(order?.团队),credit=clean(order?.署名);
-  const projects=book.项目;
-  let id=clean(order?.编号),p=projects[id];
-  if(action==='立项'){
-    if(!title) throw Error('请填写课题题目');
-    if(Object.values(projects).some(x=>x.题目===title)) throw Error('已有同名课题');
-    id='P'+(1+Math.max(0,...Object.keys(projects).map(k=>Number(k.slice(1))||0)));
-    p=projects[id]={题目:title,阶段:'选题',团队:'',署名:'',刊会:'',返修轮次:0,历程:[]};
-  }else{
-    if(!/^P\d+$/.test(id)||!p) throw Error('请选择已有项目');
-    const options=researchActions(p.阶段);
-    if(action!=='记录' && !Object.hasOwn(options,action)) throw Error(id+' 当前阶段无法执行「'+action+'」');
-    if(action==='投稿' && !venue) throw Error('请填写投稿期刊或会议');
-    if(!note && ['开题','完成初稿','返修','拒稿','交回修订稿','录用','发表','撤稿'].includes(action)) throw Error('请填写本次进展或通知摘要');
-    if(action==='记录' && !(note||title||team||credit)) throw Error('请填写进展或项目资料');
-    if(title && Object.values(projects).some(x=>x!==p && x.题目===title)) throw Error('已有同名课题');
-    if(title) p.题目=title;
-    if(action==='投稿'){p.刊会=venue;p.返修轮次=0;}
-    if(action==='返修') p.返修轮次++;
-    if(action==='发表') p.发表日=date;
-    if(action!=='记录') p.阶段=options[action];
-  }
-  if(team) p.团队=team;
-  if(credit) p.署名=credit;
-  const entry={日期:date,操作:action,记录:note,刊会:p.刊会};
-  const last=p.历程.at(-1);
-  if(!last || last.日期!==date || last.操作!==action || last.记录!==note) p.历程.push(entry);
-  delete book.提示;
-  return id;
+// 档案仅保存计数和进度。旧项目只提取可确认已发表的总数，未分类成果留给玩家校准。
+function researchStats(old={},patch={}){
+  const count=(key,max=Number.MAX_SAFE_INTEGER,fallback=0)=>{
+    const n=Number.isSafeInteger(patch[key])?patch[key]:old[key];
+    return Number.isSafeInteger(n)?Math.min(max,Math.max(n,0)):fallback;
+  };
+  const legacy=Object.values(old.项目||{}).filter(p=>p?.阶段==='已发表').length;
+  return {已开启:old.已开启===true,科研能力:count('科研能力',100),博士进度:count('博士进度',100),
+    SCI:count('SCI'),顶会:count('顶会'),其他论文:count('其他论文',Number.MAX_SAFE_INTEGER,legacy)};
 }
 function settleResearch(state,before){
   if(!state?.主角) return;
   const old=before?.主角?.科研;
   if(!old){delete state.主角.科研;return;}
-  const orders=state.主角.科研?.指令;
-  const book=JSON.parse(JSON.stringify(old));
-  book.指令=[];
-  state.主角.科研=book;
-  if(!book.已开启 || state.世界?.当前校区!=='香港大学'||before.世界?.当前校区!=='香港大学'||!Array.isArray(orders)) return;
-  const errors=[];
-  for(const order of orders){
-    try{ researchStep(book,order,state.世界.日期); }
-    catch(e){errors.push(e.message);}
-  }
-  if(errors.length) book.提示=errors.join(' · ');
+  const active=old.已开启 && state.世界?.当前校区==='香港大学' && before.世界?.当前校区==='香港大学';
+  const baseline=researchStats(old);
+  const next=researchStats(old,active?state.主角.科研||{}:{});
+  for(const key of ['SCI','顶会','其他论文','博士进度','科研能力']) next[key]=Math.max(next[key],baseline[key]);
+  state.主角.科研=next;
+}
+function researchReview(s){
+  const core=s.SCI+s.顶会,total=core+s.其他论文;
+  const milestones=[[1,'正式入读'],[20,'通过开题'],[50,'通过中期评估'],[80,'完成学位论文'],[90,'通过送审'],[99,'通过答辩'],[100,'获授博士学位']];
+  const next=milestones.find(([n])=>n>s.博士进度);
+  const targets=[
+    ['参与研究助理遴选',15,0,0],['独立研究项目申请',35,1,0],['博士奖学金评选',50,2,1],
+    ['博士后申请',65,3,2,true],['助理教授应聘',75,5,3,true],['副教授评审',85,9,5,true],['教授评审',95,15,8,true]
+  ].map(([name,ability,papers,quality,degree])=>{
+    const missing=[];
+    if(ability>s.科研能力) missing.push('能力差 '+(ability-s.科研能力)+' 点');
+    if(papers>total) missing.push('总论文差 '+(papers-total)+' 篇');
+    if(quality>core) missing.push('其中 SCI 或顶会需再发 '+(quality-core)+' 篇');
+    if(degree && s.博士进度<100) missing.push('需博士学位');
+    return {name,ability,papers,quality,degree,missing};
+  });
+  return {total,core,next,targets};
 }
 
 let researchDesk;
@@ -2373,82 +2352,170 @@ function openResearch(){
   const get=s=>ui.querySelector(s),copy=x=>JSON.parse(JSON.stringify(x));
   const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
   const swipe=ctx().chat?.[live.floorId]?.swipe_id,date=live.stat.世界.日期;
-  const snapshot=()=>({已开启:false,项目:{},指令:[]});
-  let book=copy(live.stat.主角.科研||snapshot()),selected=Object.keys(book.项目)[0]||'',busy=false;
-  const hints={选题:'把研究问题、材料来源和验证办法写进开题记录。',研究中:'记录一条证据或反例，整理方法、结果和局限后再完成初稿。',初稿:'核对作者顺序、投稿范围与匿名要求，收到回执后登记投稿。',在审:'等待编辑决定。可以记录回信、补充材料或撤稿。',返修中:'逐条回应审稿意见，标出修订位置与仍有争议的地方。',拒稿:'保留评审意见，改写定位后转投，或返回研究阶段补证据。',已录用:'核对校样与署名。正式上线后登记发表，可在记录中附 DOI。',已发表:'成果已归档。可继续登记交流、读者反馈或勘误。'};
-  const style=`<style>
-  *{box-sizing:border-box}main{font:14px/1.65 system-ui,sans-serif;overflow-wrap:anywhere}header,section,footer{display:flex;gap:12px;align-items:center;justify-content:space-between}
-  header{background:#123e38;color:#fff;padding:20px 24px;border-bottom:4px solid #c59856}header small{color:#e4d4ab;letter-spacing:2px}
-  h2,h3,p{margin:0}h2{font:600 26px/1.6 "Songti SC",serif}h3{font-size:17px}small,time{font-size:12px;color:#516761}
-  button,input,textarea,select{min-height:44px;border-radius:7px;border:1px solid #c5d1c9;background:#fff;color:#193c36;padding:8px 12px;font:inherit}
-  button{cursor:pointer;font-weight:600}button:hover,button[aria-pressed=true]{background:#dcebe2;border-color:#387569}.primary{background:#155c50;color:white}.primary:hover{background:#10433c}
-  input,textarea,select,label{display:block;width:100%;min-width:0}label{margin:9px 0;font-size:13px}textarea{resize:vertical;min-height:82px}
-  .body{padding:20px 24px}.layout{display:grid;grid-template-columns:minmax(170px,29%) minmax(0,1fr);gap:22px;margin-top:18px}
-  nav button{width:100%;text-align:left;margin-bottom:7px;overflow-wrap:anywhere}nav small{display:block}article{min-width:0}
-  .guide{padding:12px 15px;border-left:3px solid #b68c4d;background:#ede9db;margin:12px 0}section>*{flex:1}footer{margin-top:16px;flex-wrap:wrap}
-  ol{list-style:none;padding:0}li{border-top:1px solid #d5dbd4;padding:10px 0;white-space:pre-wrap}output{display:block;color:#993b29}summary{cursor:pointer;padding:9px 0}
-  @media(max-width:620px){.body,header{padding:14px}.layout{grid-template-columns:1fr;gap:10px}nav{display:flex;overflow:auto;gap:6px}nav button{min-width:125px}section{display:block}}
-  </style>`;
-  function draw(){
-    const projects=Object.entries(book.项目),p=book.项目[selected];
-    const count=stage=>projects.filter(([,v])=>v.阶段===stage).length;
-    let body=`<h3>从一个问题开始</h3><p class="guide">课后找导师聊选题，加入暑研，或把一篇课程论文继续做下去。正文和这里共用当前楼层的科研档案。</p><p>选题与开题 → 研究与初稿 → 投稿与外审 → 录用与发表</p>
-      <footer><small>暂停保留全部项目，重新开启可续写。</small><button class="primary" data-run="enable">${projects.length?'继续科研':'开启科研'}</button></footer>`;
-    if(book.已开启) body=`
-      <b>${projects.length} 个项目　·　在审 ${count('在审')}　返修 ${count('返修中')}　录用待刊 ${count('已录用')}　已发表 ${count('已发表')}</b>
-      <div class="layout"><nav><button data-id="" aria-pressed="${!p}">＋ 新建课题</button>
-      ${projects.map(([id,v])=>`<button data-id="${esc(id)}" aria-pressed="${id===selected}"><small>${esc(id)} · ${esc(v.阶段)}</small>${esc(v.题目)}</button>`).join('')}</nav>
-      <article><h3>${p?esc(p.题目):'新建课题'}</h3>
-      ${p?`<small>${esc(p.阶段)} · ${esc(p.刊会||'未投稿')} · 返修 ${p.返修轮次} 轮</small>`:''}
-      <p class="guide">${p?hints[p.阶段]:'可以从课程里没解开的一个疑问起步。题目暂定，团队和署名可留空。'}</p>
-      <form><details ${p?'':'open'}><summary>课题资料 · ${esc(p?.署名||'署名待定')}</summary>
-      <label>题目<input name="题目" maxlength="120" value="${esc(p?.题目)}" placeholder="例如：坡道、升降机与西营盘的步行选择"></label>
-      <section><label>导师与合作者<input name="团队" maxlength="120" value="${esc(p?.团队)}"></label><label>署名与分工<input name="署名" maxlength="120" value="${esc(p?.署名)}"></label></section></details>
-      <label>登记进展<select name="操作">${(p?['记录',...Object.keys(researchActions(p.阶段))]:['立项']).map(k=>`<option>${k}</option>`).join('')}</select></label>
-      <div data-target hidden><label>期刊或会议<input name="刊会" maxlength="120"></label></div>
-      <label>研究日志 · ${esc(date)}<textarea name="记录" maxlength="300" placeholder="写下本次进展、评审原意或下一步问题"></textarea></label>
-      <button class="primary" type="submit">${p?'保存进展':'立项'}</button></form>
-      ${p?`<h3 style="margin-top:20px">项目历程</h3><ol>${[...p.历程].reverse().map(r=>`<li><time>${esc(r.日期)}　</time><b>${esc(r.操作)}</b>　${esc(r.刊会)}<p>${esc(r.记录)}</p></li>`).join('')}</ol>`:''}</article></div>
-      <footer><small>只登记已经发生的进展。手册不会发送消息或推进日期。</small><button data-run="pause">暂停科研</button></footer>`;
-    ui.innerHTML=style+`<main><header><div><small>香港大学　/　${esc(date)}</small><h2>科研手册</h2></div><button data-close>关闭</button></header><div class="body"><output role="status">${esc(book.提示)}</output>${body}</div></main>`;
+  const schools=[
+    {name:'电子电气工程 · EEE',url:'https://gradsch.hku.hk/sites/default/files/content/2_news_and_events/srp2026/potential_mentors/SRP26_Potential_Mentors_Engineering_260114.pdf',rows:[
+      ['Cheng Chen','医疗 AI、医学图像分析、医疗多模态大模型与智能体'],
+      ['Wallace Choy','光电材料与器件、太阳能电池、LED、光电探测'],
+      ['Hongyang Du','大语言模型、AI 基础设施、计算机与通信网络'],
+      ['Edmund Yin Mun Lam','计算成像、图像分析'],
+      ['Xihui Liu','计算机视觉、深度学习、生成式与多模态 AI'],
+      ['Edith Cheuk Han Ngai','边缘智能、大模型及 AI 应用、智慧健康'],
+      ['Evan Yifan Peng','计算成像与显示、计算机图形学、VR/AR/MR'],
+      ['Yi Wang','电力与能源系统'],
+      ['Chao Xiang','硅光子、半导体激光器、光子集成电路'],
+      ['Yanchao Yang','具身智能、机器人、深度学习'],
+      ['Yuhao Zhang','电力电子、半导体器件'],
+      ['Xiaojuan Qi','多模态大模型、世界模型、以数据为中心的 AI、具身智能、智能体系统']
+    ]},
+    {name:'计算与数据科学 · CDS',url:'https://gradsch.hku.hk/sites/default/files/content/2_news_and_events/srp2026/potential_mentors/SRP26_Potential_Mentors_SCDS_260203.pdf',rows:[
+      ['Lequan Yu','医疗 AI、多模态学习、医学大模型与智能体'],
+      ['Bruno Oliveira','计算机科学基础'],
+      ['Chao Huang','大语言模型与智能体'],
+      ['Zhiyi Huang','理论计算机科学、算法博弈论、学习理论'],
+      ['Kai Han','计算机视觉、机器学习、空间智能、世界模型、开放世界学习'],
+      ['Hengshuang Zhao','计算机视觉、多模态与空间智能、生成式与具身 AI'],
+      ['Yiming Qiu','计算机系统与网络'],
+      ['Zhenqin Wu','计算生物学、空间组学'],
+      ['Chenshu Wu','物联网、泛在计算、智能感知、AI 系统'],
+      ['Qi Zhao','量子计算与量子信息'],
+      ['Liangqiong Qu','医疗 AI、可信 AI、扩散与基础模型'],
+      ['Alfred W.F. Chong','精算、量化风险管理、金融数学、风险分担与资源配置'],
+      ['Jin-Hong Du','统计学、因果推断、统计基因组学'],
+      ['Guodong Li','高维统计、时间序列分析'],
+      ['Tim Boonen','精算学、保险经济学、风险分担'],
+      ['Michael Boyuan Zhu','量化风险管理、精算与保险经济'],
+      ['Yu Gu','生存分析、半参数模型、统计机器学习'],
+      ['Dora Y Zhang','统计遗传学、生物统计与生物医学研究'],
+      ['Yi Chen','网络安全'],
+      ['Ka Ho Chow','可信与负责任 AI、网络安全、区块链'],
+      ['Heming Cui','AI 系统、区块链系统'],
+      ['Ruibang Luo','生物信息学、计算生物学'],
+      ['Chuan Wu','分布式机器学习系统'],
+      ['Tao Yu','大语言模型、智能体、自然语言处理'],
+      ['Michael Minyi Zhang','贝叶斯方法与机器学习'],
+      ['Ping Luo','生成式 AI 与具身智能']
+    ]}
+  ];
+  let original=copy(live.stat.主角.科研||{}),book=researchStats(original),busy=false,page='mentors',school=0;
+  const drafts=new Map();
+  const css=`
+    :host{display:block;font:15px/1.6 system-ui,sans-serif;padding:clamp(12px,3vw,26px);--deep:#145248}
+    *{box-sizing:border-box}header,nav,footer{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    header{justify-content:space-between}nav,footer{margin:12px 0}h2,h3,p{margin:6px 0}h2{font:600 24px/1.4 serif}
+    button,input,textarea,select{font:inherit;color:inherit;border:1px solid #cedad4;background:white;border-radius:9px;padding:9px 12px;min-height:44px}
+    button,summary,select{cursor:pointer}button:hover{border-color:var(--deep)}
+    button[aria-pressed=true],.primary{color:white;background:var(--deep)}
+    .columns{display:grid;grid-template-columns:2fr 3fr;gap:16px}section,aside,details{background:#fffdf8;border:1px solid #dedfd8;border-radius:12px;padding:14px;min-width:0}
+    small,a{display:block;color:#48675f;font-size:13px}a{margin-top:8px}
+    textarea,input,progress,select{width:100%;accent-color:var(--deep)}textarea{resize:vertical;margin:8px 0}
+    [data-list]{overflow:auto;max-height:38dvh;margin-top:8px}
+    [data-id]{display:block;width:100%;text-align:left;margin:4px 0}
+    [aria-pressed=true] small{color:#ebfcf5}output{color:#993818}
+    article{padding:10px 0;border-top:1px solid #d9e2df}details{margin-top:12px}
+    form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+    @media(max-width:620px){.columns{grid-template-columns:1fr}[data-list]{max-height:23dvh}nav button{flex:1}}
+  `;
+  function directory(){
+    const group=schools[school];
+    return `<div class="columns"><section>
+      <select aria-label="院系">${schools.map((x,i)=>`<option value="${i}" ${i===school?'selected':''}>${x.name} · ${x.rows.length} 位</option>`).join('')}</select>
+      <input type="search" aria-label="搜索导师" placeholder="姓名或方向，如 计算成像">
+      <div data-list></div><a href="${group.url}" target="_blank" rel="noopener noreferrer">港大 2026 暑研名单 ↗</a>
+      <small>方向为中文摘要。名单不代表剧情年份的任职或招生情况。</small>
+    </section><aside></aside></div>`;
   }
+  function selectMentor(i){
+    const [name,fields]=schools[school].rows[i];
+    for(const row of ui.querySelectorAll('[data-id]')) row.setAttribute('aria-pressed',String(row.dataset.id===String(i)));
+    get('aside').innerHTML=`<small>本科科研咨询</small><h2>${esc(name)}</h2><p>${esc(fields)}</p>
+      <label>套磁草稿<textarea rows="8"></textarea></label>
+      <small>写作建议：补充一门相关课程、想尝试的问题和每周空余时间。</small>
+      <footer><button class="primary" data-fill>填入酒馆输入框</button></footer><small>只追加草稿，不会发送邮件或聊天消息。</small>`;
+    const area=get('textarea');
+    area.value=drafts.get(name)??`给港大 ${schools[school].name} 的 ${name} 写信，主题为「本科研究咨询」。\n\n${name.split(' ').at(-1)} 教授您好！\n\n我想从本科阶段开始接触${fields.split('、')[0]}。请问组里是否有适合本科生旁听的组会，或可以先试做的小任务？如果方便，也想请您推荐一篇入门论文。\n\n谢谢您的时间！`;
+    area.oninput=()=>drafts.set(name,area.value);
+  }
+  function filter(){
+    const term=get('[type=search]').value.toLowerCase().trim();
+    get('[data-list]').innerHTML=schools[school].rows.map(([name,fields],i)=>
+      (name+' '+fields).toLowerCase().includes(term)?`<button data-id="${i}"><b>${esc(name)}</b><small>${esc(fields)}</small></button>`:'').join('');
+    if(get('[data-id]')) selectMentor(get('[data-id]').dataset.id);
+    else get('aside').textContent='没有匹配的导师，请换个关键词。';
+  }
+  function progress(){
+    const {total,next,targets}=researchReview(book);
+    const phd=book.博士进度;
+    return `<div class="columns"><section><small>科研能力</small><h2>${book.科研能力} / 100</h2>
+      <progress aria-label="科研能力" max="100" value="${book.科研能力}"></progress>
+      <h3>正式发表 · ${total} 篇</h3><p>SCI ${book.SCI}　顶会 ${book.顶会}　其他 ${book.其他论文}</p>
+      <h3>博士进度 · ${phd?phd+'%':'未入读'}</h3>
+      ${phd?`<progress aria-label="博士进度" max="100" value="${phd}"></progress><p>${next?next[1]+'还差 '+(next[0]-phd)+' 点，距毕业 '+(100-phd)+' 点':'已获授博士学位'}</p>`:'<p>本科即可联系导师、参加研究和发表论文。正式入读博士后开启毕业进度。</p>'}
+      <details><summary>校准档案</summary><form>${['科研能力','博士进度','SCI','顶会','其他论文'].map(k=>`<label>${k}<input required type="number" name="${k}" value="${book[k]}" min="0" max="${k==='科研能力'||k==='博士进度'?100:Number.MAX_SAFE_INTEGER}"></label>`).join('')}<button type="submit">保存校准</button></form></details>
+    </section><aside><h3>申请与评定</h3><small>游戏条件，满足后可在剧情中申请。实际结果由评审决定。</small>
+      ${targets.map(t=>`<article><b>${t.name}</b><small>能力 ${t.ability}${t.papers?' · 论文 '+t.papers+' 篇':''}${t.quality?'（含 SCI / 顶会 '+t.quality+' 篇）':''}${t.degree?' · 博士学位':''}</small>${t.missing.join('，')||'已满足申请条件'}</article>`).join('')}
+    </aside></div>`;
+  }
+  function draw(){
+    ui.innerHTML=`<style>${css}</style><header><div><small>香港大学 · ${esc(date)}</small><h2>科研手册</h2></div><button data-close>关闭</button></header>
+      ${book.已开启?`<nav><button data-page="mentors" aria-pressed="${page==='mentors'}">导师与套磁</button><button data-page="progress" aria-pressed="${page==='progress'}">成果与评定</button></nav>
+        ${page==='mentors'?directory():progress()}<footer><button data-run="pause">暂停科研</button><small>暂停后保留档案</small></footer>`:
+        '<section><h3>从本科开始做研究</h3><p>查找导师，写第一封咨询邮件，追踪论文和学术进度。课题细节由剧情和记忆插件保留。</p><button class="primary" data-run="enable">开启科研</button></section>'}
+      <output role="status"></output>`;
+    if(book.已开启&&page==='mentors'){
+      get('select').onchange=e=>{school=Number(e.target.value);draw();};
+      get('[type=search]').oninput=filter;
+      filter();
+    }
+  }
+
   async function save(action){
     if(busy) return;
     busy=true;
     try{
       const next=copy(book);
-      let id=selected;
-      if(action==='step') id=researchStep(next,{...Object.fromEntries(new appWindow.FormData(get('form'))),编号:selected},date);
-      else next.已开启=action==='enable';
+      if(action==='calibrate'){
+        for(const input of get('form').querySelectorAll('input')){
+          if(!input.checkValidity()||!Number.isSafeInteger(input.valueAsNumber)) throw Error('请填写范围内的整数。');
+          next[input.name]=input.valueAsNumber;
+        }
+      }else next.已开启=action==='enable';
       const update=api('updateVariablesWith');
       if(!update) throw Error('酒馆助手不可写');
       const valid=()=>researchDesk===modal && currentChatId()===live.chatId && readLiveStatData().floorId===live.floorId &&
         ctx().chat?.[live.floorId]?.swipe_id===swipe && !ctx().chat?.at(-1)?.is_user &&
         (!ctx().streamingProcessor || ctx().streamingProcessor.isFinished || ctx().streamingProcessor.isStopped) && !doc.querySelector('#mes_stop')?.offsetWidth;
-      const stale='楼层或项目已变化，请在回复结束后重新打开。';
+      const stale='楼层或档案已变化，请在回复结束后重新打开。';
       if(!valid()) throw Error(stale);
       await update(vars=>{
         const s=vars.stat_data;
-        if(!valid()||s?.世界?.当前校区!=='香港大学'||s.世界.日期!==date||JSON.stringify(s.主角.科研||snapshot())!==JSON.stringify(book)) throw Error(stale);
+        if(!valid()||s?.世界?.当前校区!=='香港大学'||s.世界.日期!==date||JSON.stringify(s.主角.科研||{})!==JSON.stringify(original)) throw Error(stale);
         s.主角.科研=next;
         return vars;
       },{type:'message',message_id:live.floorId});
       const saved=readLiveStatData();
       if(!valid()||saved.floorId!==live.floorId||JSON.stringify(saved.stat?.主角?.科研)!==JSON.stringify(next)) throw Error('未能确认保存，请重新打开核对。');
-      book=copy(next);selected=id;draw();
+      original=copy(next);book=next;draw();
     }catch(e){get('output').textContent=e.message;get('output').scrollIntoView?.({block:'nearest'});}
     finally{busy=false;}
   }
-  ui.addEventListener('change',e=>{if(e.target.name==='操作') get('[data-target]').hidden=e.target.value!=='投稿';});
-  ui.addEventListener('submit',e=>{e.preventDefault();save('step');});
+  modal.addEventListener('close',()=>{if(researchDesk===modal) closeResearch();});
+  ui.addEventListener('submit',e=>{e.preventDefault();save('calibrate');});
   ui.addEventListener('click',e=>{
     const b=e.target.closest('button');
     if(!b||busy) return;
     if(b.hasAttribute('data-close')) closeResearch();
-    else if(b.hasAttribute('data-id')){selected=b.dataset.id;draw();}
+    else if(b.dataset.page){page=b.dataset.page;draw();}
+    else if(b.dataset.id) selectMentor(b.dataset.id);
     else if(b.dataset.run) save(b.dataset.run);
+    else if(b.hasAttribute('data-fill')){
+      const input=doc.querySelector('#send_textarea'),draft=get('textarea').value.trim();
+      if(!input||!draft||currentChatId()!==live.chatId) return get('output').textContent='请检查当前聊天、输入框和草稿。';
+      input.value+=(input.value?'\n':'')+draft;
+      input.dispatchEvent(new appWindow.Event('input',{bubbles:true}));
+      closeResearch();
+      input.focus();
+    }
   });
-  modal.addEventListener('close',()=>{if(researchDesk===modal) closeResearch();});
   draw();modal.showModal?.();if(!modal.open)modal.setAttribute('open','');
 }
   // HK_STOCK_END
@@ -2661,7 +2728,7 @@ function openResearch(){
       <button type="button" class="jy-music-head" data-role="drag-handle" aria-label="青春校园多功能悬浮球" aria-controls="${ROOT_ID}-body"><span class="jy-music-brand">青春校园 · 多功能台</span><span class="jy-head-dlc-pill" data-role="head-dlc-pill" hidden>灵脉已启</span><span class="jy-music-head-tip">点击收起</span><span class="jy-music-ball">校园</span></button>
       <div class="jy-music-body" id="${ROOT_ID}-body">
         <button type="button" data-book-launch style="width:100%;min-height:44px;margin-bottom:8px">打开校园手册　↗</button>
-        <button type="button" hidden data-research-open style="width:100%;min-height:44px;margin-bottom:8px">科研手册 · 课题与论文　↗</button>
+        <button type="button" hidden data-research-open style="width:100%;min-height:44px;margin-bottom:8px">科研手册 · 导师与成果　↗</button>
         <button type="button" hidden data-stock-open style="width:100%;min-height:44px;margin-bottom:8px">港美股 · 钱包与持仓　↗</button>
         <div class="jy-console-tabs" role="tablist" aria-label="多功能控制台页签">
           <button type="button" class="jy-console-tab" role="tab" data-console-tab="music" aria-selected="true">随身广播</button>
