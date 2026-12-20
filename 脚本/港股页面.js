@@ -116,7 +116,9 @@ function openHkDesk(){
     appWindow.dispatchEvent(new appWindow.CustomEvent('jy-wallet-changed',{detail:view.floorId}));
   }
   async function refresh(keys=stocks,forceIncome=false){
-    const a=view.stat.主角.投资;
+    const a=normalizePortfolio(view.stat.主角.投资);
+    const split=schdSplitDue(a,view.stat.世界.日期);
+    if(split) splitSchd(a);
     const orders=[],prices=new Map();
     const incomeRequest=dividendPlan(appWindow,a,view.stat.世界.日期,forceIncome);
     let online=0;
@@ -142,7 +144,7 @@ function openHkDesk(){
       series[k]=rows;
       if(ok) online++;
       quotes.delete(k);
-      if(!latest) return;
+      if(!latest || (k==='SCHD' && a.股息?.SCHD拆股 && latest[0]<SCHD_SPLIT)) return;
       quotes.set(k,{name,tradable,day:latest[0],price:latest[1]});
       const h=a.持仓[k];
       if(tradable && latest[0]>=(h?.报价日||'')) prices.set(k,latest);
@@ -151,8 +153,9 @@ function openHkDesk(){
     });
     const pendingOrders=Array.isArray(a.待结算)?a.待结算:[];
     const canSettlePending=pendingOrders.length>0 && pendingOrders.every(o=>!['买入','卖出'].includes(o?.操作) || o?.价格!=null || quotes.get(stockCode(o.代码))?.tradable);
-    if(orders.length || canSettlePending || income.due.length || (!a.股息 && Object.keys(a.持仓).length)) await write(p=>{
+    if(split || orders.length || canSettlePending || income.due.length || (!a.股息 && Object.keys(a.持仓).length)) await write(p=>{
       const lastNotice=p.投资.提示;
+      if(split) hkSettle(p,[],view.stat.世界.日期);
       let pendingNotice='';
       if(canSettlePending){
         const filled=pendingOrders.map(o=>{
@@ -197,7 +200,7 @@ function openHkDesk(){
   function render(){
     const p=view.stat.主角,a=p.投资,w=p.钱包||{};
     const head=style+`<main><header><div><small>香港大学　/　投资 DLC　 ·　${esc(view.stat.世界.日期)}</small><h2>港美股交易室</h2></div><button data-do="close">关闭</button></header>`;
-    const foot=`<footer>${rate}<br>${fxHelp}<br>剧情交易 · 手动选源仅本次打开有效，后台收市自动换源。按整股撮合，未计交易费和拆股。</footer>`;
+    const foot=`<footer>${rate}<br>${fxHelp}<br>剧情交易 · 手动选源仅本次打开有效，后台收市自动换源。按整股撮合，未计交易费。已处理 SCHD 2024 年 1 拆 3。</footer>`;
     if(!a?.已开启){
       ui.innerHTML=head+`<article style="margin-top:16px"><h3>${a?'恢复投资':'确认角色现金余额'}</h3>
         <p>使用当前存档的钱包。已有余额保留，未设币种可填入起始现金。开启后向腾讯、Stock Analysis、DoltHub 或东方财富查询代码和日期对应的历史收盘价，买股本币不足时自动按汇率补兑。</p>

@@ -38,6 +38,7 @@ const InvestmentFields = {
       ? {...h,平均买入价:h.成本/h.股数} : h,
     z.object({股数:z.number().int().positive(),平均买入价:z.number(),名称:z.string().optional(),现价:z.number().optional(),报价日:z.string().optional()}))),
   股息:z.object({
+    SCHD拆股:z.boolean().optional(),
     持股:z.record(z.string(),z.record(z.string(),z.number().int().nonnegative())),
     到账:z.record(z.string(),z.object({日期:z.string(),股数:z.number(),税前:z.number(),净额:z.number(),再投:z.number().optional()})),
     税率:z.record(z.string(),z.number().min(0).max(100)).optional(),再投:z.boolean().optional(),

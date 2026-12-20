@@ -1179,6 +1179,33 @@ function hkAccount() {
 }
 function hkCurrency(k) { return /^\d/.test(k)?'港币':'美元'; }
 function hkEquivalent(k,cents) { return Math.round(cents*HK_FX[hkCurrency(k)]/100); }
+// Schwab 2024-09-25 公告。香港剧情从次日才使用 10 月 11 日美股收盘价。
+const SCHD_SPLIT='2024-10-11';
+function schdSplitDue(a,date){
+  const h=a.持仓.SCHD;
+  if(!h || a.股息?.SCHD拆股 || stockDay(date)<=SCHD_SPLIT) return false;
+  const history=a.股息?.持股?.SCHD||{};
+  const last=Object.keys(history).filter(d=>d<SCHD_SPLIT).sort().at(-1);
+  if(Object.entries(history).some(([d,n])=>d>=SCHD_SPLIT && !n)) return false;
+  return last?history[last]>0:!!h.报价日 && h.报价日<SCHD_SPLIT;
+}
+function splitSchd(a){
+  const h=a.持仓.SCHD;
+  const ledger=a.股息??={持股:{},到账:{}};
+  const history=ledger.持股.SCHD??={};
+  const last=Object.keys(history).filter(d=>d<SCHD_SPLIT).sort().at(-1);
+  const eligible=history[last]??h.股数;
+  const basis=Math.round(h.平均买入价*h.股数*100);
+  h.股数+=2*eligible;
+  h.平均买入价=basis/100/h.股数;
+  if(h.报价日<SCHD_SPLIT){
+    h.现价=Math.round(h.现价*100/3)/100;
+    // 等待首个拆股后收盘价，不能把折算价标成真实收盘价。
+  }
+  history[SCHD_SPLIT]??=eligible;
+  for(const d of Object.keys(history)) if(d>=SCHD_SPLIT) history[d]+=2*eligible;
+  ledger.SCHD拆股=true;
+}
 function hkSettle(player, orders, date, feed=false) {
   const base=player.投资;
   const wallet={...player.钱包};
@@ -1202,6 +1229,7 @@ function hkSettle(player, orders, date, feed=false) {
     wallet[currency]=Math.floor(Math.abs(need)/HK_FX[currency])/100;
   }
   const a = normalizePortfolio(base);
+  if(schdSplitDue(a,date)) splitSchd(a);
   if (!a.已开启 || !Array.isArray(orders)) throw Error('请检查账户和指令格式');
   const cents = x => Math.round(x*100);
   for(const o of orders) {
@@ -1302,6 +1330,9 @@ function settleHkStory(state, before) {
   if(oldPending.length) state.主角.投资.待结算=oldPending;
   else delete state.主角.投资.待结算;
   if(active) trackShares(state.主角.投资,before.世界.日期);
+  if(active && schdSplitDue(state.主角.投资,state.世界.日期)){
+    hkSettle(state.主角,[],state.世界.日期);
+  }
   if(!active || !orders?.length) return;
   const hasUnpriced=orders.some(o=>(o?.操作==='买入'||o?.操作==='卖出') && o?.价格==null);
   if(!oldPending.length && !hasUnpriced){
@@ -1355,14 +1386,14 @@ async function hkHistory(host,k,end,holding,mode='auto'){
   if(symbols.includes(meta.symbol)) symbols.sort((a,b)=>Number(b===meta.symbol)-Number(a===meta.symbol));
   let name=HK_DEFAULTS[k]?.[0]||String(meta.name||k).slice(0,60);
   const start=new Date(Date.parse(end)-43*86400000).toISOString().slice(0,10);
-  const key='jy:prices:v2:'+k;
+  const key=(k==='SCHD'?'jy:prices:v3:':'jy:prices:v2:')+k;
   const byDay=new Map();
   function add(d,n) {
     if(/^\d{4}-\d\d-\d\d$/.test(d) && Number.isFinite(n) && n>=.01 && Number.isSafeInteger(Math.round(n*100)))
       byDay.set(d,Math.round(n*100)/100);
   }
   if(HK_DEFAULTS[k]) add('2024-08-30',HK_DEFAULTS[k][1]);
-  for(const symbol of symbols){
+  if(k!=='SCHD') for(const symbol of symbols){
     try { for(const [d,n] of JSON.parse(host.localStorage.getItem('jy:close:v1:'+symbol)||'[]')) add(d,n); } catch {}
   }
   try { for(const [d,n] of JSON.parse(host.localStorage.getItem(key)||'[]')) add(d,n); } catch {}
@@ -1442,7 +1473,7 @@ async function hkHistory(host,k,end,holding,mode='auto'){
         const anchor=data.find(r=>r?.t<=end && r.t===holding?.报价日 && r?.c>0 && holding?.现价>0)
           || data.find(r=>r?.t<=end && r.c>0 && byDay.has(r.t));
         let scale=1;
-        if(anchor){
+        if(anchor && k!=='SCHD'){
           const base=anchor.t===holding?.报价日?holding.现价:byDay.get(anchor.t);
           const ratio=base/anchor.c;
           if(Math.abs(ratio-1)>.02){
@@ -1450,7 +1481,7 @@ async function hkHistory(host,k,end,holding,mode='auto'){
             if(Math.abs(ratio/scale-1)>.001) throw Error('报价单位不匹配');
           }
         }
-        for(const r of data) if(r?.t>verified || !byDay.has(r?.t)) accept(r?.t,r?.c*scale);
+        for(const r of data) if(r?.t>verified || !byDay.has(r?.t)) accept(r?.t,r?.c*(k==='SCHD' && r?.t<SCHD_SPLIT?3:scale));
       }else if(feed==='east' && data?.code===k && data.market===116){
         for(const line of data.klines){
           const [d,,c]=line.split(',');
@@ -1470,7 +1501,7 @@ async function hkHistory(host,k,end,holding,mode='auto'){
   const recent=rows.filter(([d])=>d<=end).slice(-24);
   const last=recent.at(-1)?.[0];
   const online=!!verified && verified===last && Date.parse(end)-Date.parse(last)<=4*86400000;
-  const tradable=last===expected || online;
+  const tradable=(last===expected || online) && !(k==='SCHD' && end>=SCHD_SPLIT && last<SCHD_SPLIT);
   if(verified) try { host.localStorage.setItem(key,JSON.stringify(rows.slice(-360))); } catch {}
   if(!last || last!==verified) source=last?'本地记录':'无报价';
   return {online,name,rows:recent,tradable,source,errors};
@@ -1601,7 +1632,10 @@ function startClosingPrices(){
     const current=()=>!disposed && !hkDesk && version===revision && currentChatId()===chat &&
       getLastFloorId()===id && context()?.chat?.[id]?.swipe_id===swipe && !active(context()) &&
       !doc.querySelector('#mes_stop')?.offsetWidth;
-    const positions=normalizePortfolio(a).持仓;
+    const projected=normalizePortfolio(a);
+    const split=schdSplitDue(projected,s.世界.日期);
+    if(split) splitSchd(projected);
+    const positions=projected.持仓;
     const pendingOrders=Array.isArray(a.待结算)?a.待结算:[];
     const pendingNeed=new Set();
     for(const o of pendingOrders){
@@ -1628,13 +1662,13 @@ function startClosingPrices(){
     }
     const incomeKey=[chat,'div',stockDay(s.世界.日期),JSON.stringify(a.股息?.持股),Object.keys(a.股息?.到账||{}).length].join('|');
     const initialize=!a.股息 && Object.keys(positions).length>0;
-    const checkIncome=initialize || (Object.keys(a.股息?.持股||{}).length && (force || !(checked.get(incomeKey)>Date.now())));
+    const checkIncome=split || initialize || (Object.keys(a.股息?.持股||{}).length && (force || !(checked.get(incomeKey)>Date.now())));
     if(!checkIncome && !tasks.length && !pendingOrders.length) return '没有待更新的持仓';
     if(!checkIncome && !tasks.length && pendingNeed.size) return '待联网获取行情后结算';
     pending=true;
     try{
       const quoteOrders=[], checks=[], fetched=new Map(),prices=new Map();
-      const plan=checkIncome?await dividendPlan(appWindow,a,s.世界.日期,force):{due:[],errors:[]};
+      const plan=checkIncome?await dividendPlan(appWindow,projected,s.世界.日期,force):{due:[],errors:[]};
       if(checkIncome) checks.push([incomeKey,Date.now()+(plan.errors.length?300000:3600000)]);
       if(plan.due.length && a.股息?.再投){
         for(const {k} of plan.due){
@@ -1648,7 +1682,8 @@ function startClosingPrices(){
         if(!current()) return '存档已变化，取消更新';
         await Promise.all(tasks.slice(i,i+4).map(async({k,end,key,h,forPending})=>{
           const {rows,name,online,tradable}=await hkHistory(appWindow,k,end,h);
-          const last=rows.at(-1);
+          const row=rows.at(-1);
+          const last=k==='SCHD' && projected.股息?.SCHD拆股 && row?.[0]<SCHD_SPLIT?null:row;
           if(!online) offline.push(k+' '+(last?.[0]||h?.报价日||'无报价'));
           if(tradable && last && last[0]>=(h?.报价日||'')) prices.set(k,last);
           fetched.set(k,{last:tradable?last:null,name});
@@ -1670,7 +1705,7 @@ function startClosingPrices(){
       const missingCodes=[...pendingNeed].filter(k=>!fetched.get(k)?.last);
       const canSettlePending=pendingOrders.length>0 && missingCodes.length===0;
       const missingHint=missingCodes.length?'待获取行情结算：'+missingCodes.join('、')+'（联网或执行 /jy-close 后自动结算）':'';
-      const needWrite=initialize || plan.due.length || canSettlePending || quoteOrders.length>0 || (missingHint && a.提示!==missingHint);
+      const needWrite=split || initialize || plan.due.length || canSettlePending || quoteOrders.length>0 || (missingHint && a.提示!==missingHint);
       let pendingResult='';
       if(needWrite){
         const filledPending=canSettlePending?pendingOrders.map(o=>{
@@ -1683,6 +1718,7 @@ function startClosingPrices(){
           const state=vars.stat_data;
           if(!current() || stamp(state)!==signature) throw Error('持仓或楼层已变化');
           const player=JSON.parse(JSON.stringify(state.主角));
+          if(split) hkSettle(player,[],state.世界.日期);
           let pendingNotice='';
           if(filledPending.length){
             try{
@@ -1885,7 +1921,9 @@ function openHkDesk(){
     appWindow.dispatchEvent(new appWindow.CustomEvent('jy-wallet-changed',{detail:view.floorId}));
   }
   async function refresh(keys=stocks,forceIncome=false){
-    const a=view.stat.主角.投资;
+    const a=normalizePortfolio(view.stat.主角.投资);
+    const split=schdSplitDue(a,view.stat.世界.日期);
+    if(split) splitSchd(a);
     const orders=[],prices=new Map();
     const incomeRequest=dividendPlan(appWindow,a,view.stat.世界.日期,forceIncome);
     let online=0;
@@ -1911,7 +1949,7 @@ function openHkDesk(){
       series[k]=rows;
       if(ok) online++;
       quotes.delete(k);
-      if(!latest) return;
+      if(!latest || (k==='SCHD' && a.股息?.SCHD拆股 && latest[0]<SCHD_SPLIT)) return;
       quotes.set(k,{name,tradable,day:latest[0],price:latest[1]});
       const h=a.持仓[k];
       if(tradable && latest[0]>=(h?.报价日||'')) prices.set(k,latest);
@@ -1920,8 +1958,9 @@ function openHkDesk(){
     });
     const pendingOrders=Array.isArray(a.待结算)?a.待结算:[];
     const canSettlePending=pendingOrders.length>0 && pendingOrders.every(o=>!['买入','卖出'].includes(o?.操作) || o?.价格!=null || quotes.get(stockCode(o.代码))?.tradable);
-    if(orders.length || canSettlePending || income.due.length || (!a.股息 && Object.keys(a.持仓).length)) await write(p=>{
+    if(split || orders.length || canSettlePending || income.due.length || (!a.股息 && Object.keys(a.持仓).length)) await write(p=>{
       const lastNotice=p.投资.提示;
+      if(split) hkSettle(p,[],view.stat.世界.日期);
       let pendingNotice='';
       if(canSettlePending){
         const filled=pendingOrders.map(o=>{
@@ -1966,7 +2005,7 @@ function openHkDesk(){
   function render(){
     const p=view.stat.主角,a=p.投资,w=p.钱包||{};
     const head=style+`<main><header><div><small>香港大学　/　投资 DLC　 ·　${esc(view.stat.世界.日期)}</small><h2>港美股交易室</h2></div><button data-do="close">关闭</button></header>`;
-    const foot=`<footer>${rate}<br>${fxHelp}<br>剧情交易 · 手动选源仅本次打开有效，后台收市自动换源。按整股撮合，未计交易费和拆股。</footer>`;
+    const foot=`<footer>${rate}<br>${fxHelp}<br>剧情交易 · 手动选源仅本次打开有效，后台收市自动换源。按整股撮合，未计交易费。已处理 SCHD 2024 年 1 拆 3。</footer>`;
     if(!a?.已开启){
       ui.innerHTML=head+`<article style="margin-top:16px"><h3>${a?'恢复投资':'确认角色现金余额'}</h3>
         <p>使用当前存档的钱包。已有余额保留，未设币种可填入起始现金。开启后向腾讯、Stock Analysis、DoltHub 或东方财富查询代码和日期对应的历史收盘价，买股本币不足时自动按汇率补兑。</p>

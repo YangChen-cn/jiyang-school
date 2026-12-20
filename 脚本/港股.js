@@ -54,6 +54,33 @@ function hkAccount() {
 }
 function hkCurrency(k) { return /^\d/.test(k)?'港币':'美元'; }
 function hkEquivalent(k,cents) { return Math.round(cents*HK_FX[hkCurrency(k)]/100); }
+// Schwab 2024-09-25 公告。香港剧情从次日才使用 10 月 11 日美股收盘价。
+const SCHD_SPLIT='2024-10-11';
+function schdSplitDue(a,date){
+  const h=a.持仓.SCHD;
+  if(!h || a.股息?.SCHD拆股 || stockDay(date)<=SCHD_SPLIT) return false;
+  const history=a.股息?.持股?.SCHD||{};
+  const last=Object.keys(history).filter(d=>d<SCHD_SPLIT).sort().at(-1);
+  if(Object.entries(history).some(([d,n])=>d>=SCHD_SPLIT && !n)) return false;
+  return last?history[last]>0:!!h.报价日 && h.报价日<SCHD_SPLIT;
+}
+function splitSchd(a){
+  const h=a.持仓.SCHD;
+  const ledger=a.股息??={持股:{},到账:{}};
+  const history=ledger.持股.SCHD??={};
+  const last=Object.keys(history).filter(d=>d<SCHD_SPLIT).sort().at(-1);
+  const eligible=history[last]??h.股数;
+  const basis=Math.round(h.平均买入价*h.股数*100);
+  h.股数+=2*eligible;
+  h.平均买入价=basis/100/h.股数;
+  if(h.报价日<SCHD_SPLIT){
+    h.现价=Math.round(h.现价*100/3)/100;
+    // 等待首个拆股后收盘价，不能把折算价标成真实收盘价。
+  }
+  history[SCHD_SPLIT]??=eligible;
+  for(const d of Object.keys(history)) if(d>=SCHD_SPLIT) history[d]+=2*eligible;
+  ledger.SCHD拆股=true;
+}
 function hkSettle(player, orders, date, feed=false) {
   const base=player.投资;
   const wallet={...player.钱包};
@@ -77,6 +104,7 @@ function hkSettle(player, orders, date, feed=false) {
     wallet[currency]=Math.floor(Math.abs(need)/HK_FX[currency])/100;
   }
   const a = normalizePortfolio(base);
+  if(schdSplitDue(a,date)) splitSchd(a);
   if (!a.已开启 || !Array.isArray(orders)) throw Error('请检查账户和指令格式');
   const cents = x => Math.round(x*100);
   for(const o of orders) {
@@ -177,6 +205,9 @@ function settleHkStory(state, before) {
   if(oldPending.length) state.主角.投资.待结算=oldPending;
   else delete state.主角.投资.待结算;
   if(active) trackShares(state.主角.投资,before.世界.日期);
+  if(active && schdSplitDue(state.主角.投资,state.世界.日期)){
+    hkSettle(state.主角,[],state.世界.日期);
+  }
   if(!active || !orders?.length) return;
   const hasUnpriced=orders.some(o=>(o?.操作==='买入'||o?.操作==='卖出') && o?.价格==null);
   if(!oldPending.length && !hasUnpriced){

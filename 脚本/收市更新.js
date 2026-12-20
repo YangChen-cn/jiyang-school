@@ -19,7 +19,10 @@ function startClosingPrices(){
     const current=()=>!disposed && !hkDesk && version===revision && currentChatId()===chat &&
       getLastFloorId()===id && context()?.chat?.[id]?.swipe_id===swipe && !active(context()) &&
       !doc.querySelector('#mes_stop')?.offsetWidth;
-    const positions=normalizePortfolio(a).持仓;
+    const projected=normalizePortfolio(a);
+    const split=schdSplitDue(projected,s.世界.日期);
+    if(split) splitSchd(projected);
+    const positions=projected.持仓;
     const pendingOrders=Array.isArray(a.待结算)?a.待结算:[];
     const pendingNeed=new Set();
     for(const o of pendingOrders){
@@ -46,13 +49,13 @@ function startClosingPrices(){
     }
     const incomeKey=[chat,'div',stockDay(s.世界.日期),JSON.stringify(a.股息?.持股),Object.keys(a.股息?.到账||{}).length].join('|');
     const initialize=!a.股息 && Object.keys(positions).length>0;
-    const checkIncome=initialize || (Object.keys(a.股息?.持股||{}).length && (force || !(checked.get(incomeKey)>Date.now())));
+    const checkIncome=split || initialize || (Object.keys(a.股息?.持股||{}).length && (force || !(checked.get(incomeKey)>Date.now())));
     if(!checkIncome && !tasks.length && !pendingOrders.length) return '没有待更新的持仓';
     if(!checkIncome && !tasks.length && pendingNeed.size) return '待联网获取行情后结算';
     pending=true;
     try{
       const quoteOrders=[], checks=[], fetched=new Map(),prices=new Map();
-      const plan=checkIncome?await dividendPlan(appWindow,a,s.世界.日期,force):{due:[],errors:[]};
+      const plan=checkIncome?await dividendPlan(appWindow,projected,s.世界.日期,force):{due:[],errors:[]};
       if(checkIncome) checks.push([incomeKey,Date.now()+(plan.errors.length?300000:3600000)]);
       if(plan.due.length && a.股息?.再投){
         for(const {k} of plan.due){
@@ -66,7 +69,8 @@ function startClosingPrices(){
         if(!current()) return '存档已变化，取消更新';
         await Promise.all(tasks.slice(i,i+4).map(async({k,end,key,h,forPending})=>{
           const {rows,name,online,tradable}=await hkHistory(appWindow,k,end,h);
-          const last=rows.at(-1);
+          const row=rows.at(-1);
+          const last=k==='SCHD' && projected.股息?.SCHD拆股 && row?.[0]<SCHD_SPLIT?null:row;
           if(!online) offline.push(k+' '+(last?.[0]||h?.报价日||'无报价'));
           if(tradable && last && last[0]>=(h?.报价日||'')) prices.set(k,last);
           fetched.set(k,{last:tradable?last:null,name});
@@ -88,7 +92,7 @@ function startClosingPrices(){
       const missingCodes=[...pendingNeed].filter(k=>!fetched.get(k)?.last);
       const canSettlePending=pendingOrders.length>0 && missingCodes.length===0;
       const missingHint=missingCodes.length?'待获取行情结算：'+missingCodes.join('、')+'（联网或执行 /jy-close 后自动结算）':'';
-      const needWrite=initialize || plan.due.length || canSettlePending || quoteOrders.length>0 || (missingHint && a.提示!==missingHint);
+      const needWrite=split || initialize || plan.due.length || canSettlePending || quoteOrders.length>0 || (missingHint && a.提示!==missingHint);
       let pendingResult='';
       if(needWrite){
         const filledPending=canSettlePending?pendingOrders.map(o=>{
@@ -101,6 +105,7 @@ function startClosingPrices(){
           const state=vars.stat_data;
           if(!current() || stamp(state)!==signature) throw Error('持仓或楼层已变化');
           const player=JSON.parse(JSON.stringify(state.主角));
+          if(split) hkSettle(player,[],state.世界.日期);
           let pendingNotice='';
           if(filledPending.length){
             try{

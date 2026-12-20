@@ -26,14 +26,14 @@ async function hkHistory(host,k,end,holding,mode='auto'){
   if(symbols.includes(meta.symbol)) symbols.sort((a,b)=>Number(b===meta.symbol)-Number(a===meta.symbol));
   let name=HK_DEFAULTS[k]?.[0]||String(meta.name||k).slice(0,60);
   const start=new Date(Date.parse(end)-43*86400000).toISOString().slice(0,10);
-  const key='jy:prices:v2:'+k;
+  const key=(k==='SCHD'?'jy:prices:v3:':'jy:prices:v2:')+k;
   const byDay=new Map();
   function add(d,n) {
     if(/^\d{4}-\d\d-\d\d$/.test(d) && Number.isFinite(n) && n>=.01 && Number.isSafeInteger(Math.round(n*100)))
       byDay.set(d,Math.round(n*100)/100);
   }
   if(HK_DEFAULTS[k]) add('2024-08-30',HK_DEFAULTS[k][1]);
-  for(const symbol of symbols){
+  if(k!=='SCHD') for(const symbol of symbols){
     try { for(const [d,n] of JSON.parse(host.localStorage.getItem('jy:close:v1:'+symbol)||'[]')) add(d,n); } catch {}
   }
   try { for(const [d,n] of JSON.parse(host.localStorage.getItem(key)||'[]')) add(d,n); } catch {}
@@ -113,7 +113,7 @@ async function hkHistory(host,k,end,holding,mode='auto'){
         const anchor=data.find(r=>r?.t<=end && r.t===holding?.报价日 && r?.c>0 && holding?.现价>0)
           || data.find(r=>r?.t<=end && r.c>0 && byDay.has(r.t));
         let scale=1;
-        if(anchor){
+        if(anchor && k!=='SCHD'){
           const base=anchor.t===holding?.报价日?holding.现价:byDay.get(anchor.t);
           const ratio=base/anchor.c;
           if(Math.abs(ratio-1)>.02){
@@ -121,7 +121,7 @@ async function hkHistory(host,k,end,holding,mode='auto'){
             if(Math.abs(ratio/scale-1)>.001) throw Error('报价单位不匹配');
           }
         }
-        for(const r of data) if(r?.t>verified || !byDay.has(r?.t)) accept(r?.t,r?.c*scale);
+        for(const r of data) if(r?.t>verified || !byDay.has(r?.t)) accept(r?.t,r?.c*(k==='SCHD' && r?.t<SCHD_SPLIT?3:scale));
       }else if(feed==='east' && data?.code===k && data.market===116){
         for(const line of data.klines){
           const [d,,c]=line.split(',');
@@ -141,7 +141,7 @@ async function hkHistory(host,k,end,holding,mode='auto'){
   const recent=rows.filter(([d])=>d<=end).slice(-24);
   const last=recent.at(-1)?.[0];
   const online=!!verified && verified===last && Date.parse(end)-Date.parse(last)<=4*86400000;
-  const tradable=last===expected || online;
+  const tradable=(last===expected || online) && !(k==='SCHD' && end>=SCHD_SPLIT && last<SCHD_SPLIT);
   if(verified) try { host.localStorage.setItem(key,JSON.stringify(rows.slice(-360))); } catch {}
   if(!last || last!==verified) source=last?'本地记录':'无报价';
   return {online,name,rows:recent,tradable,source,errors};

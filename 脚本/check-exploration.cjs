@@ -2203,6 +2203,23 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    assert.equal(investor.投资.持仓.SCHD.股数,156);
    assert.equal(investor.钱包.美元,3507.90);
    assert.equal(investor.投资.股息.到账['SCHD@2024-09-25'].再投,6);
+   const schd={钱包:{美元:2000,港币:0,人民币:0},投资:div.hkAccount()};
+   div.hkSettle(schd,[{操作:'买入',代码:'SCHD',股数:20,价格:83.50}],'2024-09-05');
+   div.hkSettle(schd,[],'2024-10-11');
+   assert.equal(schd.投资.持仓.SCHD.股数,20);
+   schd.投资.持仓.SCHD.报价日='2024-10-11';
+   schd.投资.持仓.SCHD.现价=28.54;
+   for(let i=0;i<2;i++) div.hkSettle(schd,[],'2024-10-14');
+   assert.equal(schd.投资.持仓.SCHD.股数,60);
+   assert.equal(schd.投资.持仓.SCHD.平均买入价,1670/60);
+   assert.equal(schd.投资.浮盈,330.72);
+   assert.equal(schd.钱包.美元,330);
+   assert.equal(schd.投资.股息.持股.SCHD['2024-09-05'],20);
+   assert.equal(schd.投资.股息.持股.SCHD['2024-10-11'],60);
+   host.fetch=async()=>({ok:true,json:()=>({data:[{t:'2024-10-10',c:28.30},{t:'2024-10-11',c:28.54}]})});
+   const cross=await tape.hkHistory(host,'SCHD','2024-10-11',null,'analysis');
+   assert.equal(cross.rows.at(-2)[1],84.9);
+   assert.equal(cross.rows.at(-1)[1],28.54);
    const previous={报价日:'2024-09-04',现价:83.5};
    host.fetch=async url=>url.includes('stockanalysis.com')?
      {ok:true,json:()=>({data:[{t:'2024-09-12',c:90},{t:'2024-09-11',c:27.517},{t:'2024-09-04',c:27.833}]})}:
