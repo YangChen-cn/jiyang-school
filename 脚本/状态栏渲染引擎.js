@@ -4319,6 +4319,10 @@ function returnRate(gain,basis){
       }
     }
     const totalAssets = formatTotalAssets(player);
+    if(stat.世界?.当前校区==='香港大学' && player.科研?.已开启){
+      const papers=Object.values(player.科研.项目||{});
+      line('科研　'+papers.length+' 项 · 在审 '+papers.filter(p=>p.阶段==='在审').length+' · 返修 '+papers.filter(p=>p.阶段==='返修中').length+' · 已发表 '+papers.filter(p=>p.阶段==='已发表').length);
+    }
     if (totalAssets && (stat.世界?.当前校区==='香港大学' || player.投资)) {
       const a = player.投资;
       if (a) line('投资市值（港元）　' + a.市值.toFixed(2) + '　累计盈亏　' + a.总盈亏.toFixed(2) + '　' + returnRate(a.总盈亏,performanceBasis(a).total));

@@ -7,6 +7,16 @@ _%>
 <status_current_variable>
 <%_
 delete snapshot.凌知夏;
+if(snapshot.主角?.科研){
+  const {科研:book,...player}=snapshot.主角;
+  snapshot.主角=player;
+  if(_isHkuSnap && book.已开启){
+    player.科研=Object.fromEntries(Object.entries(book.项目||{}).map(([id,p])=>{
+      const {历程,...info}=p;
+      return [id,p.阶段==='已发表'?{题目:p.题目,刊会:p.刊会,署名:p.署名,发表日:p.发表日}:{...info,最近:历程?.at(-1)}];
+    }));
+  }
+}
 if(snapshot.主角?.投资){
   const {投资:a,...player}=snapshot.主角;
   snapshot.主角=player;

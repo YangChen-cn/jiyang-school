@@ -29,6 +29,17 @@ const CampusPost = z.object({
   ...CampusInteractions.shape,
 });
 
+const ResearchFields = {
+  已开启:z.boolean(),提示:z.string().optional(),
+  项目:z.record(z.string(),z.object({
+    题目:z.string(),阶段:z.enum(['选题','研究中','初稿','在审','返修中','拒稿','已录用','已发表']),
+    团队:z.string(),署名:z.string(),刊会:z.string(),返修轮次:z.number().int().nonnegative(),发表日:z.string().optional(),
+    历程:z.array(z.object({日期:z.string(),操作:z.string(),记录:z.string(),刊会:z.string()}))
+  })),
+  指令:z.array(z.object({操作:z.string(),编号:z.string().optional(),题目:z.string().optional(),团队:z.string().optional(),
+    署名:z.string().optional(),刊会:z.string().optional(),记录:z.string().optional()}))
+};
+
 const InvestmentOrder = z.object({操作:z.string(),名称:z.string().optional(),币种:z.string().optional(),金额:z.number().optional(),代码:z.string().optional(),股数:z.number().optional(),价格:z.number().optional()});
 
 const InvestmentFields = {
@@ -362,6 +373,7 @@ export const Schema = z.object({
     外貌: z.string().prefault(''),
     性格: z.string().prefault(''),
     技能: z.record(z.string(), z.enum(['初步','熟练','大成','大师'])).optional(),
+    科研: z.object(ResearchFields).optional(),
     投资: z.object(InvestmentFields).optional(),
     钱包: z.object({人民币: z.number().nonnegative().optional(), 港币: z.number().nonnegative().optional(), 美元: z.number().nonnegative().optional()}).optional(),
     总资产: z.string().optional(),

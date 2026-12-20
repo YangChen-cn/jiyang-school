@@ -724,6 +724,312 @@
           "type": "before_character_definition",
           "order": 21
         }
+      },
+      "[港大]科研_学术生活": {
+        "path": "世界书/港大/科研/学术生活.yaml",
+        "keywords": [],
+        "abstract": "港大学术 DLC · 学术生活",
+        "uid": 267,
+        "enabled": false,
+        "strategy": {
+          "type": "constant"
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 25
+        }
+      },
+      "[港大]科研_入组与暑研": {
+        "path": "世界书/港大/科研/入组与暑研.yaml",
+        "keywords": [
+          "科研",
+          "入组",
+          "暑研",
+          "研究助理",
+          "套磁",
+          "找导师",
+          "office hours",
+          "本科研究",
+          "立项"
+        ],
+        "abstract": "港大学术 DLC · 入组与暑研",
+        "uid": 268,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "科研",
+            "入组",
+            "暑研",
+            "研究助理",
+            "套磁",
+            "找导师",
+            "office hours",
+            "本科研究",
+            "立项"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 26
+        }
+      },
+      "[港大]科研_选题与开题": {
+        "path": "世界书/港大/科研/选题与开题.yaml",
+        "keywords": [
+          "选题",
+          "开题",
+          "文献综述",
+          "研究问题",
+          "proposal",
+          "研究计划",
+          "选刊"
+        ],
+        "abstract": "港大学术 DLC · 选题与开题",
+        "uid": 269,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "选题",
+            "开题",
+            "文献综述",
+            "研究问题",
+            "proposal",
+            "研究计划",
+            "选刊"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 27
+        }
+      },
+      "[港大]科研_田野与档案": {
+        "path": "世界书/港大/科研/田野与档案.yaml",
+        "keywords": [
+          "田野",
+          "访谈",
+          "档案",
+          "口述史",
+          "知情同意",
+          "问卷",
+          "研究伦理",
+          "编码表"
+        ],
+        "abstract": "港大学术 DLC · 田野与档案",
+        "uid": 270,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "田野",
+            "访谈",
+            "档案",
+            "口述史",
+            "知情同意",
+            "问卷",
+            "研究伦理",
+            "编码表"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 28
+        }
+      },
+      "[港大]科研_复现与证据": {
+        "path": "世界书/港大/科研/复现与证据.yaml",
+        "keywords": [
+          "复现",
+          "基线",
+          "实验结果",
+          "消融",
+          "稳健性",
+          "数据清洗",
+          "replication",
+          "回归分析",
+          "负结果"
+        ],
+        "abstract": "港大学术 DLC · 复现与证据",
+        "uid": 271,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "复现",
+            "基线",
+            "实验结果",
+            "消融",
+            "稳健性",
+            "数据清洗",
+            "replication",
+            "回归分析",
+            "负结果"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 29
+        }
+      },
+      "[港大]科研_组会与署名": {
+        "path": "世界书/港大/科研/组会与署名.yaml",
+        "keywords": [
+          "组会",
+          "导师反馈",
+          "合著",
+          "一作",
+          "通讯作者",
+          "署名",
+          "作者顺序",
+          "共同作者",
+          "lab",
+          "meeting"
+        ],
+        "abstract": "港大学术 DLC · 组会与署名",
+        "uid": 272,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "组会",
+            "导师反馈",
+            "合著",
+            "一作",
+            "通讯作者",
+            "署名",
+            "作者顺序",
+            "共同作者",
+            "lab",
+            "meeting"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 30
+        }
+      },
+      "[港大]科研_成稿与投稿": {
+        "path": "世界书/港大/科研/成稿与投稿.yaml",
+        "keywords": [
+          "写论文",
+          "初稿",
+          "投稿",
+          "预印本",
+          "paper",
+          "manuscript",
+          "submission",
+          "截稿",
+          "匿名审稿"
+        ],
+        "abstract": "港大学术 DLC · 成稿与投稿",
+        "uid": 273,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "写论文",
+            "初稿",
+            "投稿",
+            "预印本",
+            "paper",
+            "manuscript",
+            "submission",
+            "截稿",
+            "匿名审稿"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 31
+        }
+      },
+      "[港大]科研_外审与返修": {
+        "path": "世界书/港大/科研/外审与返修.yaml",
+        "keywords": [
+          "外审",
+          "返修",
+          "拒稿",
+          "退稿",
+          "转投",
+          "审稿意见",
+          "审稿人",
+          "撤稿",
+          "rebuttal",
+          "revision",
+          "desk",
+          "reject"
+        ],
+        "abstract": "港大学术 DLC · 外审与返修",
+        "uid": 274,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "外审",
+            "返修",
+            "拒稿",
+            "退稿",
+            "转投",
+            "审稿意见",
+            "审稿人",
+            "撤稿",
+            "rebuttal",
+            "revision",
+            "desk",
+            "reject"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 32
+        }
+      },
+      "[港大]科研_校样与学术交流": {
+        "path": "世界书/港大/科研/校样与学术交流.yaml",
+        "keywords": [
+          "录用",
+          "接收函",
+          "校样",
+          "正式发表",
+          "学术会议",
+          "海报展示",
+          "答辩",
+          "DOI",
+          "proof",
+          "poster"
+        ],
+        "abstract": "港大学术 DLC · 校样与学术交流",
+        "uid": 275,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "录用",
+            "接收函",
+            "校样",
+            "正式发表",
+            "学术会议",
+            "海报展示",
+            "答辩",
+            "DOI",
+            "proof",
+            "poster"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 33
+        }
       }
     },
     "扮演准则": {
