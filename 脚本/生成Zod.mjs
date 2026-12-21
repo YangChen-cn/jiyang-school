@@ -135,6 +135,7 @@ const out = [
   '    delete state?.剧情?.推进节奏;',
   '    delete state?.剧情?.事件冷却;',
   '    delete state?.剧情?.上次焦点角色;',
+  '    delete state?.主角?.科研?.能力事件;',
   '    const period = jiyang ? campusPeriod(periodDates, state?.世界?.日期, campusYear(state?.世界?.起始年份), state?.剧情?.学期) : hku ? campusPeriod(hkuPeriodDates, state?.世界?.日期, campusYear(state?.世界?.起始年份), state?.剧情?.学期) : null;',
   '    if (period && state?.剧情) state.剧情.学期 = period.id;',
   '    if (!hku && state?.剧情?.灵气复苏?.已开启 === true) {',

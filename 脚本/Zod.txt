@@ -36,6 +36,22 @@ const CampusPost = z.object({
 const PublicationList = z.union([z.string(),z.number().int().nonnegative()])
   .transform(value => typeof value === 'string' ? value : value ? '旧档待补录 × '+value : '').prefault('');
 
+const ResearchEvent = z.object({
+  标识: z.string(),
+  类型: z.string(),
+  摘要: z.string().optional(),
+  日期: z.string().optional(),
+  建议增量: z.number().int().min(1).max(6).optional(),
+});
+
+const ResearchSettlement = z.object({
+  标识: z.string(),
+  日期: z.string(),
+  类型: z.string(),
+  增量: z.number().int().min(0).max(6),
+  摘要: z.string().optional(),
+});
+
 const ResearchFields = {
   已开启:z.boolean(),
   科研能力:z.number().int().min(0).max(100).prefault(0),
@@ -46,6 +62,8 @@ const ResearchFields = {
   研究方向:z.string().prefault(''),
   当前课题:z.string().prefault(''),
   引用数:z.number().int().nonnegative().prefault(0),
+  能力事件:z.array(ResearchEvent).optional(),
+  能力记录:z.array(ResearchSettlement).optional(),
 };
 
 const migrateResearch = z.unknown().transform(value => {
@@ -513,6 +531,88 @@ const ACADEMIC_REALMS = [
   },
 ];
 
+const RESEARCH_GROWTH_BANDS = [
+  { min: 0, max: 11, single: 3, day: 3, roll30: 10 },
+  { min: 12, max: 27, single: 3, day: 3, roll30: 6 },
+  { min: 28, max: 44, single: 2, day: 2, roll30: 4 },
+  { min: 45, max: 59, single: 2, day: 2, roll30: 3 },
+  { min: 60, max: 71, single: 2, day: 2, roll30: 2 },
+  { min: 72, max: 81, single: 1, day: 1, roll30: 2 },
+  { min: 82, max: 89, single: 1, day: 1, roll30: 1 },
+  { min: 90, max: 99, single: 1, day: 1, roll30: 1 },
+];
+
+const RESEARCH_SOURCE_CAPS = [
+  { name: '基础训练', cap: 12, def: 2, pattern: /基础|入门|工具|教材|练习/ },
+  { name: '独立复现', cap: 28, def: 2, pattern: /复现|基线|baseline/i },
+  { name: '实验消融', cap: 45, def: 2, pattern: /实验|消融|田野|档案|设计/ },
+  { name: '方法创新', cap: 72, def: 3, pattern: /创新|新方法|提出|验证|改进/ },
+  { name: '领域难题', cap: 90, def: 3, pattern: /难题|攻关|瓶颈|难点/ },
+  { name: '开创突破', cap: 100, def: 4, pattern: /开创|新方向|重大理论|范式/ },
+];
+
+function parseResearchDay(raw){
+  const m=String(raw??'').trim().match(/^(\d{4})[-/年.](\d{1,2})[-/月.](\d{1,2})(?!\d)/);
+  if(!m) return '';
+  const y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]);
+  const dt=new Date(Date.UTC(y,mo-1,d));
+  if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d) return '';
+  return `${String(y).padStart(4,'0')}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+}
+function researchDayDiff(laterIso,earlierIso){
+  const a=Date.parse(laterIso+'T00:00:00Z'),b=Date.parse(earlierIso+'T00:00:00Z');
+  if(!Number.isFinite(a)||!Number.isFinite(b)) return NaN;
+  return Math.round((a-b)/86400000);
+}
+function normalizeResearchId(raw){
+  return String(raw??'').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu,'').trim();
+}
+function resolveResearchSource(raw){
+  const text=String(raw??'').trim();
+  if(!text) return null;
+  return RESEARCH_SOURCE_CAPS.find(r=>r.name===text)
+    || RESEARCH_SOURCE_CAPS.find(r=>r.pattern.test(text))
+    || null;
+}
+function researchGrowthBand(ability){
+  if(!Number.isFinite(ability)||ability>=100) return null;
+  const val=Math.max(0,Math.floor(ability));
+  return RESEARCH_GROWTH_BANDS.find(b=>val>=b.min&&val<=b.max)||null;
+}
+function cleanResearchRecords(raw){
+  if(!Array.isArray(raw)) return [];
+  const out=[];
+  for(const item of raw){
+    if(!item||typeof item!=='object') continue;
+    const 标识=String(item.标识??'').replace(/\s+/g,' ').trim().slice(0,60);
+    const 日期=parseResearchDay(item.日期);
+    const src=resolveResearchSource(item.类型);
+    const 增量=Number.isSafeInteger(item.增量)?Math.min(6,Math.max(0,item.增量)):0;
+    if(!标识||!日期||!src) continue;
+    const 摘要=String(item.摘要??'').replace(/\s+/g,' ').trim().slice(0,40);
+    out.push(摘要?{标识,日期,类型:src.name,增量,摘要}:{标识,日期,类型:src.name,增量});
+  }
+  return out.slice(-200);
+}
+function researchQuotaStatus(book,dateRaw){
+  const norm=researchStats(book||{});
+  const band=researchGrowthBand(norm.科研能力);
+  const day=parseResearchDay(dateRaw);
+  if(!band) return {band:null,dayUsed:0,dayLeft:0,roll30Used:0,roll30Left:0};
+  let dayUsed=0,roll30Used=0;
+  if(day){
+    for(const r of norm.能力记录){
+      if(r.日期===day) dayUsed+=r.增量;
+      const diff=researchDayDiff(day,r.日期);
+      if(diff>=0&&diff<=29) roll30Used+=r.增量;
+    }
+  }
+  return {
+    band,dayUsed,dayLeft:Math.max(0,band.day-dayUsed),
+    roll30Used,roll30Left:Math.max(0,band.roll30-roll30Used),
+  };
+}
+
 function researchStats(old={},patch={}){
   const count=(key,max=Number.MAX_SAFE_INTEGER,fallback=0)=>{
     const n=Number.isSafeInteger(patch[key])?patch[key]:old[key];
@@ -537,6 +637,7 @@ function researchStats(old={},patch={}){
     引用数:count('引用数'),
     研究方向:cleanText('研究方向',60),
     当前课题:cleanText('当前课题',80),
+    能力记录:cleanResearchRecords(Array.isArray(patch.能力记录)?patch.能力记录:old.能力记录),
   };
 }
 function settleResearch(state,before){
@@ -545,11 +646,62 @@ function settleResearch(state,before){
   if(!old){delete state.主角.科研;return;}
   const active=old.已开启 && state.世界?.当前校区==='香港大学' && before.世界?.当前校区==='香港大学';
   const baseline=researchStats(old);
-  const next=researchStats(old,active?state.主角.科研||{}:{});
-  for(const key of ['其他论文','博士进度','科研能力','引用数']) next[key]=Math.max(next[key],baseline[key]);
+  const incoming=active?state.主角.科研||{}:{};
+  const next=researchStats(old,incoming);
+  for(const key of ['其他论文','博士进度','引用数']) next[key]=Math.max(next[key],baseline[key]);
   for(const key of ['研究方向','当前课题']){
     if(!active || !next[key]) next[key]=baseline[key];
   }
+  // 科研能力与能力记录一律以旧档为基准，只接受本轮有效能力事件结算，禁止直改刷分。
+  let curAbility=baseline.科研能力;
+  const records=baseline.能力记录.map(r=>({...r}));
+  const rawEvents=active&&Array.isArray(incoming.能力事件)?incoming.能力事件:[];
+  if(rawEvents.length){
+    const today=parseResearchDay(state.世界?.日期)||parseResearchDay(before.世界?.日期);
+    const settledIds=new Set(records.map(r=>normalizeResearchId(r.标识)).filter(Boolean));
+    const ordered=rawEvents
+      .map((ev,idx)=>{
+        if(!ev||typeof ev!=='object') return null;
+        let evDate=parseResearchDay(ev.日期)||today;
+        if(today&&evDate&&evDate>today) evDate=today;
+        return {ev,idx,evDate};
+      })
+      .filter(Boolean)
+      .sort((a,b)=>(a.evDate||'').localeCompare(b.evDate||'')||a.idx-b.idx);
+    for(const {ev,evDate} of ordered){
+      if(!evDate) continue;
+      const idText=String(ev.标识??'').replace(/\s+/g,' ').trim().slice(0,60);
+      const idNorm=normalizeResearchId(idText);
+      if(!idNorm||settledIds.has(idNorm)) continue;
+      const src=resolveResearchSource(ev.类型);
+      if(!src) continue;
+      const band=researchGrowthBand(curAbility);
+      let gain=0;
+      if(band){
+        let dayUsed=0,roll30Used=0;
+        for(const r of records){
+          if(r.日期===evDate) dayUsed+=r.增量;
+          const diff=researchDayDiff(evDate,r.日期);
+          if(diff>=0&&diff<=29) roll30Used+=r.增量;
+        }
+        const suggested=Number.isSafeInteger(ev.建议增量)?Math.max(0,Math.min(6,ev.建议增量)):src.def;
+        gain=Math.max(0,Math.min(
+          suggested,
+          band.single,
+          Math.max(0,band.day-dayUsed),
+          Math.max(0,band.roll30-roll30Used),
+          Math.max(0,src.cap-curAbility),
+          100-curAbility
+        ));
+      }
+      curAbility+=gain;
+      settledIds.add(idNorm);
+      const summary=String(ev.摘要??'').replace(/\s+/g,' ').trim().slice(0,40);
+      records.push(summary?{标识:idText,日期:evDate,类型:src.name,增量:gain,摘要:summary}:{标识:idText,日期:evDate,类型:src.name,增量:gain});
+    }
+  }
+  next.科研能力=curAbility;
+  next.能力记录=records.slice(-200);
   state.主角.科研=next;
 }
 function academicRealm(raw){
@@ -1346,6 +1498,7 @@ $(async () => {
     delete state?.剧情?.推进节奏;
     delete state?.剧情?.事件冷却;
     delete state?.剧情?.上次焦点角色;
+    delete state?.主角?.科研?.能力事件;
     const period = jiyang ? campusPeriod(periodDates, state?.世界?.日期, campusYear(state?.世界?.起始年份), state?.剧情?.学期) : hku ? campusPeriod(hkuPeriodDates, state?.世界?.日期, campusYear(state?.世界?.起始年份), state?.剧情?.学期) : null;
     if (period && state?.剧情) state.剧情.学期 = period.id;
     if (!hku && state?.剧情?.灵气复苏?.已开启 === true) {

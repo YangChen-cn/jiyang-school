@@ -32,6 +32,22 @@ const CampusPost = z.object({
 const PublicationList = z.union([z.string(),z.number().int().nonnegative()])
   .transform(value => typeof value === 'string' ? value : value ? '旧档待补录 × '+value : '').prefault('');
 
+const ResearchEvent = z.object({
+  标识: z.string(),
+  类型: z.string(),
+  摘要: z.string().optional(),
+  日期: z.string().optional(),
+  建议增量: z.number().int().min(1).max(6).optional(),
+});
+
+const ResearchSettlement = z.object({
+  标识: z.string(),
+  日期: z.string(),
+  类型: z.string(),
+  增量: z.number().int().min(0).max(6),
+  摘要: z.string().optional(),
+});
+
 const ResearchFields = {
   已开启:z.boolean(),
   科研能力:z.number().int().min(0).max(100).prefault(0),
@@ -42,6 +58,8 @@ const ResearchFields = {
   研究方向:z.string().prefault(''),
   当前课题:z.string().prefault(''),
   引用数:z.number().int().nonnegative().prefault(0),
+  能力事件:z.array(ResearchEvent).optional(),
+  能力记录:z.array(ResearchSettlement).optional(),
 };
 
 const migrateResearch = z.unknown().transform(value => {

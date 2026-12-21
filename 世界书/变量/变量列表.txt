@@ -36,6 +36,9 @@ if(snapshot.主角?.科研){
     if(引用数>0) out.引用数=引用数;
     if(研究方向) out.研究方向=研究方向;
     if(当前课题) out.当前课题=当前课题;
+    if(Array.isArray(book.能力记录)&&book.能力记录.length){
+      out.最近结算=book.能力记录.slice(-6).map(r=>r?.标识).filter(Boolean);
+    }
     player.科研=out;
   }
 }

@@ -2388,6 +2388,87 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    assert.match(snap,/Reconstructing Rain/);
    assert.match(snap,/Light in Motion/);
    assert.doesNotMatch(snap,/测试导师|Guodong Li/);
+   // Issue #19 科研能力硬约束回归：禁止直改刷满、同日与滚动30日上限、来源封顶、成果去重、跨月RP一致性、旧档兼容。
+   {
+     const mk=(date,ability,records)=>({世界:{当前校区:'香港大学',日期:date},主角:{科研:{已开启:true,科研能力:ability,...(records?{能力记录:records}:{})}}});
+     // 1. 直接把能力从 0 写成 100 且无有效事件 → 保持 0，并初始化空能力记录。
+     const old0=mk('2025/07/01',0);
+     const cheat=structuredClone(old0);
+     cheat.主角.科研.科研能力=100;
+     callbackBox.pace({stat_data:cheat},{stat_data:old0});
+     assert.equal(cheat.主角.科研.科研能力,0);
+     assert.deepEqual(JSON.parse(JSON.stringify(cheat.主角.科研.能力记录)),[]);
+     // 2. 同日多轮做实验不超当日上限，且同一成果改写标点/跨月重复汇报不加分。
+     const day1a=structuredClone(cheat);
+     day1a.主角.科研.能力事件=[{标识:'PyTorch/入门练习',类型:'基础训练',摘要:'跑通线性回归',建议增量:6}];
+     callbackBox.pace({stat_data:day1a},{stat_data:cheat});
+     assert.equal(day1a.主角.科研.科研能力,3);
+     assert.equal(day1a.主角.科研.能力事件,undefined);
+     const day1b=structuredClone(day1a);
+     day1b.主角.科研.能力事件=[{标识:'NumPy/矩阵练习',类型:'基础训练',建议增量:3}];
+     callbackBox.pace({stat_data:day1b},{stat_data:day1a});
+     assert.equal(day1b.主角.科研.科研能力,3);
+     const nextMonthDup=structuredClone(day1b);
+     nextMonthDup.世界.日期='2025/08/15';
+     nextMonthDup.主角.科研.能力事件=[{标识:'PyTorch 入门练习！',类型:'基础训练',建议增量:3}];
+     callbackBox.pace({stat_data:nextMonthDup},{stat_data:day1b});
+     assert.equal(nextMonthDup.主角.科研.科研能力,3);
+     // 3. 能力 30 且过去 29 天已加 3 点，当日完成消融实验即使建议 +6 也只能加 1 点；次日跨月仍受 30 日滚动额度限制。
+     const rollBase=mk('2025/07/31',30,[
+       {标识:'旧成果A',日期:'2025-07-05',类型:'独立复现',增量:2},
+       {标识:'旧成果B',日期:'2025-07-20',类型:'实验消融',增量:1},
+     ]);
+     const rollTry=structuredClone(rollBase);
+     rollTry.主角.科研.能力事件=[{标识:'新消融实验1',类型:'实验消融',摘要:'补做关键消融',建议增量:6}];
+     callbackBox.pace({stat_data:rollTry},{stat_data:rollBase});
+     assert.equal(rollTry.主角.科研.科研能力,31);
+     const rollNextMonth=structuredClone(rollTry);
+     rollNextMonth.世界.日期='2025/08/01';
+     rollNextMonth.主角.科研.能力事件=[{标识:'新消融实验2',类型:'实验消融',建议增量:2}];
+     callbackBox.pace({stat_data:rollNextMonth},{stat_data:rollTry});
+     assert.equal(rollNextMonth.主角.科研.科研能力,31);
+     // 4. 来源封顶：能力 27 独立复现最多 +1 到 28；能力 90 基础训练 +0。
+     const cap27Base=mk('2025/09/01',27,[]);
+     const cap27Next=structuredClone(cap27Base);
+     cap27Next.主角.科研.能力事件=[{标识:'复现顶会代码',类型:'独立复现',建议增量:3}];
+     callbackBox.pace({stat_data:cap27Next},{stat_data:cap27Base});
+     assert.equal(cap27Next.主角.科研.科研能力,28);
+     const cap90Base=mk('2025/09/01',90,[]);
+     const cap90Next=structuredClone(cap90Base);
+     cap90Next.主角.科研.能力事件=[{标识:'重学PyTorch',类型:'基础训练',建议增量:3}];
+     callbackBox.pace({stat_data:cap90Next},{stat_data:cap90Base});
+     assert.equal(cap90Next.主角.科研.科研能力,90);
+     // 5. 跨月 RP 一致性：3 项带日期成果「逐日 3 轮」与「一次跳过暑假」结果完全一致；纯跳时间不加点。
+     const summerEvents=[
+       {标识:'暑研/复现基线A',类型:'独立复现',日期:'2025-07-05',建议增量:3},
+       {标识:'暑研/复现基线B',类型:'独立复现',日期:'2025-08-10',建议增量:3},
+       {标识:'暑研/提出新方法',类型:'方法创新',日期:'2025-09-02',建议增量:4},
+     ];
+     let stepState=mk('2025/07/01',20,[]);
+     for(const ev of summerEvents){
+       const nextStep=structuredClone(stepState);
+       nextStep.世界.日期=ev.日期.replaceAll('-','/');
+       nextStep.主角.科研.能力事件=[ev];
+       callbackBox.pace({stat_data:nextStep},{stat_data:stepState});
+       stepState=nextStep;
+     }
+     const skipBase=mk('2025/07/01',20,[]);
+     const skipNext=structuredClone(skipBase);
+     skipNext.世界.日期='2025/09/02';
+     skipNext.主角.科研.能力事件=summerEvents;
+     callbackBox.pace({stat_data:skipNext},{stat_data:skipBase});
+     assert.equal(skipNext.主角.科研.科研能力,stepState.主角.科研.科研能力);
+     assert.deepEqual(JSON.parse(JSON.stringify(skipNext.主角.科研.能力记录)),JSON.parse(JSON.stringify(stepState.主角.科研.能力记录)));
+     const pureJump=structuredClone(skipBase);
+     pureJump.世界.日期='2025/09/02';
+     callbackBox.pace({stat_data:pureJump},{stat_data:skipBase});
+     assert.equal(pureJump.主角.科研.科研能力,20);
+     // 6. 旧档无能力记录保留原能力，且快照仅暴露精简最近结算、不暴露能力事件。
+     const snapWithRec=render(snapshotTpl,{stat_data:stepState});
+     assert.match(snapWithRec,/最近结算/);
+     assert.match(snapWithRec,/暑研\/提出新方法/);
+     assert.doesNotMatch(snapWithRec,/能力事件|能力记录/);
+   }
    await press('[data-run=pause]');
    assert.equal(mockChats.B.stat_data.主角.科研.已开启,false);
    assert.doesNotMatch(render(snapshotTpl,mockChats.B),/博士进度/);
