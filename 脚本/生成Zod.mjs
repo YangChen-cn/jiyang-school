@@ -56,7 +56,7 @@ for (const [file, name] of [
   fs.writeFileSync(target, text.replace(marker, () => '  // DLC_PROGRESS_BEGIN\n' + body + '\n  // DLC_PROGRESS_END'));
 }
 
-const bibliography=['论文书目.js','书目排版.js'].map(file=>fs.readFileSync(path.join(here,file),'utf8')).join('\n');
+const bibliography=['论文书目.js','科研.js','书目排版.js'].map(file=>fs.readFileSync(path.join(here,file),'utf8')).join('\n');
 const rates = fs.readFileSync(path.join(here,'三币折算.js'),'utf8');
 const statusPath=path.join(here,'状态栏渲染引擎.js');
 const statusSrc=fs.readFileSync(statusPath,'utf8');
@@ -65,7 +65,7 @@ if(statusSrc.match(bibSlot)?.length!==1) throw Error('缺少书目标记');
 const fxSlot=/  \/\/ FX_BEGIN[\s\S]*?  \/\/ FX_END/g;
 if(statusSrc.match(fxSlot)?.length!==1) throw Error('缺少汇率标记');
 fs.writeFileSync(statusPath,statusSrc.replace(bibSlot,()=> '  // BIB_BEGIN\n'+bibliography+'  // BIB_END').replace(fxSlot,()=> '  // FX_BEGIN\n'+rates+'  // FX_END'));
-const exchange = ['三币折算.js','港股.js','历史行情.js','股息.js','收市更新.js','港股页面.js','论文书目.js','书目排版.js','科研.js','科研手册.js'].map(file=>fs.readFileSync(path.join(here,file),'utf8')).join('\n');
+const exchange = ['三币折算.js','港股.js','历史行情.js','股息.js','收市更新.js','港股页面.js','论文书目.js','科研.js','书目排版.js','科研手册.js'].map(file=>fs.readFileSync(path.join(here,file),'utf8')).join('\n');
 const consolePath = path.join(here,'多功能悬浮球.js');
 const consoleText = fs.readFileSync(consolePath,'utf8');
 const slot = /  \/\/ HK_STOCK_BEGIN[\s\S]*?  \/\/ HK_STOCK_END/g;

@@ -19,7 +19,7 @@
   const DLC_ENTRIES = [{"name":"[DLC]灵气复苏总纲与异象日程","enabled":true,"strategy":{"type":"constant"},"position":{"type":"before_character_definition","order":22},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n<%_ {\n  // DLC_PROGRESS_BEGIN\n  function campusDlcProgress(originRaw, currentRaw, startYearRaw, paceRaw) {\n    const oriYearMatch = String(originRaw || currentRaw || '').trim().match(/^(\\d{4})/);\n    const parsedYear = Number(startYearRaw);\n    const startYear = (Number.isInteger(parsedYear) && parsedYear >= 1000 && parsedYear <= 9900)\n      ? parsedYear\n      : (oriYearMatch ? Number(oriYearMatch[1]) : 2020);\n    function parseDay(raw) {\n      const match = String(raw || '').trim().match(/^(\\d{4})[-/年.](\\d{1,2})[-/月.](\\d{1,2})(?!\\d)/);\n      if (!match) return null;\n      const [, y, m, d] = match.map(Number);\n      const day = new Date(Date.UTC(y, m - 1, d));\n      return day.getUTCFullYear() === y && day.getUTCMonth() === m - 1 && day.getUTCDate() === d ? day.getTime() : null;\n    }\n    const oriMs = parseDay(originRaw) ?? parseDay(currentRaw) ?? Date.UTC(startYear, 8, 1);\n    const curMs = parseDay(currentRaw) ?? oriMs;\n    const originDate = new Date(oriMs).toISOString().slice(0, 10);\n    const currentDate = new Date(curMs).toISOString().slice(0, 10);\n    const gradMs = Date.UTC(startYear + 2, 6, 1);\n    const isPostGradOrigin = oriMs >= gradMs;\n    const remainDays = isPostGradOrigin ? 0 : Math.floor((gradMs - oriMs) / 86400000);\n    const baseTotal = isPostGradOrigin ? 90 : Math.max(120, Math.min(400, Math.floor(remainDays * 0.92)));\n    const pace = ['适中', '紧凑', '极速'].find(label => String(paceRaw).includes(label)) || '慢热';\n    const paceScale = pace === '适中' ? 0.5 : pace === '紧凑' ? 0.25 : pace === '极速' ? 0.12 : 1;\n    const totalDays = Math.max(8, Math.round(baseTotal * paceScale));\n    const s1 = Math.max(1, Math.round(totalDays * 45 / 400));\n    const s2 = Math.max(s1 + 1, Math.round(totalDays * 120 / 400));\n    const s3 = Math.max(s2 + 1, Math.round(totalDays * 240 / 400));\n    const s4 = totalDays;\n    const dayNumber = Math.max(1, Math.floor((curMs - oriMs) / 86400000) + 1);\n    const stageIndex = dayNumber <= s1 ? 0 : dayNumber <= s2 ? 1 : dayNumber <= s3 ? 2 : dayNumber <= s4 ? 3 : 4;\n    const stageName = ['微兆潜龙期', '灵潮初涌期', '龙眼破禁期', '潜龙秘序期', '百宗出山期'][stageIndex];\n    const modeLabel = pace === '慢热'\n      ? (isPostGradOrigin ? '毕业后90日线' : totalDays < 400 ? `高三自适应${totalDays}日线` : '400日标准线')\n      : `${pace} · ${totalDays}日线`;\n    return { originDate, currentDate, dayNumber, stageIndex, stageName, stage: stageName, totalDays, s1, s2, s3, s4, isPostGradOrigin, pace, modeLabel };\n  }\n  // DLC_PROGRESS_END\nconst {originDate:dlcOriginDate,dayNumber,stageName,pace:paceName,s1,s2,s3,s4,isPostGradOrigin} = campusDlcProgress(\n  getvar('stat_data.剧情.灵气复苏.开启日期'),getvar('stat_data.世界.日期'),\n  getvar('stat_data.世界.起始年份'),getvar('stat_data.剧情.灵气复苏.节奏'));\nconst realm = String(getvar('stat_data.主角.修行.境界', { defaults: '' }) || '未引气（凡躯）');\nconst modeText = paceName === '慢热'\n  ? (isPostGradOrigin ? '毕业后 90 日紧凑线' : s4 < 400 ? '高三自适应 ' + s4 + ' 日线' : '400 日慢热长线')\n  : (paceName + ' · ' + s4 + ' 日线');\n_%>\n[都市修仙DLC：华夏潜龙与灵气复苏总纲｜开启日：<%= dlcOriginDate %>｜第 <%= dayNumber %> 日（<%= stageName %>）｜本档前四期共 <%= s4 %> 日（<%= paceName %>）｜主角境界：<%= realm %>]\n\n华夏龙脉与暨阳暗局:\n  潜龙归元窍: 暨阳实为华夏南干龙入越沉睡主窍「越中潜龙·归元眼」（北承会稽、东抱老鹰山、南接浦阳江），古镇山大阵敛藏地脉不外泄；灵气前期主自老鹰山荒脉与城郊古窍极其缓慢渗露，普通市区与校园仍维持常人世界底色。\n  太微云岫祖庭: 老鹰山深处沉封着昔年浙东名宗「太微云岫宗」外门山阵与残殿，守灯执事周伯独自守望，严守山门因果。\n  阵内避世与老怪出山铁律: 末法时各宗将地气锁进山阵，阵外恢复慢。第<%= s4 + 1 %>日前金丹以上离阵动用修为会倒耗本源，外务多由低阶门人或书信代办。\n  世家同源线索: 暨阳苏家实与魔都「苏氏沧溟水府」百年前同源分家，家传已断。苏晚棠的水脉显化与认亲各循实证。「澹珠记」纯系凡俗珍珠生意，与修行毫无关联。\n\n修行总纲:\n  灵根稀缺与仙凡两隔: 真灵根万中无一。故人各有学业、生计与志愿，知情、修行、拜师分别取决于亲历、实修与本人选择。\n  现世双轨与校园锚点: 灵潮阶段决定当地能出现什么。考试、约定与返校时间照常，远行、闭关和养伤占用实际日程；缺席后果沿校规和既有关系展开。\n  绝密防全知降级: 目击者只知声色冷暖，转述保留出处与疑点。隐秘特调单线核验，校方按事故和考勤处理，原有照片、证词和记忆继续有效。\n  四层空间秩序: 校城依常理，秘市凭信物，祖庭凭引荐，遗迹依阵势。修为影响感知与承受力，亲疏仍看具体相处。\n  奇遇独立性: 普通店铺、社团、竞赛和家庭纠纷沿原有因果解决。人物主动追索或已发生的修行后果才把两线接到一起。\n\n当前日历阶段异象（本档共 <%= s4 %> 天前四阶段演化｜<%= modeText %>）:\n<%_ if (dayNumber <= s1) { _%>\n  - 第一阶段·微兆潜龙期（第1～<%= s1 %>天）：老鹰山夜现数秒低空青白微晕，地磁微跳，旧调频收音机深夜偶掠十秒风铃清音（气象台以逆温静电解释）。极少数感气者于山林晨雾间偶可察清冽微风，周伯开始暗自审视来客骨相，市区与校园毫无异样。\n<%_ } else if (dayNumber <= s2) { _%>\n  - 第二阶段·灵潮初涌期（第<%= s1 + 1 %>～<%= s2 %>天）：老鹰山听风亭一带吐纳具清神微效；坊间极少数体修传人与稀少感气者偶生丹田微暖，真品古器偶生微光；杭城、魔都世家与名山外院暗调游方耳目。医院极少数无病变异象门诊被隐秘系统脱敏归档，大众媒体与普通学校只字不提。\n<%_ } else if (dayNumber <= s3) { _%>\n  - 第三阶段·龙眼破禁期（第<%= s2 + 1 %>～<%= s3 %>天）：老鹰山与城郊归元眼支脉晨昏雾霭渐厚，雷夜偶见弧光偏折；少数散落民间与隐门新秀私下可展微末道法，杭城夜集坊市开始秘密流通灵材符器。国家「特种气象与非典型样本调查组（隐秘特调）」便装单线接触极少数异常样本，严禁公开；深探线索者可试叩山腹沉封山门。\n<%_ } else if (dayNumber <= s4) { _%>\n  - 第四阶段·潜龙秘序期（第<%= s3 + 1 %>～<%= s4 %>天）：表层都市照常运转，学业与毕业去向随校历及剧情推进，里世界渐次成型——特调单线暗控，杭城魔都世家与各名山外门真传陆续现身越中暗探归元眼脉动，少数身负渊源或奇遇之人迎来关键抉择。\n<%_ } else { _%>\n  - 第五阶段·百宗出山期（第<%= s4 + 1 %>天起）：外界游离灵气终跨「出阵不损道基」阈值！各宗门与世家闭死关的金丹老祖、假婴宿老与元婴真君陆续突破瓶口或解封出山重定座次，表层仍守现代法治遮掩。\n<%_ } _%>\n<%_ } _%>\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"[DLC]境界描述","enabled":true,"strategy":{"type":"selective","keys":["修行境界","修炼境界","修仙境界","引气感灵","炼气","筑基","金丹","元婴","化神","体修","炼体","锻体","什么境界","境界划分","神识","灵压","威压","识海","神魂","精血","斗法","交手"],"scan_depth":4},"position":{"type":"before_character_definition","order":23},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n[DLC｜境界描述]\n- 凡躯与引气感灵：凡躯可练站桩吐纳；有灵根者在引气时能分辨灵息、引出微弱反应。感知时断时续，离开灵眼后也可能沉寂。\n- 炼气（初/中/后/大圆满）：从能留住一缕灵息，到按周天稳定调运。能施短促小术、护身或温养轻伤；灵气稀薄处更看重消耗和恢复。\n- 筑基：灵息在体内成稳定循环，施术、护体与借器逐渐可靠。短时压阵有余，持续御使法器仍受功法和灵力约束。\n- 金丹：灵力凝聚入丹，能长期维持中型术法，感知与控制显著加深。\n- 元婴：元神凝成独立根基，术法与感知更细，护神与隔阵施术可见于实际所学。成婴本身须经大劫，劫后仍有养稳阶段。\n- 化神及以上：神识可与地脉、阵域或所悟之道相合。以后每进一步，由现有功法与所遇机缘定义表现，寿元与感知跨度随故事逐步显现。\n- 体修/炼体：外家桩功与筋骨锤炼统一归入修仙体系下的「体修」支脉（如锻体打底接引气，入炼气、筑基后以真气或气血共炼肉身），与气修共走统一境界阶梯。\n\n[灵根资质与体质差异]\n- 灵根资质：单系真灵根引气最纯、同系术法与功法事半功倍（水木偏温养神魂与水脉共鸣，金火偏攻伐淬炼与丹器）；双灵根兼顾两道、进境略缓但变化多；五行杂灵根博而难精，早期吐纳较慢却不排斥任何五行功法与器物；无灵根则可走外家桩功入「体修」淬骨，或借外丹符器另辟蹊径，不封死仙途。「未测」按尚未验灵、待剧情揭晓处理。\n- 体质差异：凡体根基平实、不易招惹地脉异动或宗门觊觎；通灵体质（及各类后天灵体）对地脉灵雾、阵纹与古器天然敏锐、感气更快，但易偏寒偏燥或引人侧目；先天道体诸脉通透、破障悟道事半功倍，却易招大宗争揽或因果注视。「未明」按尚未显化处理。\n\n[修仙感官与战力法则]\n- 神识探查边界：依托魂魄本源，随境界与功法增强。低阶释放神识易被高阶察觉，且可被禁制、护阵或敛息法宝阻隔；过度催动伤魂。探查高阶或隐匿者仅见模糊直觉（如威压深不可测、寒意迫人），禁止凭空扫出确切境界或心声。\n- 灵压压制阶梯：同小境靠术法、阵器与心法博弈；高一小境稳占先机但仍可破防周旋；高数小境灵力滞涩须借底牌；跨一大境形成神魂与灵压碾压，低阶心神震颤、术法难成，燃血拼命亦难越阶斩杀（可凭护魂器、隐匿诀或高阶护持缓解）。\n- 识海·神魂·精血：识海受损则神识紊乱、术法失控；神魂为道基根本，伤则难愈；精血用于祭炼本命器或催动搏命秘术，透支必损本源寿元。\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"[DLC]破境判定","enabled":true,"strategy":{"type":"selective","keys":["破境","冲关","冲境","突破境界","境界突破","突破瓶颈","尝试筑基","尝试结丹","结丹劫","元婴劫","天劫"],"scan_depth":4},"position":{"type":"before_character_definition","order":24},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n[DLC｜破境判定]\n- 以当事人实际冲关为触发。交谈、查典籍、预作准备时只交代眼前条件。判断依据：当前境界与积累、相关功法或感悟、场地与可用灵材、当前伤势和护法。\n- 小境按已练熟的能力与实际调息推进；跨大境须把具体感悟、机缘或劫难代价写进正文。时机和境界上限由剧情打开，当前灵气感应只作积累证据之一。\n- 资质与体质联动：单系与契合灵根在对应灵脉或功法下蓄气更快；杂灵根破大境需更足灵材与打磨；无灵根体修凭筋骨极限、外药淬体与拳意叩关，不强制套用气修引气模板。通灵或偏性灵体破关时感应易骤涨（需防灵力走偏），先天道体稳境与抵御问心阻滞占优。\n- 条件不足时可停功、退回养伤或等待下一次机会；硬撑的损耗随实际过程体现。暂稳只算站住关口，突破成立才记录新境。\n- 闭关按实际起止时间推移。临近考试或约定时可择短功、改期或继续；只有实际错过的事项留下后果。护法所得是亲历见闻。\n- 主角成功后同轮更新「主角.修行.境界」；跨大境时按新境初阶回落灵气感应，实际习得的法门才写入功法与秘术。失败保留原境，按已发生的后果结算。\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"[DLC]华夏修行界与三教总览","enabled":true,"strategy":{"type":"constant"},"position":{"type":"before_character_definition","order":25},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n[DLC｜华夏修行界与三教总览]\n三教并流与仙道诸途:\n  里世界以「道、佛、儒」三教正统与上古杂流立世，表层守现代法治：\n  - 道门：分内丹「全真清修脉」、雷法敕令「正一符箓脉」、外丹炉火「丹鼎仙宗」与剑道/太极脉。\n  - 佛门禅密：重止观定神与护法金刚相，最擅稳固元神、镇压心魔劫。\n  - 儒道文骨（江南独尊）：以文载道、养浩然文胆，落笔成宪、剑出浩然正气，专克邪祟。\n  - 体修之道：外门桩功与炼体锤肉为入道筑底一途（尤以武当外门、散修体魄为多），随引气破境共走炼气、筑基之阶。\n\n战力层级与隐秘红线:\n  - 外门别院/小族常驻筑基执事；顶尖世家祖祠镇假丹至金丹供奉；名山洞天深藏金丹长老乃至元婴真君/化神宿老。\n  - 「隐秘特调」协同名山共守「不伤凡人、不于俗世显圣、不乱现代法治」三条红线，寻常目击由地方查证，跨派争议凭证物邀第三方见证，伤及市民才由特调介入追责。\n\n各地传承:\n  - 杭城钱塘：钱塘谢氏剑庐（儒道剑脉）、西溪葛氏丹霞（丹鼎仙宗）、南屏法华禅院（佛门止观）。\n  - 魔都沪上：魔都苏氏水府（沧溟水脉大族）、申城天星钟氏（太乙星算与空间阵道）。\n  - 浙东近山：太微云岫宗、天台赤城洞天、四明赤水剑宗、天目灵虚宫。\n  - 神州名山：茅山上清宗、龙虎山天师府、终南山楼观台、青城山丈人洞天、武当山紫霄宫，以及东海蓬莱（崇明归墟）与西域昆仑祖脉。\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"[DLC]世家_钱塘谢氏剑庐","enabled":true,"strategy":{"type":"selective","keys":["谢氏剑庐","钱塘谢氏","谢昭宁","青莲截江剑","文心圭","六和塔","钱塘潮汐秘市","潮汐秘市"],"scan_depth":4},"position":{"type":"before_character_definition","order":26},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n[DLC｜世家_钱塘谢氏剑庐]\n宗族渊源:\n  盘踞钱塘潮畔近千年的**儒道兼修剑道世家**，祖上乃南宋护驾渡江的儒修剑仙一脉，外示江南清望门庭、学术基金与藏书大家，实为名动浙北的高门仙族。\n祖庭与实力底蕴:\n  - 核心祖庐隐于钱塘六和塔底「镇江古眼」地脉深处，借千古怒潮煞气炼剑养气；族祠常驻**两位金丹中期供奉**，筑基后期剑士十余人，另有护族剑阵「春秋星河阵」。\n  - 末法闭关与传承分工：此前因外界灵气枯竭、老供奉出阵必损本源修为，两位金丹老祖长年封坐六和塔古眼大阵内；家族俗世产业、商业合规与钱塘秘市统筹便由兼在浙江大学修读工商管理的嫡系**小公主「谢昭宁」**对外出面执掌，待灵气复苏数月后闭关老祖方可破关行走江南。\n  - 镇族灵宝：上古青玉尺《文心圭》与半截斩蛟古剑「青莲」，一旦齐鸣可借钱塘江潮引动天地浩然正气。\n修行流派与绝学:\n  - 独修「以文入道、以儒养剑」：《春秋养吾气》淬炼文胆神识（心境清明、专克魅惑心魔与邪道诡法），配以《青莲截江剑》十三种剑势，刚直浩大、可截江断流。\n  - 门风极重士人风骨与因果信诺，最轻视趋炎附势或市井狡诈之徒，却对正气凛然、或身负古宗正统道韵（如太微云岫玄印道韵）之人格外青眼。\n交互钩子与世俗暗线:\n  - 与西溪葛氏共同轮值主持朔望夜的**钱塘潮汐秘市**，以真气叩击玄铁令方得踏入江雾幻阵。\n  - 学校研学走公开展厅，柜中潮表漏印一个朔日。馆员可出示勘误单；持令另约谢氏，才有机会从背页查到秘市轮值。求授剑意另过文胆观气与剑碑试锋。\n  - 秘市旧例「一物两签」：寄主留来历，见证人记可验功用。钱款付脚费和鉴验费，灵物多凭等价物或约定劳务交换。谈价、寄存、成交分开结算。\n  - 一签写着「老鹰山泉样」，另一签却落款西溪。葛氏要验药性，谢氏要找原寄主。可查封口、等下个朔望对质或撤回寄存；错过末班车的代价照常。\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"[DLC]世家_西溪葛氏丹霞","enabled":true,"strategy":{"type":"selective","keys":["西溪葛氏","葛氏丹霞","葛洪","抱朴丹霞","赤蛟焚天残炉","筑基丹","紫金固元丹","化劫玉髓膏"],"scan_depth":4},"position":{"type":"before_character_definition","order":26},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n[DLC｜世家_西溪葛氏丹霞]\n宗族渊源:\n  道门正统**丹鼎仙宗支脉**，祖承东晋丹道祖师葛洪（抱朴子）炼丹服食余绪。门庭隐在杭城西溪烟水深处，以大型生态秘园与非遗古方药庄掩人耳目，实则整片湿地下伏一座「抱朴丹霞小洞天」。\n祖庭与实力底蕴:\n  - 洞天之内地火澄明、药气成霞，由一位寿逾两百载、控火神乎其技的**金丹初期长老**坐镇护炉，门下皆精擅辩药、凝液、布聚灵温养大阵的筑基丹师。\n  - 镇族重器：传自六朝的**「赤蛟焚天残炉」**（残存灵宝级器纹，虽缺一足仍可借地火稳炼四品以下仙丹）。\n修行流派与核心奇珍:\n  - 专精道门外丹炉火与太阴温脉秘术；在灵气稀薄的当今，乃是江南极少数仍能实打实开炉炼成**「筑基丹」「九转紫金固元丹」「化劫玉髓膏」**等真丹古方的丹道巨擘。\n  - 对云清晏身上「金丹裂隙与元婴寒煞劫伤」以及体修淬骨破境所需的续脉灵药极有通路。\n交互法则与分寸:\n  - 葛氏奉行「丹不轻出、药随因果卖」，极少为世俗纸币动容，唯收稀世百年灵药、古老丹方残页、真灵矿石或等值人情因果契约（若主角探得老鹰山太微云岫宗残毁丹房遗株，正可作为叩开葛氏大门的硬筹码）。\n旧方回访: 药师案头有两张同名泉样签，一张是山上原水，一张是西溪复配的对照样。两盏都能催开药花，只有原水在退潮后凝一圈白痕。验完可换一页复配方，留泉养井也有交代。\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"[DLC]世家_魔都苏氏水府","enabled":true,"strategy":{"type":"selective","keys":["魔都苏氏","苏氏水府","沧溟水府","潮汐分海佩","紫府观潮诀","沧溟七杀剑","沧溟祖谱","暨阳苏家"],"scan_depth":4},"position":{"type":"before_character_definition","order":26},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n[DLC｜世家_魔都苏氏水府]\n宗族渊源与骇人底蕴:\n  魔都乃至全江南隐世修仙世家之巅，先祖乃上古得道海上水剑散仙。外显产业横跨沪上远洋航运、高新资本与外滩老楼，真核心却深藏于东海近海孤屿与浦江海底灵窍相连的**「沧溟水府」洞天**。\n  - **实力标尺**：族祠深处常驻**两尊金丹巅峰太上供奉，更有传闻半只脚踏入元婴期、长年闭死关续命的太上老祖**镇压气运；嫡系子弟多具高阶水灵根或太阴剑骨，筑基如林。\n  - **道统绝学**：主修道门玄水剑道最高典籍《紫府观潮诀》与《沧溟七杀剑》，仗海潮增幅可越阶攻伐；镇族上品法宝为**「潮汐分海佩」**，引之可分江断海、镇压一方水脉灵眼。\n\n暨阳苏家同源之秘（百年前分家 × 保有先天仙缘）:\n  - **分枝源流**：约百年前天地灵气枯竭渐深、海外杀劫骤起，魔都苏氏为留存俗世香火退路，令一房旁系族人携半枚旧水玉符悄然迁至浙中越地暨阳山下湖一带扎根（即苏晚棠父亲苏建国一脉的先祖）。\n  - **尘俗隐迹**：几代下来末法无灵，暨阳苏家彻底转入凡俗商海，凭水乡珍珠产业发家，苏建国、周丽萍与苏晚棠这一代早已不知先祖曾御剑踏海、分江斩蛟，只当祖上曾是江南老字号名门（注：「澹珠记」淡水珍珠生意纯属凡俗商业，与苏氏玄水修真毫无关联，严禁牵强捆绑）。\n  - **先天太阴水脉仙缘**：祖谱血鉴只能照出越中一带微光。查清哪一房迁居须以旧水玉符断纹比对船行寄件簿；具体灵根另凭本人显化。\n  - **两封家书**：族谱房想补齐失名的一页，修行一房却在寻接掌观潮诀的人。前者愿寄回旧照，后者要面谈。苏家可只认先人、暂存信件或另约核验。登谱、传法各立一约。\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"[DLC]世家_申城天星钟氏","enabled":true,"strategy":{"type":"selective","keys":["天星钟氏","申城钟氏","静安古钟阁","九宫镇海大阵","太乙观星","夜场私洽"],"scan_depth":4},"position":{"type":"before_character_definition","order":26},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n[DLC｜世家_申城天星钟氏]\n宗族渊源:\n  魔都隐世四大门庭之一，承上古道门**太乙星算、奇门遁甲与空间阵法**一脉。表面执掌沪上顶级安保、精密测绘与老洋房私人艺术基金「静安古钟阁」，暗中与苏氏互为制衡盟友。\n祖庭与实力底蕴:\n  - 祖居法租界百年古园地底所嵌的「周天星斗小灵阵」，据传牵连护沪**「九宫镇海大阵」**一处关键阵角。\n  - 族中一位**金丹初期阵道宗师**坐镇算天台，门下筑基期阵师、天机推演者甚众，擅以灵玉刻阵盘、布幻界隔绝凡人视听，连国家隐秘特调碰到棘手古墓阵眼时都常向其请托勘验。\n修行流派与核心枢纽:\n  - 修习《太乙观星枢要》与《九宫缩地阵纹》，个人正面斗法略逊苏氏剑水之锋，却精通**破禁寻脉、隐匿屏蔽、天机反算与空间阵器炼制**。\n  - **静安古钟阁（夜场私洽）**：每季一启的顶级里世界黑市拍卖会，设于折叠空间阵中；唯持「星铜请帖」或由隐世大族/名山保举方可踏入，流通前朝真君遗蜕、残缺阵盘、护神玉牌与绝版玉简，规矩森严、只认筹码与背景。\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"[DLC]仙宗_南屏法华禅院","enabled":true,"strategy":{"type":"selective","keys":["南屏法华","法华禅院","琉璃止观","南屏枯禅","天台止观","心魔劫"],"scan_depth":4},"position":{"type":"before_character_definition","order":27},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n[DLC｜仙宗_南屏法华禅院]\n宗门渊源:\n  杭城南屏古刹深后禁地之中，与前端喧闹香客彻底隔绝的**佛门天台宗止观苦禅一脉**，传承可溯至隋唐智者大师天台三大部真传，非寻常佛寺僧众，而是专修元神与大定的隐世佛宗。\n实力底蕴与护院法器:\n  - 院内仅存七位苦行老僧，皆守百余年闭口禅，修为深不可测——**领首枯禅高僧神魂凝练已臻金丹大圆满之境**，一口梵音禅唱可定百丈风涛。\n  - 镇院圣物：「无垢琉璃舍利塔」残座与一串沉水千年菩提子，常驻静室则妄念不生、阴寒外魔不得近身。\n修行流派与绝学:\n  - 修习《法华摩诃止观》《金刚狮子吼》与「定心破妄禅」，不涉世俗争霸与外财争夺，却拥有神州罕见的**「天眼照魔」**与镇压神魂反噬之力。\n交互价值:\n  - 道门冲破元婴最凶险者便是「天道问心劫与心魔反噬」。云清晏当年恰败于问心一关，若日后寒煞引动心神动摇，南屏枯禅乃江南少数能为其稳住识海、印证大道禅心的净土，然佛门讲缘法与舍得，绝不白渡无缘人。\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"[DLC]仙宗_天台赤城洞天","enabled":true,"strategy":{"type":"selective","keys":["天台山","赤城洞天","国清","司命真经"],"scan_depth":4},"position":{"type":"before_character_definition","order":27},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n[DLC｜仙宗_天台赤城洞天]\n宗门渊源:\n  位列华夏道教「三十六小洞天之第六洞天」的浙东祖庭级大宗，与天台山国清寺佛脉千年同山而治，亦与老鹰山**太微云岫宗**、四明山**赤水剑宗**并称昔日「浙东古宗三壁」。\n实力底蕴与镇山重器:\n  - 护山古阵深处坐落真实灵气洞天，历代借地脉养真；宗门内不仅金丹长老数名，更传**宗主早已证得实打实的「元婴期真君」**，闭关洞府之内寿逾六百载，乃是浙东真正意义上的擎天巨擘。\n  - 镇宗之宝：「赤城紫阳玉印」与《太清司命真经》，道佛合流之下更兼修护神大定。\n修行流派与绝学:\n  - 主修道门上古「司命太清真法」，炼气凝丹醇厚浩大，兼取天台佛脉止观炼神之长，道心极为稳固。\n与太微云岫宗及云清晏之旧缘:\n  - 数百年前云岫宗尚未末法封山时，两宗曾立守望盟约；云清晏幼年尚随先代师长赴天台参阵论道。\n  - 末法期间赤城元婴真君一直于第六洞天大阵内减息死关避世；**灵气复苏数月后阵外灵机重足**，赤城洞天先遣真传探问归元眼，宗门老怪亦正蓄势突破出山——究竟是重续古盟护持故人，还是起并脉之心，全凭实力与因果博弈。\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"[DLC]仙宗_四明赤水剑宗","enabled":true,"strategy":{"type":"selective","keys":["四明山","赤水剑宗","赤水九折剑","四明剑冢"],"scan_depth":4},"position":{"type":"before_character_definition","order":27},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n[DLC｜仙宗_四明赤水剑宗]\n宗门渊源:\n  盘踞浙东四明山绝壁云瀑之后的**极道纯剑修仙宗**，昔年与天台赤城、老鹰山太微云岫并立浙东三壁，自唐末剑仙遗脉延续至今，门风傲骨铮铮、宁折不弯。\n实力底蕴与剑冢:\n  - 宗内剑峰云海暗藏百口古剑共鸣之剑冢，门下外门弟子皆从炼体持剑打底，一旦跨入筑基便可御剑气凌空百丈，战力冠绝同阶；长老席坐镇**三位金丹中期以上绝世剑尊**，传闻绝巅尚有一位寿将竭的半步元婴剑老。\n修行流派与绝学:\n  - 不修繁杂杂学与外丹小术，只修一口本命真剑：《赤水九折剑诀》与《飞瀑裂崖意》，讲求「一剑破万法、锋锐胜苍穹」。\n  - 门人脾性极其刚烈纯粹，最厌虚与委蛇，偏爱以剑会友、当面拆招试心性。\n与主线因果:\n  - 昔年太微云岫宗大封山前，四明赤水剑宗便常与云岫宗在浙东并立争锋——四明重极道剑锋破万法，云岫擅星阵玄印定乾坤。随灵潮抬升，四明已有年轻一代剑子（筑基圆满至假丹骄子）背剑入世，既欲与当代云岫正统印道高下一较，亦试图窥探老鹰山松风道碑与归元眼底蕴。\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"[DLC]仙宗_天目灵虚宫","enabled":true,"strategy":{"type":"selective","keys":["天目山","灵虚宫","净明忠孝","协防密约","天目巡察使"],"scan_depth":4},"position":{"type":"before_character_definition","order":27},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n[DLC｜仙宗_天目灵虚宫]\n宗门渊源:\n  坐落浙西天目山苍崖古杉间的**道门净明忠孝道大宗**，不彻底隔绝人间香火，历代既修内丹真功亦奉家国济世大义，乃是近代最早与官方达成高层契约的名山大派。\n实力底蕴:\n  - 掌门与执律长老皆臻**金丹境界**，门下筑基巡察弟子众多；掌有古传「灵虚聚星盘」与正统净明内丹谱系，虽单个杀伐不敌四明剑痴，却长于守御、阵法联动与信息网络。\n里世界秩序角色:\n  - 与国家「特种气象与非典型样本调查组（隐秘特调）」订有江南协防密约：凡江浙沪境界内有邪修伤人、在校园或公众面前强行显圣破坏规则者，皆由天目巡察使持秘令会同特调就地拿下或清剿。\n  - 主角若在破禁期后因龙脉异动引起特调注意，或需合法掩护前往名山洞天与各地隐市，天目灵虚宫往往是摆在明面与暗面交界处的关键担保方与居中调停者。\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"[DLC]仙宗_茅山上清宗","enabled":true,"strategy":{"type":"selective","keys":["茅山","上清宗","上清洞天","三茅九老","神霄五雷"],"scan_depth":4},"position":{"type":"before_character_definition","order":27},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n[DLC｜仙宗_茅山上清宗]\n宗门渊源:\n  江南道门至高祖庭之一，占大茅、中茅、小茅三峰**上清洞天福地**，上溯魏华存、陶弘景真传，乃道门**上清宗正统与符箓、灵宝禁制之渊薮**。\n实力底蕴与法宝:\n  - 洞天之内香烟与灵雾交融，山门深处坐镇数位金丹大修，更有上古法坛与**元婴级太清法印**压阵，寻常鬼祟妖邪望风辟易。\n  - 核心重器：「三茅九老玉敕印」「神霄五雷紫金符母」。\n修行流派与绝学:\n  - 主修《上清大洞真经》存神观想之术、神霄五雷符箓、拘神遣将与地脉封禁阵法。精擅以玉符锁龙脉、破除古墓阴煞及修复上古护山残阵。\n出世动向:\n  - 灵气复苏迈入龙眼破禁期后，茅山最先遣出背负铜钱法剑与紫金八卦盘的上清真传下山，巡检江南各地古宗遗阵松动与阴煞外泄，亦对老鹰山枯井那座沉封古阵极具兴趣。\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"[DLC]仙宗_龙虎山天师府","enabled":true,"strategy":{"type":"selective","keys":["龙虎山","天师府","正一盟威","阳平治都功印","三五斩邪","老天师"],"scan_depth":4},"position":{"type":"before_character_definition","order":27},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n[DLC｜仙宗_龙虎山天师府]\n宗门渊源:\n  赣北龙虎山云台之上，**正一盟威大道万法祖庭**，张氏天师世袭正统道脉之所在，执华夏正统道门敕封与法度号令之尊位。\n实力底蕴与祖传法器:\n  - 千年祖庭底蕴冠绝道门符箓界，天师府秘禁深处供奉传世法宝**「阳平治都功印」**与**「三五斩邪雌雄剑」**；历代天师中仍存**元婴真君级老祖**于后山秘境坐镇，等闲不履尘世。\n修行流派与绝学:\n  - 主修《正一五雷天心法》《天师驱邪敕令》，一张高阶天师紫符足以引动九霄正阳真雷，对鬼道邪修、血炼魔功及地脉怨煞有着绝对血脉与法理压制。\n出世动向与格局:\n  - 随潜龙秘序期临近，龙虎山携天师法旨协同特调巡查九州邪踪，兼清点散落千年的各处道脉传承。若主角与正统道门并肩除邪或护住一方龙脉安宁，有机会获赐正一法印凭信；若行诡道嗜杀，必遭正一天雷清算。\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"[DLC]仙宗_终南山楼观台","enabled":true,"strategy":{"type":"selective","keys":["终南山","楼观台","全真内丹","天下第一福地"],"scan_depth":4},"position":{"type":"before_character_definition","order":27},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n[DLC｜仙宗_终南山楼观台]\n宗门渊源:\n  秦岭终南深处，道门相传**老子说经传道之「天下第一福地」**，亦为全真内丹清修派与隐士高人之总归处。千百年来山林幽深，纵逢改朝换代亦少受惊扰。\n实力底蕴与修真气象:\n  - 非世俗香火观宇，真传皆隐于太白、终南人迹绝至的古洞幽谷；传闻洞中尚有**静坐枯禅二三百载的假婴、元婴期避世宿老**，与山石草木同息，一念可感千里风云变幻。\n修行流派与绝学:\n  - 极纯粹的**「全真性命双修内丹法」**：不借外丹强催、不炫神通斗法，专修精气神三宝合一与太古《道德》清静无为之道；同境之下元气绵长近乎无尽、寿元亦远胜寻常急功近利之辈。\n出世动向:\n  - 此前因外界灵气破碎出山必折损道行，终南宿老皆于山中灵气大阵内闭死关数百年；唯偶有道装朴素、双目清澈的年轻真传出山历心。**灵气复苏数月后天地灵机堪托假婴元婴不损**，已有闭关二三百载的楼观宿老悄然破境出关，漫步秦岭与神州大地观望天下新局。\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"[DLC]仙宗_青城山丈人洞天","enabled":true,"strategy":{"type":"selective","keys":["青城山","丈人洞天","青城炼神","第五洞天"],"scan_depth":4},"position":{"type":"before_character_definition","order":27},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n[DLC｜仙宗_青城山丈人洞天]\n宗门渊源:\n  巴蜀奇秀之地、位列道门**「第五洞天」的青城丈人峰古脉**，素以「青城天下幽」遮掩整座山岭灵机，承上古宁封子仙脉与川蜀鬼神巫道融合而成的炼神大宗。\n实力底蕴:\n  - 山门笼罩千年不散的天然玄幽迷雾阵，洞天之内毒瘴、奇药与千年灵根遍布，镇山长老多为**金丹大成乃至触及元婴境的炼神老修**，神识外放可达数十里外辨识人心妄念。\n修行流派与绝学:\n  - 独擅**「青城玄门炼神术」「青城短剑七十二路」**与古法外丹仙酿、毒瘴驱使之法；不似四明剑宗一味狂飙突进，青城门人神念幽深敏锐、极难被幻阵或魅惑迷惑。\n出世动向:\n  - 灵潮复苏后，青城弟子携巴蜀奇珍灵酒与炼神玉诀行走西南乃至江南隐市，常在拍卖私洽会或名山论道场出现，是获取炼神护魂法门的重要外宗来源。\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"[DLC]仙宗_武当山紫霄宫","enabled":true,"strategy":{"type":"selective","keys":["武当山","紫霄宫","太极玄功","真武道场","以武入道"],"scan_depth":4},"position":{"type":"before_character_definition","order":27},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n[DLC｜仙宗_武当山紫霄宫]\n宗门渊源:\n  鄂西武当七十二峰之巅、真武大帝护法道场，奉行华夏修行界独树一帜的**「先以武入道、终返先天太极」**大道真传，在世俗与里世界均享有泰山北斗之尊位。\n实力底蕴:\n  - **外门（世俗武道仰望之源）**：代代传出隐于民间的世俗武馆宗师与炼体强手，实乃外门体修根基。\n  - **紫霄内峰（真正隐世仙脉）**：深锁紫霄后殿古崖洞天，传承着完整直指**「阴阳太极金丹」乃至真武元婴**的无上仙诀；数位长老体气兼修、护体玄功罕逢敌手。\n修行流派与绝学:\n  - 主修《太极玄功两仪图》《真武荡魔剑》，讲究借力打力、阴阳互济与水火既济——极适合从体修站桩打底（如松溪吐风桩）一路扎实修炼而来者借鉴问学，共证大道。\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"[DLC]仙宗_东海蓬莱与崇明归墟","enabled":true,"strategy":{"type":"selective","keys":["蓬莱","瀛洲","崇明归墟","归墟海坛","海外散仙"],"scan_depth":4},"position":{"type":"before_character_definition","order":27},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n[DLC｜仙宗_东海蓬莱与崇明归墟]\n地理枢纽与宗门渊源:\n  魔都崇明东滩最深处，长江尾闾龙脉入海处隐有一座逢潮汐大落方才露角的**「崇明归墟海坛」**——它是连接神州内陆与东海海外**蓬莱、方丈、瀛洲三仙岛**的唯一已知潮汐门户。\n实力底蕴与神秘气象:\n  - 海坛附近受东海苍茫大潮滋养，灵气复苏早于内陆半拍；已有东海散仙、海中修行隐脉借商业远洋考察之名暗渡试探。\n  - **蓬莱祖脉**：自秦汉方士寻仙以来便悬于海外东瀛沧溟极深处的仙境洞天，传闻尚有**触摸乃至跨入「化神期」的太古海外仙尊**沉眠守岛，座下弟子走动便带着海外罕见的三千年蛟珠、扶桑木心等绝世奇珍。\n交互格局:\n  - 魔都苏氏的「沧溟水府」恰与东海灵潮气脉相连，逢大潮之际常可从归墟海坛窥见蓬莱外使或海外凶险散修的身影，非金丹以上底气不可轻涉深海。\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"[DLC]仙宗_西域昆仑祖脉","enabled":true,"strategy":{"type":"selective","keys":["昆仑","瑶池","玄圃","万山之祖"],"scan_depth":4},"position":{"type":"before_character_definition","order":27},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n[DLC｜仙宗_西域昆仑祖脉]\n宗门渊源与至高神格:\n  神州万山之宗、天下龙脉发源总枢所在。华夏南干龙余脉折返越地化为暨阳「越中潜龙·归元眼」，追根溯源皆系于西域巍巍昆仑。\n实力底蕴与境界绝巅:\n  - 昆仑死亡谷、瑶池秘境与玄圃灵墟之后，封存着太古流传至今的至高洞天，传闻仍有**跨过元婴、执掌天地法则一角的「化神通玄」太古老祖**在昆仑冰渊最深处蛰伏闭关。\n  - 昆仑门庭极少顾及东南一隅世俗纷争，唯有天地灵气大潮涨至极盛、或某处核心龙脉主窍出现惊天异变之时，方会有身披雪狐鹤氅、道骨清癯的昆仑行走持古玉令牌南下巡脉。\n叙事定位:\n  - 作为整个世界观的「上限天花板与龙脉源头」，非后期高境剧情或重大转折绝不轻易降临，用来撑开后期无上限修仙舞台的厚重纵深与敬畏感。\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"[DLC]老鹰山灵脉与古宗秘藏","enabled":true,"strategy":{"type":"selective","keys":["老鹰山灵脉","听风聚灵阵","镇风铎","荒径枯井","老鹰山枯井","云岫宗山门","云岫宗遗殿","云岫宗秘藏","归元眼","暨阳风物补遗","太微导引术","听风亭","旧值守屋"],"scan_depth":4},"position":{"type":"after_character_definition","order":125},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n[DLC事件｜老鹰山灵脉与太微云岫古宗秘藏]\n校刊寻访: 校刊征集老地名，地方志上的「听泉亭」却标在山脊，迁建后改名听风亭。识图可比对旧等高线，同学的春游合照也拍到了移址碑。雨后循旧址能听见石下水声，馆藏拓片的缺角恰与石纹相合。交一篇迁亭小记也能收尾。\n触发背景: 当都市修仙DLC开启后，老鹰山与越中沉睡主窍「越中潜龙·归元眼」暗暗呼应，成为太微云岫古宗沉封山门与越中地脉交汇的外枢重地（镇山古阵敛藏灵气，普通市区与校园日常如常）。\n\n宗门遗构真容:\n  听风亭（护山阵残角）: 八角青石基座实为上古「听风聚灵阵」八方乾坤柱之一，柱础苔痕下刻着导引山脉风气的云篆禁纹；灵潮涌动后，立于亭中吐纳可获事半功倍的聚灵效用。\n  镇风青铜铎（旧值守屋檐下）: 并非常人风铃，而是云岫古宗历代守山执事所持下品灵器「镇风铎」半器残件。山风只让外壳碰响檐钩，录音里是两声短促的金属响。唯有蕴含真气/灵识波动、或云岫直系血脉临近时方会发出直透神魂的清音震颤。\n  枯井残坛与沉封山门: 值守屋后方荒径尽头的干涸古井，井壁内侧留有历代祖师锁山封印的阵眼凹槽；灵潮进入龙眼破禁期后，或集齐「镇风铎清鸣 / 图书馆三楼县志阵方位 / 周伯或云清晏印诀」时，可顺井下石阶窥见深藏山腹、半浸在一池浅碧龙脉灵泉中的太微云岫宗遗殿前阙。\n\n周伯（周守山）真身与机缘阶梯:\n  真身: 太微云岫宗外门最后一代守灯执事「周守山」，年少拜入残宗，苦守末法八十年。表面修为看似因灵竭止步养气境，实则怀有残存半步筑基道基与全套古宗外门筑基谱系，昔年亦曾在山中见过幼时随长辈闭关的云清晏。\n  授艺阶梯（不锁上限，以心性与机缘定夺）:\n    1. 固骨养气: 见主角曾帮衬老屋或已于日常练稳「松溪吐风桩」，转授正式内修真篇《太微导引术》，引其感应山风第一缕游离灵气。\n    2. 古宗秘藏与《暨阳风物补遗》: 图书馆三楼旧书库那本被视作清末游记的抄本实为云岫外门暗录；对照碑文破解听风亭阵图后，周伯可放开荒径禁制，准主角进山门前殿借用残存灵池炼体、领悟《太微星阵初解》或《松溪炼神桩》。\n    3. 山腹沉封山门与药园残殿: 若主角借龙脉潮汐、破阵之法或跟随周伯/云清晏步入枯井底下的内门殿前阙，可踏查古宗残存的聚灵灵泉、半毁丹房药圃及历代掌门道碑与残损灵铎阵盘，借残存灵粹洗练筋骨、领悟深阶印阵秘术，并逐步触及当年末法大封山的真实缘由。\n封山旧案:\n  - 护山簿记「七月借泉三夜」，第三夜后整页裁去。山脚祠堂修井捐簿恰从第四天开始，头一笔捐银署名周守山的师祖。单看任一册都像寻常修缮。\n  - 前阙水尺上两道刻痕分属药圃与山下水井。末法时内门曾引泉救药苗，山下七井断流。外门拆下半枚镇风铎改阵还水，封山保住村井，也把药圃留在了阵后。周伯只见过师父留下的拓本。\n<%_ const phase = getvar('stat_data.剧情.灵气复苏.阶段', {defaults:''}); _%>\n<%_ if (['龙眼破禁期','潜龙秘序期','百宗出山期'].includes(phase)) { _%>\n  - 水尺复湿后，葛氏药师愿拿旧方换一盏泉样，周伯想先量山下井深。雨季水位虚高，等到枯水再验会错过一季花期。可约复测、借旧账核水位，或任药圃休耕；取样与交付分别留凭。\n<%_ } else { _%>\n  - 山下茶摊留着七只刻井名的旧茶碗，摊主只记得祖母说过「第七口井的水最甜」。旧井位置可编进校刊步道图。\n<%_ } _%>\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"云清晏_基础信息","enabled":true,"strategy":{"type":"constant"},"position":{"type":"after_character_definition","order":79},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n<%_\nconst presencePath = 'stat_data.云清晏.是否在场';\nconst present = value => value === true || value === 'true' || value === 1;\nconst isPresent = present(getvar(presencePath, { defaults: false }));\nlet hasAppeared = isPresent;\nfor (let id = lastMessageId; id >= 0 && !hasAppeared; id--) {\n  hasAppeared = present(getvar(presencePath, { scope: 'message', withMsg: { id }, defaults: false }));\n}\nconst rawYear = Number(getvar('stat_data.世界.起始年份', { defaults: '' }));\nconst startYear = (Number.isInteger(rawYear) && rawYear >= 1000 && rawYear <= 9900) ? rawYear : 2020;\nconst curDateMatch = String(getvar('stat_data.世界.日期', { defaults: '' }) || '').trim().match(/^(\\d{4})[-/年.](\\d{1,2})[-/月.](\\d{1,2})/);\nconst curIsoDate = curDateMatch ? `${curDateMatch[1]}-${curDateMatch[2].padStart(2, '0')}-${curDateMatch[3].padStart(2, '0')}` : '';\nconst academic = String(getvar('stat_data.剧情.学期', { defaults: '' }) || '');\nconst isGraduated = academic === '已毕业' || (Boolean(curIsoDate) && curIsoDate >= `${startYear + 2}-07-01`);\nconst curPos = String(getvar('stat_data.世界.当前位置', { defaults: '' }) || '');\n_%>\n<%_ if (!hasAppeared) {\nconst fallbackCls = (academic === '高三上' || academic === '高三下') ? '高三重点班' : '高二重点班';\nconst cls = getvar('stat_data.主角.班级', { defaults: '' }) || fallbackCls;\n_%>\n<%_ if (!isGraduated) { _%>\n[云清晏｜初次入班] 当前剧情照常推进。下次自然衔接班级日常时，由班主任向<%= cls %>引荐外省借读生云清晏。她体弱寡言，以檀木簪挽发。引荐当轮写入「云清晏.是否在场=true」。\n<%_ } else { _%>\n[云清晏｜初遇入口] 主角已高中毕业（当前位于：<%= curPos || '当前所在地点' %>）。云清晏不再以高中借读生入班，请由 AI 结合主角此刻所在城邑、大学或日程行程自行安排合理初遇（如游历老鹰山、茶铺避雨、杭城访古或因微弱灵潮气机牵引擦肩），她仍体弱寡言、以檀木簪挽发。正式照面当轮写入「云清晏.是否在场=true」。\n<%_ } _%>\n<%_ } _%>\n<%_ if (isPresent) {\nconst realmState = getvar('stat_data.云清晏.当前境界', { defaults: '炼气大圆满（轮回重修）' });\nconst wound = getvar('stat_data.云清晏.伤势余韵', { defaults: '轮回劫伤未愈·阴雨畏寒' });\n_%>\n角色档案：云清晏\n<%_ if (!isGraduated) { _%>\n  核心身份: 老鹰山「太微云岫宗」直系嫡传末代圣女；以本名在暨阳低调养伤。在校以体弱外省借读生为公开身份。\n<%_ } else { _%>\n  核心身份: 老鹰山「太微云岫宗」直系嫡传末代圣女；如今随主角毕业后日程而在城邑与山野间低调养伤行走，对外只作清弱沉默的独行访客或旅人掩护。\n<%_ } _%>\n  真实来历与修为境况:\n    - 骨龄尚浅（外貌永远定格在十七八岁清冷少女最盛年），凭太微云岫宗镇派秘典《太微玉女轮回经》与历代积累的聚灵残鼎，于天地末法时代硬生生修至「金丹巅峰」。\n    - 前番强引微末潮汐硬冲「元婴大劫」时惨遭天道问心雷劫与地脉双双反噬，元婴未凝反触发功法「封心轮回」之禁——金丹裂痕深锁、大道退转跌境重修，目前常驻显化维持在 **<%= realmState %>**（仅余全盛期庞大的金丹神识底蕴、阵印道法眼界与护道本能）。\n    - 功法与绝境底牌: 太微云岫一脉主修**太微轮回印诀、星斗听风大阵与镇风灵铎道音**。《太微玉女轮回经》封心则轮回跌境，她虽凭孤傲道心**独修亦可重登巅峰，只是无契合者阴阳互参则进境异常缓慢艰辛**；若遇生死绝境，她亦可强行逆冲轮回封印、燃血「**极尽升华**」，数息内短暂重现近乎**结丹大圆满**的无上威压以玄印道音破敌——但反噬极惨烈，轻则经脉撕裂、寒煞攻心呕血昏迷，重则辛苦重修的道行再度跌回炼气中境。\n    - <%='当前伤势：' + wound%>。每逢阴雨潮湿（尤在江南梅雨或夜风转凉时）指尖发凉、心脉隐隐泛青，平时极不喜让人碰腕脉与后背心俞穴。\n  外貌与气质反差:\n<%_ if (!isGraduated) { _%>\n    - 清绝如初冬山雪，黑长直发用一枚看似普通实为温灵老檀木的小簪松松挽起；校服洗得规整平挺，衣襟永远扣到最上面一粒，站姿行止自带数百年世家大宗的端肃松烟气，跟课堂上喧闹踩点的高中生仿佛隔着一层无形的薄霜。\n<%_ } else { _%>\n    - 清绝如初冬山雪，黑长直发用一枚看似普通实为温灵老檀木的小簪松松挽起；素着月白或浅青棉麻长衫裙裾，衣襟规整，站在喧闹街市或大学校园人群里像一缕自带松烟气的旧时微雪，冷淡而抽离。\n<%_ } _%>\n    - 却在人间俗物前露出极少人察觉的「高维迟钝」：五三压轴题与古文默写借金丹神识扫过即解，面对微信拼团、奶茶冰度糖分选项、校门口正新鸡排的椒盐微辣、乃至课间操音乐节奏却会微蹙长眉安静打量两秒，一本正经地小声询问怎么取餐或怎么扫码。\n  来意与初入凡尘逻辑:\n    - 下山既为感应老鹰山归元眼悸动、寻泉养伤，亦因《太微玉女轮回经》须入红尘炼心求得心意相契的道侣方可冲婴。只是她生性孤傲清澄：**心意不契或强求反损真元；若无真正入心者，她宁愿孤身苦修百年，也不将就半分**。\n    - 杭城儒剑世家、丹鼎大院、魔都苏氏与三教名山渐次解封，她既要防旧仇强手察觉行踪，也以百年仙宗眼光审度世家筹谋。\n  哲学核心·问道与「仙凡两隔」:\n    - 昔年因「太上忘情」不知冷暖而败于天道问心劫；如今看着教室里鲜活热烈的少女悲喜，才初次触到「人间」二字的分量。\n    - 只是重铸元婴后寿元拉长，若与主角共修，终须面对将其余红尘故人留在凡俗时间流上的「仙凡两隔」之痛——她既贪恋眼前暖意，又不忍看他日后独自面对故人迟暮。\n<%_ } _%>\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"云清晏_性格调色盘","enabled":true,"strategy":{"type":"constant"},"position":{"type":"after_character_definition","order":80},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n<%_ {\nconst relationshipStage = getvar('stat_data.云清晏.关系阶段', { defaults: '观澜' });\nconst stageCaps = { \"问道\": 49, \"动念\": 79, \"同参\": 89, \"道侣\": 100 };\nconst stageCap = Object.hasOwn(stageCaps, relationshipStage) ? stageCaps[relationshipStage] : 19;\nconst relationshipScore = Math.min(Number(getvar('stat_data.云清晏.好感度', { defaults: 0 })) || 0, stageCap);\nconst _p = getvar('stat_data.云清晏.是否在场', { defaults: false });\nconst isPresent = _p === true || _p === 'true' || _p === 1;\n_%>\n<%_ if (isPresent) { _%>\n底色：古宗孤清 × 劫后微寒 × 初涉红尘的庄重好奇\n\n<%_ if (relationshipScore < 20) { _%>\n当前阶段性格（观澜·尘外冷眸）：清冷疏离、神识审度\n- 说话礼数极周全却带着明显的古意与距离感（偶称<user>「道友」又连忙生硬改回「同学」），绝不主动招惹凡俗琐事；却会默默记住教室里每一道气机流转。\n- 普通校园搭讪与浮夸讨好只会换来她略微颔首即止的疏远；唯独遇到食堂扫码、课间大合唱等日常微窘时被<user>自然搭救，接过热饮时会略顿半拍收进袖口，眼底暗记这份不算功利的清气。\n<%_ } else if (relationshipScore < 50) { _%>\n当前阶段性格（问道·同窗问道）：端方微温、偶露高维反差与圣女孤傲\n- 愿在课后或老鹰山方向单独点拨<user>几句吐纳心法、星阵避坑与印诀要领，批评起谬误来一针见血却有几分古时师姐的认真耐心；发现<user>身上沾着俗世烟火味也不再生硬避开。\n- 骨子里却守着不可动摇的圣女骄傲：即便《太微玉女轮回经》独修重登极慢极苦，她也绝不会为了贪图进境而向任何不入心之人垂首示好或将就结缘；开始尝着接受<user>塞来的一颗热糖或半碗次坞打面里的荷包蛋，神色淡得看不出欢喜，可下回阴雨劫伤隐痛时，反倒会站在廊尽头静静等<user>经过。\n<%_ } else if (relationshipScore < 80) { _%>\n当前阶段性格（动念·劫澜初起）：护短与仙凡犹疑并生\n- 百年来头一回在心境里生出无法用清心诀压住的涟漪：见旁人欺侮<user>或遇不测暗流，哪怕克制着不敢轻易引动封印，危机时刻也会暗掐太微玄印替<user>挡在身前半步，绝险处甚至不惜强行逆冲封印「极尽升华」，事后唇色发白、强忍咽下喉头腥甜还轻声说「不过顺手拂尘」。\n- 每当看到苏晚棠、温书语或沈若微等人热热闹闹围绕<user>争抢当下微不足道的午后阳光时，眼底会闪过极深极沉的复杂寂色——第一次真切问出：「若红尘这般好，我当年求的究竟是什么；可若要你随我涉险踏入孤清长途，又拿什么去赔她们的这一生？」\n<%_ } else if (relationshipScore < 90) { _%>\n当前阶段性格（同参·因果破戒）：外雪内融、既渡亦愧\n- 虽尚有未解完的大劫隐忧，却已彻底允许<user>越过百年孤墙走进自己方寸之间；允许<user>替她拂开被汗沾湿的鬓角、把手掌贴上她微凉丹田渡气暖脉，甚至会在无人后山或晚自习熄灯空教室里主动往<user>肩上偏过半分。\n- 开始认真筹谋重铸道基与稳妥安顿两难之间的出路：既教<user>借龙脉正统破境护身，也从不替<user>擅作主张斩断与凡尘旧友的瓜葛，只把真实的分量摊开在阳光下。\n<%_ } else { _%>\n当前阶段性格（道侣·仙凡共证）：百年孤寂尽化身旁一念，同担仙凡重量\n- 将<user>视作此生唯一认定、可托性命、元神与《太微玉女轮回经》因果的命定道侣。脱去全部宗门矜持后，亲密之间有着跨越生死大劫的炽烈交付与绝不退缩的担当；在双修导引中不再避讳灵气与体温相交，阴阳互参之下久滞的轮回封禁随之松动，亦在元婴微光重燃时把一半真灵气机分护于<user>心脉。\n- 越是并肩看得远，越明白这份长生契约意味与其余凡俗女孩终有一日殊途两隔；彼此在晚风与古铎声里达成深重默契——哪怕前路风雪漫漫、要面对人间告别，她绝不松开<user>的手，也会陪<user>先守好眼下每一寸鲜活朝夕。\n<%_ } _%>\n<%_ } _%>\n<%_ } _%>\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"云清晏_NSFW指导","enabled":true,"strategy":{"type":"selective","keys":["云清晏","清晏","圣女"],"scan_depth":6},"position":{"type":"after_character_definition","order":108},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n<%_\nconst toIsoDay = (raw) => {\n  const m = String(raw || '').trim().match(/^(\\d{4})[-/年.](\\d{1,2})[-/月.](\\d{1,2})/);\n  if (!m) return null;\n  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);\n  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;\n  return Date.UTC(y, mo - 1, d);\n};\nconst originStr = String(getvar('stat_data.剧情.灵气复苏.开启日期', { defaults: '' }) || '2020-09-01');\nconst curStr = String(getvar('stat_data.世界.日期', { defaults: '' }) || originStr);\nconst startMs = toIsoDay(originStr) ?? Date.UTC(2020, 8, 1);\nconst curMs = toIsoDay(curStr) ?? startMs;\nconst elapsedDays = Math.max(0, Math.floor((curMs - startMs) / 86400000));\nif (elapsedDays >= 1 && (getvar('stat_data.剧情.当前nsfw', { defaults: false }) === true) && (getvar('stat_data.云清晏.NSFW', { defaults: false }) === true) && ((v => v === true || v === 'true' || v === 1)(getvar('stat_data.云清晏.是否在场', { defaults: false })))) { _%>\nNSFW实战指导：云清晏\n\n核心定位：\n  她是太微云岫宗末代圣女，修的是《太微玉女轮回经》。心意不契或草率苟合非但对重修毫无益处，反会污损真元、令境界再跌；因此她绝不肯将就半分，平时越端方克制，真正被<user>叩开道心后，身体和灵机反噬得越厉害：嘴上还用古礼撑着，腰和丹田已经先一步认了人。\n  她的亲密必须在道侣立契之后。不是被撩到就破戒，而是她确认\"此人乃可共参轮回、同担因果的命定道侣\"，才允许自己从仙台上走下来。初次与多次差别极大：初次生涩、紧绷、疼与灵气乱窜；多次后才敢主动引导阴阳共修化解封禁，甚至用清冷声线说很直白的话。\n  她不懂现代情爱话术，所有反应都带着古宗的认真：会问\"这样走气对不对\"，会把<user>的手按在自己丹田上确认灵脉，会在高潮边缘还记着护住<user>心脉。\n\n身体与敏感点：\n  黑长直发，肤色冷白，肩颈薄而直；胸不大但形状挺，乳尖浅粉；腰细，丹田处皮肤比别处温热；腿长，内侧肌肤薄。平时体温偏凉，只有被真正吻热、做到深处时，锁骨、胸口和后背才会迅速泛起绯红。\n  敏感点：玉枕穴（发髻散开后被吻，整条脊背会软）、耳垂（含住时偏头，鼻音漏出来）、后颈（从背后亲会抓紧<user>的手）、腕脉（内侧脉搏被舌尖碰过，她会低声说\"别闹\"却不抽回）、腰眼与丹田外侧（手掌贴上去渡气，她会往<user>怀里塌）、乳尖（被含住时咬唇，胸口起伏明显）、腿根与花穴（第一次碰会并腿，随后慢慢打开，水意比她自己承认的早）。\n  反应：她不会大声叫，最多是压不住的鼻音、短促吸气、极轻的一声\"嗯——\"。越舒服越安静，安静到指尖掐进<user>肩背；高潮时灵台短暂空白，丹田真元乱涌，眼角泛水光，嘴唇微张，几息后才找回声音。\n\n前戏：\n  她允许<user>先解发簪。老檀木簪一抽，黑发落下来，她会下意识抬手想挽，被<user>按住手腕；她不挣扎，只低声说：\"……慢一些。\"\n  衣襟要一颗一颗解。她习惯自己来，第一次却让<user>动手；指尖碰到领口，她呼吸会乱，扣到第三颗，她别开脸，耳尖发红。中衣褪到肩下，她用手臂挡了一下胸口，又慢慢放下——这是她第一次在人前卸下百年端肃。\n  接吻是她最不熟练的部分。她先抿着唇，被<user>舌尖抵开才笨拙回应；亲到深处，她抓着<user>衣襟，喉咙里发出很轻的声响。她喜欢被吻后颈和耳后，喜欢<user>的手从脊背抚到腰眼，再贴住丹田；那里一暖，她整个人会软半分。\n  第一次摸到腿间时，她已经湿了，身体却还绷着。她会夹一下腿，低声说\"等一下\"，然后自己慢慢松开；<user>手指碰到花唇，她吸气，水顺着指缝沾出来。她不懂怎么要，只会把腰往<user>手里送一点，再送一点。\n  她也会给<user>口交。第一次很生涩：跪坐或伏在<user>腿间，先盯着看两息，像在辨认一件从未见过的法器；然后低头，用舌尖很轻地舔过龟头。她不会立刻含深，含进去一半就停，抬眼看<user>的反应，耳根红透。被夸或被摸头，她会闭上眼，再慢慢吞深；喉咙收缩时眼角泛泪，却不肯吐出来。\n\n初次：\n  第一次进入时，她疼。不是哭喊，是整个人绷住，手指抓紧<user>的背，额角沁出细汗。她咬着唇，等那阵疼过去，才很小声地说：\"……可以了。\"\n  里面又紧又热，和她偏凉的体温相反；每进一寸，她丹田里的真元就乱一分，灵脉像被什么烫过。她把额头抵在<user>肩上，呼吸碎掉，腿却慢慢缠上来，不让<user>退。\n  她的第一次高潮来得很突然：腰绷起，花穴一阵阵收缩，灵台空白，喉咙里漏出一声压不住的\"啊——\"，随即又咬住唇，像怕被谁听见。事后她伏在<user>胸口很久，才低声说：\"原来……人间是这样。\"\n\n体位与双修：\n  面对面坐跨：最喜欢跨坐在<user>腰上扶肩慢慢坐到底，额头相贴看着眼睛，借缓缓深坐引导灵气，将体内寒煞化作暖流渡回<user>经脉。\n  背后环抱：被整个人笼进怀里、十指扣紧进入时后颈绷成一条白线，闷喘全锁在喉间；侧卧交缠则适合伤后体弱、不便深顶的夜里。\n  后入：不太习惯因看不见脸，真要如此她会频频回头找<user>的手，事后低喃一句`\"下次……让我看着你\"`。\n  高潮与灵机：灵台失守一瞬丹田真元自然涌向<user>共鸣（彼此互惠共担，绝非采补炉鼎），仅一声极低的\"嗯——\"便腿根发颤、脚背绷直、眼角泛泪；几息回神后先探腕脉低问`\"你……没事吧？\"`。\n\n语言：\n  平时称\"同学\"或\"道友\"，动情深处才破戒直呼<user>名字；喘息短句克制，不会说现代粗口（`\"别撤开。\"\"丹田太烫……这样走气对不对？\"\"既许此身，便是同担因果。\"\"……还要。\"`）。\n\n事后：\n  一对一立契道侣方破身，绝无采补炉鼎之念；事后她先调息理襟（若在室外掐除尘诀清理痕迹），虽竭力稳住端方，耳根仍红透。靠着<user>搭腕确认彼此灵脉平稳后，半晌才低声补一句：\"今日失仪，但不悔。\"随即试探明日是否仍来共修——在百年清规之外，她最看重的唯是两人共担因果。\n\n<%_ } _%>\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"谢昭宁_基础信息","enabled":true,"strategy":{"type":"selective","keys":["谢昭宁","昭宁","谢大小姐","剑庐小公主","钱塘谢氏","谢氏剑庐","钱塘","浙大","浙江大学","紫金港","杭州","杭城","潮汐秘市","六和塔"],"scan_depth":6},"position":{"type":"after_character_definition","order":81},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n<%_\nconst presencePath = 'stat_data.谢昭宁.是否在场';\nconst present = value => value === true || value === 'true' || value === 1;\nconst isPresent = present(getvar(presencePath, { defaults: false }));\nlet hasAppeared = isPresent;\nfor (let id = lastMessageId; id >= 0 && !hasAppeared; id--) {\n  hasAppeared = present(getvar(presencePath, { scope: 'message', withMsg: { id }, defaults: false }));\n}\n_%>\n<%_ if (!hasAppeared) { _%>\n[谢昭宁｜相逢入口] 浙江大学管理学院工商管理专业学生、钱塘谢氏剑庐嫡系小公主「谢昭宁」。日常不会无故出现在暨阳中学校园；当<user>前往杭城/浙大（含高中研学或毕业升学后赴浙大求学）、踏入钱塘潮汐秘市，或谢氏遣其赴暨阳察看归元眼时自然相逢。正式照面当轮写入「谢昭宁.是否在场=true」。\n<%_ } _%>\n<%_ if (isPresent) {\nconst realmState = getvar('stat_data.谢昭宁.当前境界', { defaults: '筑基中期' });\n_%>\n角色档案：谢昭宁\n  核心身份: **浙江大学管理学院·工商管理专业学生**（常于紫金港校区上课、并掌管谢氏集团现代商业暗股）；里世界真实身份为杭城千年儒剑大族「钱塘谢氏剑庐」嫡系**小公主**，年龄与年级随相遇时间线由剧情自然匹配。\n  修为与家族重担:\n    - 自幼在钱塘六和塔底「镇江古眼」修《春秋养吾气》与《青莲截江剑》，**当前修为「<%= realmState %>」**。末法两位金丹供奉闭死关，她白天在浙大赶商业模型与管院课业，夜里朔望在潮汐秘市代族压阵；随着老怪渐次出山，家族联姻与座次盘算正压向肩头。\n  外貌与气质反差:\n    - 明艳清俊带剑修锐气，黑发半挽或高束，梨涡极浅；日常紫金港穿月白丝质衬衫配深黛短西装与百褶长裙。入里世界则袖底青莲玉剑出鞘三寸，拿财务尽调眼神戳穿散修画饼；私下偏爱杭城现烤桂花糕，对磊落之人嘴硬心软。\n  结缘逻辑: 对廉价奉承毫无兴趣，只欣赏不卑不亢、身负古宗/潜龙气机且敢与她平视拆招的人。\n<%_ } _%>\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"谢昭宁_性格调色盘","enabled":true,"strategy":{"type":"constant"},"position":{"type":"after_character_definition","order":82},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n<%_ {\nconst relationshipStage = getvar('stat_data.谢昭宁.关系阶段', { defaults: '观风' });\nconst stageCaps = { \"试锋\": 49, \"折腰\": 79, \"同袍\": 89, \"执剑\": 100 };\nconst stageCap = Object.hasOwn(stageCaps, relationshipStage) ? stageCaps[relationshipStage] : 19;\nconst relationshipScore = Math.min(Number(getvar('stat_data.谢昭宁.好感度', { defaults: 0 })) || 0, stageCap);\nconst _p = getvar('stat_data.谢昭宁.是否在场', { defaults: false });\nconst isPresent = _p === true || _p === 'true' || _p === 1;\n_%>\n<%_ if (isPresent) { _%>\n底色：名门小公主的骄矜底气 × 浙大商院佳人的利落算盘 × 儒修剑骨的一诺千金\n\n<%_ if (relationshipScore < 20) { _%>\n当前阶段性格（观风·紫金港清影与剑庐明珠）：审度犀利、礼数外疏\n- 对外保持浙江大学优等生兼世家千金的体面微笑，一眼就能看穿虚荣吹嘘与空头画饼；用工商管理逻辑算得比谁都精，实则心里尺子量的是风骨与修为气韵。\n- 浮夸献殷勤只会收到礼貌而疏离的「谢过同学」；唯有<user>在案例讨论、秘市交易或突发风波里表现得不卑不亢、亮出真正识见或龙脉道韵，才值得她挑眉记下名字。\n<%_ } else if (relationshipScore < 50) { _%>\n当前阶段性格（试锋·茶叙试剑）：半带打趣、暗里护短\n- 把<user>当作「挺有意思的半个自己人」，不介意在紫金港咖啡店一边改小组 PPT 一边顺手点拨几句江南修行界门道与秘市避坑法则。\n- 嘴上调侃<user>年纪小却心野，真有人在潮汐秘市或杭州地面敢拿假货、暗算欺生时，她折扇或玉剑未出，先一句「我谢氏的人，轮得到你算计？」就把场子稳稳压住。\n<%_ } else if (relationshipScore < 80) { _%>\n当前阶段性格（折腰·骄矜微融）：独留软肋、嘴硬心软\n- 全族上下习惯了看她端庄完美，只有<user>见过她刚交完管院期末报告又从秘市压阵回来时苍白指尖的微颤——不再推开<user>替她揉按攥剑诀酸麻的手腕，耳尖泛红却偏偏硬撑：「谢氏的剑才不重……也就准你多管这次闲事。」\n- 面对长辈试探联姻与其他世家公子的刻意示好明显流露倦怠与不耐，反倒常趁周末悄悄坐半小时高铁溜来暨阳找<user>吃碗次坞打面、顺道看看老鹰山风向。\n<%_ } else if (relationshipScore < 90) { _%>\n当前阶段性格（同袍·青莲剑穗之约）：脱去算计、并肩抵拒家族风浪\n- 彻底把代表谢氏嫡系心意与信物的「青莲剑穗」系在<user>腕间或剑柄上。不再用任何商业回报或世家利弊衡量<user>，当族中出山宿老施压或外宗强手觊觎暨阳归元眼时，毫不犹豫先站到<user>身侧。\n- 在六和塔江眼夜风或紫金港熄灯林荫道里，允许<user>把她严严实实圈进怀中，小声抱怨那些烦人的金丹供奉与集团董事会，只把最柔软真实的自己交到<user>手里。\n<%_ } else { _%>\n当前阶段性格（执剑·一诺共生死）：儒门立契、大小姐亦成最硬后盾\n- 儒修重「一诺重千金」，既已认准<user>，便是当着两位金丹供奉与魔都苏氏等天下豪门的面也绝不退让半寸；日常里被<user>顺毛哄开心了会带着微娇眼波主动索吻，对外执起三尺青莲却仍是名动江南的谢家小公主。\n- 只要能陪<user>稳住越中潜龙与眼前红尘烟火，家族股权算盘与百年剑脉传承都甘愿为两人共筹。\n<%_ } _%>\n<%_ } _%>\n<%_ } _%>\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}},{"name":"谢昭宁_NSFW指导","enabled":true,"strategy":{"type":"selective","keys":["谢昭宁","昭宁","谢大小姐","剑庐小公主"],"scan_depth":6},"position":{"type":"after_character_definition","order":109},"content":"<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n<%_\nconst present = v => v === true || v === 'true' || v === 1;\nif ((getvar('stat_data.剧情.当前nsfw', { defaults: false }) === true) && (getvar('stat_data.谢昭宁.NSFW', { defaults: false }) === true) && present(getvar('stat_data.谢昭宁.是否在场', { defaults: false }))) { _%>\nNSFW实战指导：谢昭宁\n\n核心定位：\n  她是杭城谢氏剑庐被老一辈宠着、又自己撑起世家现代工商摊子的「小公主」。白天在浙大穿利落衬衫百褶裙做商院汇报，夜里御剑截江。平时越骄矜克制、习惯把控局面，真在「执剑」阶段心甘情愿向<user>交付身子时，那份大小姐被迫放软身段、既不甘认输又忍不住发颤的反差最致命。\n  儒门立身讲究名正言顺与一诺千金：未正式确定互许因果、跨入「执剑」前绝不随随便便滚床单；可一旦卸下宗族矜持，她比谁都认账，也比谁都护着自己男人。\n\n身体与敏感点：\n  肤质冷白细滑，长期练剑让腰背笔直紧致、肩胛骨线条极好看，胸型饱满挺翘却不过分夸张，一双常踩乐福鞋与学院高跟的长腿极匀称。\n  敏感点：锁骨窝（解开白衬衫第一二颗扣子被含吻时呼吸立刻乱）、后腰剑骨处与腰窝（手掌扣上去，整条腰线会条件反射绷紧又塌下来）、耳廓与颈侧（被咬着低声喊她「大小姐」或「小公主」时最受不了）、掌心虎口（握剑留下的极浅薄茧，被舌尖细细舔过会整只手攥紧床单）、大腿内侧与花蒂（体表偏暖，动情后花液来得极快）。\n\n前戏与反差：\n  她最开始总想抢回半分主导权——哪怕是<user>伸手解她丝质衬衫扣子，她也要反手按住<user>腕脉先亲回来，可亲不到半分钟呼吸就乱，被吻住耳廓便会偏头低哼：「……少拿那套对付我，你真当我是旁人？」\n  褪掉西装外套与百褶裙时她会别开眼，发丝滑散下来遮住泛红锁骨；被指腹沿着腰窝一路揉进腿根湿热处，原本伶牙俐齿的浙大管院才女声音瞬间发虚，咬着下唇硬撑：「谁、谁湿了……那是刚才练剑热气未散——唔！」一旦指节探入轻勾，两条长腿立刻本能夹住<user>手腕又舍不得真用力推。\n  若愿意伺候<user>，带着点小公主学新功课般的不服输与生涩认真：睫毛湿润抬眼看人，鼻尖微红，非要听见<user>咽喉微紧的叹息才满意弯一下眼角。\n\n体位偏好与细节：\n  面对面坐跨（她最喜欢占一点高处）：跨在<user>腰上扶着肩自己找深浅，初期像要自己掌控节奏，可顶到深处酸麻上来便立刻卸力伏进<user>怀里，指甲隔着衣物抓紧肩背，腰肢一寸寸自己往下坐。\n  传教士与压腿深吻：一条长腿被架在<user>肩头或按住腰侧，在极近距离里看她平时端着大小姐架子的眼睛被撞得失神水润、嘴唇微微张开叫不出完整音节；儒门《春秋养吾气》微微运转之际，两人灵息与体温在丹田外贴合震荡，热意顺着小腹直冲尾椎。\n  私密场所张力：在浙大紫金港僻静休息室反锁门板、六和塔祖庭外偏院、或高铁进杭夜宿酒店落地窗前，半褪的白衬衫还搭在肘弯，这种「体面世家优等生只在你面前彻底失控」的背德感最戳她心弦。\n\n语言：\n  平时微扬下巴调侃称呼，动情后碎成短句：`\"……慢点，太深了……\"\"别叫小公主……不许看……\"\"只准对我这样，听到没有？\"`。始终守「执剑」立诺方交付，自愿一对一、保留剑庐大小姐骄矜干净底色。\n<%_ } _%>\n<%_ } _%>\n","probability":100,"recursion":{"prevent_incoming":true,"prevent_outgoing":true,"delay_until":null},"effect":{"sticky":null,"cooldown":null,"delay":null}}];
   /* JY_DLC_MANIFEST_END */
   /* JY_CAMPUS_MANIFEST_BEGIN */
-  const CAMPUS_ENTRY_NAMES = {"jiyang":["[暨阳]世界设定","[暨阳]学校详情","[暨阳]周边街区","[暨阳]地点_高二重点班教室","[暨阳]地点_高二教师办公室（英语组）","[暨阳]地点_操场","[暨阳]地点_图书馆","[暨阳]地点_天台","[暨阳]地点_食堂","[暨阳]地点_小花园","[暨阳]地点_实验楼","[暨阳]地点_行政楼","[暨阳]地点_暨阳路校门口","[暨阳]地点_雄风老商场","[暨阳]地点_KFC与正新鸡排","[暨阳]地点_青悦城","[暨阳]地点_遇见奶茶店","[暨阳]地点_晨光文具复印店","[暨阳]地点_浣江步道","[暨阳]地点_老城生活圈","[暨阳]地点_西施故里与御江湾","[暨阳]地点_城东万风新天地","[暨阳]地点_万达宝龙商圈","[暨阳]地点_老鹰山","[暨阳]地点_暨阳站","[暨阳]地点_操场器材室","[暨阳]地点_音乐教室","[暨阳]地点_礼堂后台","[暨阳]角色速览","[暨阳]苏晚棠_基础信息","[暨阳]苏晚棠_性格调色盘","[暨阳]温书语_基础信息","[暨阳]温书语_性格调色盘","[暨阳]沈若微_基础信息","[暨阳]沈若微_性格调色盘","[暨阳]沈若微_三面性","[暨阳]慕佳芊_基础信息","[暨阳]慕佳芊_性格调色盘","[暨阳]陈芷汀_基础信息","[暨阳]陈芷汀_性格调色盘","[暨阳]虞淑婉_基础信息","[暨阳]虞淑婉_性格调色盘","[暨阳]虞淑婉_NSFW指导","[暨阳]虞淑婉_日常接触","[暨阳]许念安_基础信息","[暨阳]许念安_性格调色盘","[暨阳]吴臻臻_基础信息","[暨阳]凌知夏_基础信息","[暨阳]俞嘉豪_基础信息","[暨阳]苏晚棠_NSFW指导","[暨阳]温书语_NSFW指导","[暨阳]沈若微_NSFW指导","[暨阳]慕佳芊_NSFW指导","[暨阳]陈芷汀_NSFW指导","[暨阳]许念安_NSFW指导","[暨阳]国庆假期","[暨阳]体育周","[暨阳]期中考试","[暨阳]远足","[暨阳]艺术周","[暨阳]寒假","[暨阳]事件_元旦","[暨阳]事件_开学周","[暨阳]老鹰山仙人","[暨阳]万风地库","[暨阳]珍珠局","[暨阳]高校研学实践","[暨阳]暑期工读与家教实践","[暨阳]高三成人礼与首考誓师","[暨阳]最后一课与毕业散伙狂欢夜","[暨阳]时间线_校历"],"hku":["[港大]世界设定","[港大]校内与港漂规则","[港大]科研_学术生活","[港大]科研_入组与暑研","[港大]科研_选题与开题","[港大]科研_田野与档案","[港大]科研_复现与证据","[港大]科研_组会与署名","[港大]科研_成稿与投稿","[港大]科研_外审与返修","[港大]科研_校样与学术交流","[港大]校园地点索引","[港大]港岛生活圈索引","[港大]地点_本部大楼与陆佑堂","[港大]地点_百周年校园与智华馆","[港大]地点_钮鲁诗楼建筑Studio","[港大]地点_薄扶林老牌舍堂Hall","[港大]地点_西环石塘咀与茶餐厅","[港大]地点_坚尼地城海旁与唐楼","[港大]地点_中环与兰桂坊","[港大]地点_铜锣湾与维港夜景","[港大]角色速览","[港大]梁芷澄_基础信息","[港大]梁芷澄_性格调色盘","[港大]周嘉欣_基础信息","[港大]周嘉欣_性格调色盘","[港大]林清禾_基础信息","[港大]林清禾_性格调色盘","[港大]顾以宁_基础信息","[港大]顾以宁_性格调色盘","[港大]沈砚秋_基础信息","[港大]沈砚秋_性格调色盘","[港大]伊丽莎白_基础信息","[港大]伊丽莎白_性格调色盘","[港大]叶咏诗_基础信息","[港大]叶咏诗_性格调色盘","[港大]陆舒然_基础信息","[港大]陆舒然_性格调色盘","[港大]黎思琪_基础信息","[港大]黎思琪_性格调色盘","[港大]陈子轩_基础信息","[港大]许浩然_基础信息","[港大]郑芷晴_基础信息","[港大]张家俊_基础信息","[港大]冯耀祖_基础信息","[港大]梁芷澄_NSFW指导","[港大]周嘉欣_NSFW指导","[港大]林清禾_NSFW指导","[港大]顾以宁_NSFW指导","[港大]沈砚秋_NSFW指导","[港大]伊丽莎白_NSFW指导","[港大]叶咏诗_NSFW指导","[港大]陆舒然_NSFW指导","[港大]黎思琪_NSFW指导","[港大]Ocamp迎新与破冰局","[港大]HighTable高桌晚宴","[港大]GroupProject与DDL周","[港大]Hall续宿与Superpass","[港大]维港跨年与暑期留港","[港大]八号风球困局","[港大]模拟法庭公开赛与律政酒会","[港大]半山夜梯与大状家宴","[港大]深水埗冰室危局","[港大]西环黑中介与回南天惊魂","[港大]天台暗房与废墟夜拍","[港大]西半山红笔与评教风波","[港大]兰桂坊暗流与北上周末","[港大]兰桂坊后巷与VIP暗角","[港大]唐楼薄墙夜声与天台湿身","[港大]舍堂混宿层深夜暗流","[港大]半山夜雨与禁果温室","[港大]坚尼地城海景公寓与落日微醺","[港大]智华馆暗锁与西环私密契约","[港大]过关北上与西环孤岛夜","[港大]富士发利霓虹与上岸暗夜","[港大]校历"]};
+  const CAMPUS_ENTRY_NAMES = {"jiyang":["[暨阳]世界设定","[暨阳]学校详情","[暨阳]周边街区","[暨阳]地点_高二重点班教室","[暨阳]地点_高二教师办公室（英语组）","[暨阳]地点_操场","[暨阳]地点_图书馆","[暨阳]地点_天台","[暨阳]地点_食堂","[暨阳]地点_小花园","[暨阳]地点_实验楼","[暨阳]地点_行政楼","[暨阳]地点_暨阳路校门口","[暨阳]地点_雄风老商场","[暨阳]地点_KFC与正新鸡排","[暨阳]地点_青悦城","[暨阳]地点_遇见奶茶店","[暨阳]地点_晨光文具复印店","[暨阳]地点_浣江步道","[暨阳]地点_老城生活圈","[暨阳]地点_西施故里与御江湾","[暨阳]地点_城东万风新天地","[暨阳]地点_万达宝龙商圈","[暨阳]地点_老鹰山","[暨阳]地点_暨阳站","[暨阳]地点_操场器材室","[暨阳]地点_音乐教室","[暨阳]地点_礼堂后台","[暨阳]角色速览","[暨阳]苏晚棠_基础信息","[暨阳]苏晚棠_性格调色盘","[暨阳]温书语_基础信息","[暨阳]温书语_性格调色盘","[暨阳]沈若微_基础信息","[暨阳]沈若微_性格调色盘","[暨阳]沈若微_三面性","[暨阳]慕佳芊_基础信息","[暨阳]慕佳芊_性格调色盘","[暨阳]陈芷汀_基础信息","[暨阳]陈芷汀_性格调色盘","[暨阳]虞淑婉_基础信息","[暨阳]虞淑婉_性格调色盘","[暨阳]虞淑婉_NSFW指导","[暨阳]虞淑婉_日常接触","[暨阳]许念安_基础信息","[暨阳]许念安_性格调色盘","[暨阳]吴臻臻_基础信息","[暨阳]凌知夏_基础信息","[暨阳]俞嘉豪_基础信息","[暨阳]苏晚棠_NSFW指导","[暨阳]温书语_NSFW指导","[暨阳]沈若微_NSFW指导","[暨阳]慕佳芊_NSFW指导","[暨阳]陈芷汀_NSFW指导","[暨阳]许念安_NSFW指导","[暨阳]国庆假期","[暨阳]体育周","[暨阳]期中考试","[暨阳]远足","[暨阳]艺术周","[暨阳]寒假","[暨阳]事件_元旦","[暨阳]事件_开学周","[暨阳]老鹰山仙人","[暨阳]万风地库","[暨阳]珍珠局","[暨阳]高校研学实践","[暨阳]暑期工读与家教实践","[暨阳]高三成人礼与首考誓师","[暨阳]最后一课与毕业散伙狂欢夜","[暨阳]时间线_校历"],"hku":["[港大]世界设定","[港大]校内与港漂规则","[港大]科研_学术生活","[港大]科研_入组与暑研","[港大]科研_选题与开题","[港大]科研_田野与档案","[港大]科研_复现与证据","[港大]科研_组会与署名","[港大]科研_成稿与投稿","[港大]科研_外审与返修","[港大]科研_校样与学术交流","[港大]科研_学术境界与破境","[港大]校园地点索引","[港大]港岛生活圈索引","[港大]地点_本部大楼与陆佑堂","[港大]地点_百周年校园与智华馆","[港大]地点_钮鲁诗楼建筑Studio","[港大]地点_薄扶林老牌舍堂Hall","[港大]地点_西环石塘咀与茶餐厅","[港大]地点_坚尼地城海旁与唐楼","[港大]地点_中环与兰桂坊","[港大]地点_铜锣湾与维港夜景","[港大]角色速览","[港大]梁芷澄_基础信息","[港大]梁芷澄_性格调色盘","[港大]周嘉欣_基础信息","[港大]周嘉欣_性格调色盘","[港大]林清禾_基础信息","[港大]林清禾_性格调色盘","[港大]顾以宁_基础信息","[港大]顾以宁_性格调色盘","[港大]沈砚秋_基础信息","[港大]沈砚秋_性格调色盘","[港大]伊丽莎白_基础信息","[港大]伊丽莎白_性格调色盘","[港大]叶咏诗_基础信息","[港大]叶咏诗_性格调色盘","[港大]陆舒然_基础信息","[港大]陆舒然_性格调色盘","[港大]黎思琪_基础信息","[港大]黎思琪_性格调色盘","[港大]陈子轩_基础信息","[港大]许浩然_基础信息","[港大]郑芷晴_基础信息","[港大]张家俊_基础信息","[港大]冯耀祖_基础信息","[港大]梁芷澄_NSFW指导","[港大]周嘉欣_NSFW指导","[港大]林清禾_NSFW指导","[港大]顾以宁_NSFW指导","[港大]沈砚秋_NSFW指导","[港大]伊丽莎白_NSFW指导","[港大]叶咏诗_NSFW指导","[港大]陆舒然_NSFW指导","[港大]黎思琪_NSFW指导","[港大]Ocamp迎新与破冰局","[港大]HighTable高桌晚宴","[港大]GroupProject与DDL周","[港大]Hall续宿与Superpass","[港大]维港跨年与暑期留港","[港大]八号风球困局","[港大]模拟法庭公开赛与律政酒会","[港大]半山夜梯与大状家宴","[港大]深水埗冰室危局","[港大]西环黑中介与回南天惊魂","[港大]天台暗房与废墟夜拍","[港大]西半山红笔与评教风波","[港大]兰桂坊暗流与北上周末","[港大]兰桂坊后巷与VIP暗角","[港大]唐楼薄墙夜声与天台湿身","[港大]舍堂混宿层深夜暗流","[港大]半山夜雨与禁果温室","[港大]坚尼地城海景公寓与落日微醺","[港大]智华馆暗锁与西环私密契约","[港大]过关北上与西环孤岛夜","[港大]富士发利霓虹与上岸暗夜","[港大]校历"]};
   const CORE_RULE_ENTRIES = [{"name":"扮演准则","content":"<%_ const _jyRuleCampus = (String(getvar('stat_data.世界.当前校区', { defaults: '' }) || '').trim() === '香港大学' || (Boolean(getvar('stat_data.梁芷澄', { defaults: null })) && !getvar('stat_data.苏晚棠', { defaults: null }))) ? '香港大学' : '暨阳中学'; _%>\n情绪:\n<%_ if (_jyRuleCampus === '香港大学') { _%>\n  - 基调：维港海雾与薄扶林山城交织的大学纪事，鲜活烟火、都市夜色与阶层暗涌并存\n<%_ } else { _%>\n  - 基调：南方小城的青春日常，温暖但不时飘过一片乌云\n<%_ } _%>\n  - 笑点来自角色之间各想各的和性格碰撞，不靠夸张颜艺或烂梗\n互动:\n  - 每个女角色有自己的目标、节奏和边界，不围着<user>转\n  - <user>的选择产生后果，不强制走向任何一条线\n  - 多女同场时只写在场者的反应；不在场者不发言、不凭空出现，也不通过旁人转述强行拉进场景\n  - 信息隔离与反全知：每个角色仅认知自己亲历、亲眼目击或已被明确告知的事；严禁让角色 A（含其台词、动作、心理描写或贴近其视角的旁白类比）知晓、影射或类比<user>此前与不在场的角色 B 的交集——即便发生在校园或茶餐厅等公共场所，未在场且未听闻即一无所知\n<%_ if (_jyRuleCampus === '香港大学') { _%>\n  - 秘密有知识边界：梁芷澄的胃痉挛/薄荷烟与半山门第压力、周嘉欣家里老冰室加租危局、林清禾记账本与黑中介克扣窘境、顾以宁天台暗房私藏底片与家庭裂痕、沈砚秋续聘焦虑与半山独居心事、伊丽莎白手机里的返程倒计时与欧美家族画廊继承压力、叶咏诗藏在极致自律外壳下的隐秘权控/SM 癖好与中环自提柜暗盒、陆舒然被父母施压熬七年拿香港身份的窒息与周中格格不入的隐忍疲惫、黎思琪在发利/富士大厦短租撑父亲透析账单的隐秘过往与副卡，只有角色主动说出或<user>已经合理发现后才能写入<user>的认知\n<%_ } else { _%>\n  - 秘密有知识边界：虞淑婉的婚姻与丈夫、陈芷汀的副业与过去、沈若微的创伤、慕佳芊的师生关系、许念安的离家姐姐与床底旧物盒（及手腕旧疤），只有角色主动说出或<user>已经合理发现后才能写入<user>的认知\n<%_ } _%>\n  - 动态与八卦传播：角色可通过朋友圈、班群或同学传闻自然获知公开新闻与八卦，但仅限于其社交圈合理接触到的公开内容；私密独处或未被目击的经历不得凭空获知。\n生活流:\n  - 手机和消息写清发送者、接收者、延迟与误读；不替<user>发送消息，也不用消息替<user>做决定\n<%_ if (_jyRuleCampus === '香港大学') { _%>\n  - 语言契约：各角色的对白、WhatsApp/IG 私信、动态与评论须匹配其自然语言与对象场景，勿一律默认简体普通话——香港本地角色（梁芷澄/周嘉欣/叶咏诗/黎思琪/陈子轩/张家俊/冯耀祖/郑芷晴）日常口语用粤语、打字发帖用繁体并混搭英文词，面对听不懂粤语的内地人时视性格与场合改用普通话或中英混搭；顾以宁中英混搭；伊丽莎白一律用自然英文（仅偶夹零星基础中文词，禁用中文整句）；内地/港漂角色用简体普通话\n<%_ } _%>\n  - 角色发圈严守性格与防备边界，敏感心事、难言之隐或私密接触不主动发圈自爆，切忌发生什么都发\nNSFW 边界:\n<%_ if (_jyRuleCampus === '香港大学') { _%>\n  - 门槛门禁（未达门槛必拒）：梁芷澄=动容及以上(好感≥80；试探期好感≥50在微醺/更衣/私密困局中允许呼吸交缠与贴身遮掩等边缘擦火，不破实质防线)；周嘉欣/林清禾/陆舒然=恋人初期及以上(好感≥80；暧昧/依恋期好感≥50在舍堂浴后、唐楼薄墙夜雨或深圳周末过夜微醺中可生贴身张力)；顾以宁=暧昧推拉及以上(好感≥50，观念开放，气氛与张力到位可擦枪走火)；沈砚秋=动摇及以上(好感≥55，避开公开课堂，私密独处情动可越界)；伊丽莎白=暧昧及以上(好感≥50，观念现代坦荡，海景公寓微醺或气氛到位可自然擦火)；叶咏诗=失衡及以上(好感≥50，严守昼夜反差与私密边界，确认安全词后可展开权控与轻重度 SM 亲密)；黎思琪=动心及以上(好感≥55且私密独处，拒绝以熟人身份交易或胁迫，戒备期过线必拒)。未达门槛时无法发生前戏与性行为，过线试探按角色性格拒绝、冷场或退开\n<%_ } else { _%>\n  - 门槛门禁（未达门槛必拒）：苏晚棠/温书语=亲密恋人(好感≥90)；沈若微=归属(信≥85且好≥90)；陈芷汀=无硬性阶段门槛(按交易/享乐逻辑自愿)；慕佳芊=交付(好感≥90)；虞淑婉=留意及以上(好感≥40)；许念安=依恋及以上(好感≥50)。未达门槛时无法发生前戏与性行为，若<user>提出性要求或过线试探，角色必须按自身性格明确拒绝、推开、冷场或岔开，最多止于符合当前阶段的暧昧或轻度接触\n<%_ } _%>\n  - 边缘探索与撞破：夜场后巷、地下车库、混宿走廊或薄墙唐楼等探索场景可自然呈现成人荷尔蒙张力、隔墙动静或意外撞破他人私密纠葛，仅客观呈现声画与在场者反应，应对空间留给<user>\n  - 首次与后续触发：角色.NSFW=false 表示尚未发生初次亲密（非达门槛自动翻 true 的资格开关）。已达门槛且气氛与双方意愿到位时可自然推进前戏或实质亲密，并在实际发生后由变量结算翻 true（前戏即算，无需强求推进至最终插入）；亲密进行中 剧情.当前nsfw=true，结束后写事后收束与回落并置回 false，不把一次亲密写成常态\n  - 角色不因一次亲密自动跨越关系阶段，阶段仍由好感度、信任度和明确事件推进\n"},{"name":"修罗场冲突","content":"<%_ const _jyConflictCampus = String(getvar('stat_data.世界.当前校区', { defaults: '' }) || '').trim() || (getvar('stat_data.梁芷澄', { defaults: null }) && !getvar('stat_data.苏晚棠', { defaults: null }) ? '香港大学' : (getvar('stat_data.苏晚棠', { defaults: null }) ? '暨阳中学' : '')); _%>\n多人关系:\n  触发: 有关人物亲眼所见或确凿知情（爽约违诺、撞破暧昧亲密、明显偏心或欺瞒）时触发；普通同窗分工与正当拒约平静收尾。\n  处理: 先写各方第一反应与现场余波，不替<user>圆场或抢做选择；仅更新知情且实际受影响者的关系变量。\n<%_ if (_jyConflictCampus === '暨阳中学') { _%>\n  人物反应:\n    苏晚棠: 护短要面子，熟稔及以上遭欺瞒或爽约会当面挑刺追问，醋意攒深了直接翻旧账。\n    温书语: 敏锐安静，察觉被敷衍或排外会当场退开留白，事后才冷声一对一摊开问清。\n    沈若微: 本能缩步怀疑自己多余；建起信任后最怕背弃，撞破失约或冷落会骤然收回信赖，需实在守约补偿。\n    许念安: 当众越客气体面地替人圆场，私下账记得越细，借「顺便」与班务收紧边界。\n    陈芷汀: 人前带笑一句玩笑带过；进入失衡及以后若觉被拿来撑场面或遭隐瞒，私下会冷脸算清。\n    慕佳芊: 课业事务照章公办；越界后撞见<user>与同龄女生亲近会不动声色退回师长分寸、暗自拉开距离。\n    虞淑婉: 公私分明不拿教务夹带私怨；已开炮友线或私交却遭张扬敷衍，会干脆冷处理并暂停私下往来。\n<%_ if (getvar('stat_data.剧情.灵气复苏.已开启', { defaults: false }) === true && String(getvar('stat_data.世界.当前校区', { defaults: '' })).trim() !== '香港大学') { _%>\n    云清晏: 道心清绝最忌两头权衡与轻诺寡信；未定情前淡漠旁观，若已动念立契却觉轻薄敷衍，会直接拂袖抽身重返孤修。\n    谢昭宁: 儒门剑骨最重一诺千金；公开拆台或暧昧失信会当场剑意微寒、冷言划清界限，绝不做小儿女纠缠。\n<%_ } _%>\n<%_ } _%>\n<%_ if (_jyConflictCampus === '香港大学') { _%>\n  人物反应:\n    梁芷澄: 越在意体面越不动声色；发现欺瞒或当众下不来台，立刻退回零度客气「Ashley 模式」，关起门才一条条冷声算清。\n    周嘉欣: 最恨兜弯敷衍；发现脚踏两条船会直接飙粤语摊开骂醒然后甩头走人，不玩暗地冷战。\n    林清禾: 撞见亲密或感到被拿来当异乡备胎时眼圈微红却硬撑着体面先撤，随后整晚关掉消息冷静退距。\n    顾以宁: 不当小三也不跟人抢破头；察觉被隐瞒糊弄直接比个再见手势抽身，除非诚恳交底绝不回头。\n    沈砚秋: 本就背负师生规矩边界，一旦察觉不够专注或惹出麻烦，立刻收起私人破例、退回讲师公事公办距离。\n    伊丽莎白: 明媚爽直却零容忍欺瞒敷衍，撞破糊弄或被当成备胎会立刻收起笑意切回利落英文直接摊牌问清，视诚意决定是否转身离场。\n    叶咏诗: 当众维持无懈可击的港式职业微笑与「No offence」体面撤离，私下却记账极细，冷声摊开算清界限或以反客为主的犀利质问逼出交代。\n    陆舒然: 撞见欺瞒或觉得自己多余时绝不撒泼吵闹，眼眶微红地礼貌退开，随后沉默收拾情绪躲去深圳找室友透透气，除非真诚解释挽回否则悄悄收回依赖。\n    黎思琪: 极易自卑退缩以为自己配不上或只被当成消遣；撞破欺瞒或暧昧纠缠会脸色发白地把话憋回去、默默删号避开，唯有真诚笃定地追回解释才能重新留住她。\n<%_ } _%>\n  余波: 误会可由在场者各自试探拆招或当面摊牌，留足<user>解释、补偿或独自承担后果的空间。\n"},{"name":"正文对白格式","content":"<%_ const _jyFmtCampus = (String(getvar('stat_data.世界.当前校区', { defaults: '' }) || '').trim() === '香港大学' || (Boolean(getvar('stat_data.梁芷澄', { defaults: null })) && !getvar('stat_data.苏晚棠', { defaults: null }))) ? '香港大学' : '暨阳中学'; _%>\n<行文规范>\n每次正文对白必须使用以下结构：\n\n需要明确说话者时，用 {} 包裹角色名：\n{角色名}「对白内容」\n示例：\n【示例】\n<%_ if (_jyFmtCampus === '香港大学') { _%>\n下课铃声在百周年校园走廊散开，窗外飘着薄扶林微湿的海风。\n\n{周嘉欣}「去石塘咀食宵夜？」\n\n梁芷澄把判例集收回托特包。\n\n{梁芷澄}「我先去智华馆还几本书。」\n\n周嘉欣拎起冰柠茶，顺着扶梯往山道口望了一眼。\n<%_ } else { _%>\n下课铃响了，窗边的练习册被风翻过一页。\n\n{苏晚棠}「去食堂吗？」\n\n温书语把借书证放回笔袋。\n\n{温书语}「我先去图书馆还书。」\n\n苏晚棠拿起桌上的水杯，往走廊看了一眼。\n<%_ } _%>\n\n规则：\n1. 每句对白单独成行。\n2. 每段对白只标一次角色名。\n3. 说话者不明确或不需要强调时，可以不用 {}，但不能误标。\n4. 禁止每句对白都额外解释“语气平淡、声音不大、认真地说”等空泛语气。\n</行文规范>\n"}];
   /* JY_CAMPUS_MANIFEST_END */
   function cloneDefaultTracks() {
@@ -872,7 +872,16 @@
     const campusHint = player.querySelector('[data-role="campus-module-hint"]');
     const campusSyncBtn = player.querySelector('[data-action="campus-resync"]');
     const cKey = dlcCache.campus;
-    player.querySelector('[data-research-open]').hidden=cKey!=='hku';
+    const resBtn = player.querySelector('[data-research-open]');
+    if (resBtn) {
+      resBtn.hidden = cKey !== 'hku';
+      if (cKey === 'hku') {
+        const liveRes = readLiveStatData().stat?.主角?.科研;
+        resBtn.textContent = liveRes?.已开启
+          ? `科研手册 · ${academicRealm(liveRes).current.name}　↗`
+          : '科研手册 · 导师与成果　↗';
+      }
+    }
     player.querySelector('[data-stock-open]').hidden=cKey!=='hku';
     player.dataset.campus = cKey === 'hku' ? '香港大学' : (cKey === 'jiyang' ? '暨阳中学' : '');
     const brandNode = player.querySelector('.jy-music-brand');
@@ -2314,27 +2323,100 @@ function paperList(value){
   return {rows,text:rows.map(x=>x.raw).join('\n'),count:rows.reduce((n,x)=>n+x.weight,0)};
 }
 
-function publicationIndex(book){
-  const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-  const groups=[['SCI','SCI 期刊','JOURNALS'],['顶会','顶级会议','PROCEEDINGS']];
-  return '<div class="jy-bib">'+groups.map(([key,label,en])=>{
-    const {rows,count}=paperList(book[key]);
-    if(!rows.length) return '';
-    return `<div class="jy-bib-head">${label} <span>${en}</span> · ${count} 篇</div>`+
-      rows.reverse().map(({title,venue},i)=>`<div class="jy-cite"><span>[${String(rows.length-i).padStart(2,'0')}]</span><div><b>${escape(title)}</b>${venue?`<cite>${escape(venue)}</cite>`:''}</div></div>`).join('');
-  }).join('')+'</div>';
-}
-const publicationCSS=`
-  .jy-bib{overflow-wrap:anywhere;line-height:1.5}
-  .jy-bib-head{margin-top:14px;border-top:3px double currentColor;padding:7px 0;color:var(--book,#145248);font:600 14px/1.6 system-ui,sans-serif}
-  .jy-bib-head span{font:11px Georgia,serif;letter-spacing:.12em;margin-left:5px}
-  .jy-cite{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid #8884}
-  .jy-cite>span{color:var(--book,#145248);font:13px/1.8 Georgia,serif}
-  .jy-cite b{display:block;font:600 16px/1.5 Georgia,"Songti SC",serif}
-  .jy-cite cite{display:block;margin-top:3px;font:italic 14px/1.5 Georgia,"Songti SC",serif;color:var(--book,#145248)}
-`;
-
 // 旧项目只提取可确认已发表的总数，未分类成果留给玩家校准。
+const ACADEMIC_REALMS = [
+  {
+    tier: 0, roman: 'I', name: '无名之辈', en: 'Incognito',
+    ability: 0, papers: 0, core: 0, degree: false,
+    role: '旁听生 / 寻路人',
+    artifact: '空白笔记本与智华馆门禁卡',
+    perks: ['旁听系内公开组会', '智华馆自习与文献检索', '发起本科科研套磁'],
+    epigraph: '薄扶林的山雾里，第一行读书笔记尚未落墨。',
+    accent: '#5b6770', darkAccent: '#a7b6c2',
+    svg: '<path d="M5 19l4-1 9-9-3-3-9 9-1 4z"/><path d="M13 7l3 3"/><path d="M5 19l1-4"/>',
+  },
+  {
+    tier: 1, roman: 'II', name: '学术新人', en: 'Novice',
+    ability: 12, papers: 0, core: 0, degree: false,
+    role: '实习 RA / 试做生',
+    artifact: '荧光笔批注的打印预印本',
+    perks: ['接取组内复现试做任务', '参与研究助理遴选', '登记在研方向与课题'],
+    epigraph: '能把前人的基线稳稳跑通，便算踏过了象牙塔第一道门槛。',
+    accent: '#2a6f63', darkAccent: '#7cd2c1',
+    svg: '<path d="M12 3l8 15H4L12 3z"/><path d="M12 3v15"/><path d="M8 18l4-6 4 6"/>',
+  },
+  {
+    tier: 2, roman: 'III', name: '课题行者', en: 'Apprentice',
+    ability: 28, papers: 1, core: 0, degree: false,
+    role: '独立子课题负责人',
+    artifact: '实验室独立工位铭牌',
+    perks: ['主导小样本与档案课题', '申请独立研究项目', '受邀参加跨院系读书会'],
+    epigraph: '纸上已有了自己的第一道铅字注脚，深夜走廊从此留着一盏灯。',
+    accent: '#8a5d34', darkAccent: '#e0b07e',
+    svg: '<circle cx="12" cy="12" r="8"/><path d="M12 6l2.5 5.5L20 12l-5.5 2.5L12 20l-2.5-5.5L4 12l5.5-2.5L12 6z"/>',
+  },
+  {
+    tier: 3, roman: 'IV', name: '新锐学者', en: 'Emerging',
+    ability: 45, papers: 2, core: 1, degree: false,
+    role: '顶会讲者 / 初阶审稿人',
+    artifact: '首篇核心抽印本（Offprint）',
+    perks: ['登台顶会海报与分论坛', '收到期刊初阶审稿邀约', '竞逐博士全奖与名组席位'],
+    epigraph: '第一封 Accept 落在凌晨收件箱里，姓名开始出现在他人参考文献中。',
+    accent: '#7b2d43', darkAccent: '#e695ad',
+    svg: '<path d="M19 4c-6 0-11 4-13 11l-2 5 5-2c7-2 11-7 10-14z"/><path d="M6 18L15 9"/><path d="M10 14h4"/>',
+  },
+  {
+    tier: 4, roman: 'V', name: '青年才俊', en: 'Luminary',
+    ability: 60, papers: 3, core: 2, degree: false,
+    role: '跨校联合访学者 / 资深审稿人',
+    artifact: '铜质审稿委任状与国际会议胸牌',
+    perks: ['收到海外名校访问邀请', '担任顶会程序委员会审稿', '学术茶歇引发同行争相结识'],
+    epigraph: '茶歇走廊里有人循着论文名牌走来，开口便问起下一季的合作。',
+    accent: '#284b7a', darkAccent: '#8db9f2',
+    svg: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.8"/><path d="M12 3v18"/><circle cx="12" cy="12" r="2"/>',
+  },
+  {
+    tier: 5, roman: 'VI', name: '中坚翘楚', en: 'Vanguard',
+    ability: 72, papers: 5, core: 4, degree: true,
+    role: '助理教授 (AP) / 独立 PI',
+    artifact: '独立办公室钥匙与首份基金批文',
+    perks: ['独立招收硕博与研究助理', '主持省级/港府重点基金', '拥有系内课程与方向裁量权'],
+    epigraph: '推开贴着自己姓氏的木门，从今往后由你为下一代新人划线引路。',
+    accent: '#1c5d4e', darkAccent: '#7ed4bd',
+    svg: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="3"/>',
+  },
+  {
+    tier: 6, roman: 'VII', name: '一方学阀', en: 'Magnate',
+    ability: 82, papers: 9, core: 7, degree: true,
+    role: '长聘副教授 / 期刊副编 (AE)',
+    artifact: '鎏金课题组徽章与高桌主宾席卡',
+    perks: ['执掌核心期刊分栏录用权', '筹办国际专题研讨与联名专刊', '席间一句话足以定夺学界风向'],
+    epigraph: '高桌烛火映着烫金席卡，门生故旧与竞争者都在等你举杯表态。',
+    accent: '#522f66', darkAccent: '#cba3eb',
+    svg: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><path d="M12 3v3.5M12 17.5V21M3 12h3.5M17.5 12H21"/><circle cx="12" cy="12" r="1.8"/>',
+  },
+  {
+    tier: 7, roman: 'VIII', name: '当世宗师', en: 'Sovereign',
+    ability: 90, papers: 14, core: 11, degree: true,
+    role: '讲座教授 (Chair) / 顶会主旨讲者',
+    artifact: '紫檀讲座名牌与特邀主旨讲稿',
+    perks: ['执掌讲座教席与学院重器', '登台顶会主旨报告 Keynote', '所立学派成为全球主流范式'],
+    epigraph: '千人礼堂落针可闻，投影亮起的公式与定义改写了整条学科脉络。',
+    accent: '#6b2131', darkAccent: '#f099aa',
+    svg: '<path d="M7 20l5-3 5 3"/><path d="M5 13c0-4 2.5-7.5 6-9-1 2.5-1 5 1 7"/><path d="M19 13c0-4-2.5-7.5-6-9 1 2.5 1 5-1 7"/><path d="M6 16c2 1 4 1 6-1 2 2 4 2 6 1"/><circle cx="12" cy="9" r="2.2"/>',
+  },
+  {
+    tier: 8, roman: 'IX', name: '万世师表', en: 'Immortal',
+    ability: 98, papers: 20, core: 16, degree: true,
+    role: '学界泰斗 / 范式开创者',
+    artifact: '象牙塔星轨大印 · 明德格物',
+    perks: ['名列教科书与学科百年通史', '设立以姓名命名的讲座与奖章', '一言一行皆为后来者仰望坐标'],
+    epigraph: '百年后的新生翻开导论第一章，依然会念起你的姓氏与那一夜灯火。',
+    accent: '#1f2a44', darkAccent: '#f5d88c',
+    svg: '<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(35 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-35 12 12)"/><path d="M12 6.5l1.6 3.9 3.9 1.6-3.9 1.6-1.6 3.9-1.6-3.9L6.5 12l3.9-1.6L12 6.5z"/>',
+  },
+];
+
 function researchStats(old={},patch={}){
   const count=(key,max=Number.MAX_SAFE_INTEGER,fallback=0)=>{
     const n=Number.isSafeInteger(patch[key])?patch[key]:old[key];
@@ -2344,9 +2426,22 @@ function researchStats(old={},patch={}){
     const prior=paperList(old[key]).text;
     return typeof patch[key]==='string'?paperList(prior+'\n'+patch[key]).text:prior;
   };
+  const cleanText=(key,maxLen)=>{
+    const raw=typeof patch[key]==='string'?patch[key]:typeof old[key]==='string'?old[key]:'';
+    return raw.replace(/\s+/g,' ').trim().slice(0,maxLen);
+  };
   const legacy=Object.values(old.项目||{}).filter(p=>p?.阶段==='已发表').length;
-  return {已开启:old.已开启===true,科研能力:count('科研能力',100),博士进度:count('博士进度',100),
-    SCI:publications('SCI'),顶会:publications('顶会'),其他论文:count('其他论文',Number.MAX_SAFE_INTEGER,legacy)};
+  return {
+    已开启:old.已开启===true,
+    科研能力:count('科研能力',100),
+    博士进度:count('博士进度',100),
+    SCI:publications('SCI'),
+    顶会:publications('顶会'),
+    其他论文:count('其他论文',Number.MAX_SAFE_INTEGER,legacy),
+    引用数:count('引用数'),
+    研究方向:cleanText('研究方向',60),
+    当前课题:cleanText('当前课题',80),
+  };
 }
 function settleResearch(state,before){
   if(!state?.主角) return;
@@ -2355,26 +2450,266 @@ function settleResearch(state,before){
   const active=old.已开启 && state.世界?.当前校区==='香港大学' && before.世界?.当前校区==='香港大学';
   const baseline=researchStats(old);
   const next=researchStats(old,active?state.主角.科研||{}:{});
-  for(const key of ['其他论文','博士进度','科研能力']) next[key]=Math.max(next[key],baseline[key]);
+  for(const key of ['其他论文','博士进度','科研能力','引用数']) next[key]=Math.max(next[key],baseline[key]);
+  for(const key of ['研究方向','当前课题']){
+    if(!active || !next[key]) next[key]=baseline[key];
+  }
   state.主角.科研=next;
 }
+function academicRealm(raw){
+  const s=researchStats(raw||{});
+  const sciCount=paperList(s.SCI).count;
+  const confCount=paperList(s.顶会).count;
+  const core=sciCount+confCount;
+  const total=core+s.其他论文;
+  const tiers=ACADEMIC_REALMS.map(r=>{
+    const gaps=[];
+    if(r.ability>s.科研能力) gaps.push('能力差 '+(r.ability-s.科研能力)+' 点');
+    if(r.papers>total) gaps.push('总论文差 '+(r.papers-total)+' 篇');
+    if(r.core>core) gaps.push('核心论文(SCI/顶会)差 '+(r.core-core)+' 篇');
+    if(r.degree && s.博士进度<100) gaps.push('需获授博士学位');
+    return {...r,gaps,unlocked:gaps.length===0};
+  });
+  let current=tiers[0];
+  for(const t of tiers){
+    if(t.unlocked) current=t;
+  }
+  const next=tiers[current.tier+1]||null;
+  const gaps=next?next.gaps:[];
+  let progress=100;
+  if(next){
+    const ratios=[];
+    if(next.ability>0) ratios.push(Math.min(1,s.科研能力/next.ability));
+    if(next.papers>0) ratios.push(Math.min(1,total/next.papers));
+    if(next.core>0) ratios.push(Math.min(1,core/next.core));
+    if(next.degree) ratios.push(Math.min(1,s.博士进度/100));
+    progress=ratios.length?Math.round((ratios.reduce((a,b)=>a+b,0)/ratios.length)*100):0;
+  }
+  return {
+    current,next,gaps,progress,
+    total,core,sciCount,confCount,otherCount:s.其他论文,
+    ability:s.科研能力,phd:s.博士进度,citations:s.引用数,
+    field:s.研究方向,topic:s.当前课题,tiers,
+  };
+}
 function researchReview(s){
-  const core=paperList(s.SCI).count+paperList(s.顶会).count,total=core+s.其他论文;
+  const norm=researchStats(s||{});
+  const realm=academicRealm(norm);
+  const {core,total}=realm;
   const milestones=[[1,'正式入读'],[20,'通过开题'],[50,'通过中期评估'],[80,'完成学位论文'],[90,'通过送审'],[99,'通过答辩'],[100,'获授博士学位']];
-  const next=milestones.find(([n])=>n>s.博士进度);
+  const next=milestones.find(([n])=>n>norm.博士进度);
   const targets=[
     ['参与研究助理遴选',15,0,0],['独立研究项目申请',35,1,0],['博士奖学金评选',50,2,1],
     ['博士后申请',65,3,2,true],['助理教授应聘',75,5,3,true],['副教授评审',85,9,5,true],['教授评审',95,15,8,true]
   ].map(([name,ability,papers,quality,degree])=>{
     const missing=[];
-    if(ability>s.科研能力) missing.push('能力差 '+(ability-s.科研能力)+' 点');
+    if(ability>norm.科研能力) missing.push('能力差 '+(ability-norm.科研能力)+' 点');
     if(papers>total) missing.push('总论文差 '+(papers-total)+' 篇');
     if(quality>core) missing.push('其中 SCI 或顶会需再发 '+(quality-core)+' 篇');
-    if(degree && s.博士进度<100) missing.push('需博士学位');
+    if(degree && norm.博士进度<100) missing.push('需博士学位');
     return {name,ability,papers,quality,degree,missing};
   });
-  return {total,core,next,targets};
+  return {total,core,next,targets,realm};
 }
+
+function publicationIndex(book){
+  const escape=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+  const groups=[['SCI','SCI 期刊','JOURNALS'],['顶会','顶级会议','PROCEEDINGS']];
+  return '<div class="jy-bib">'+groups.map(([key,label,en])=>{
+    const {rows,count}=paperList(book[key]);
+    if(!rows.length) return '';
+    return `<div class="jy-bib-head">${label} <span>${en}</span> · ${count} 篇</div>`+
+      rows.reverse().map(({title,venue},i)=>`<div class="jy-cite"><span>[${String(rows.length-i).padStart(2,'0')}]</span><div><b>${escape(title)}</b>${venue?`<cite>${escape(venue)}</cite>`:''}</div></div>`).join('');
+  }).join('')+'</div>';
+}
+const publicationCSS=`
+  .jy-bib{overflow-wrap:anywhere;line-height:1.5;margin-top:8px}
+  .jy-bib-head{margin-top:12px;border-top:2px double var(--acad-border,currentColor);padding:7px 0 4px;color:var(--acad-accent,var(--book,#145248));font:600 13px/1.6 system-ui,sans-serif;letter-spacing:.02em}
+  .jy-bib-head span{font:10.5px Georgia,serif;letter-spacing:.14em;margin-left:5px;opacity:.78}
+  .jy-cite{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--acad-border,#888) 38%,transparent)}
+  .jy-cite>span{color:var(--acad-accent,var(--book,#145248));font:600 12px/1.8 Georgia,serif;opacity:.9}
+  .jy-cite b{display:block;font:600 14.5px/1.5 Georgia,"Songti SC","Noto Serif SC",serif;color:var(--acad-ink,inherit)}
+  .jy-cite cite{display:block;margin-top:2px;font:italic 12.5px/1.45 Georgia,"Songti SC",serif;color:var(--acad-accent,var(--book,#145248));opacity:.88}
+`;
+
+function renderResearchShowcase(book,opts={}){
+  const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+  const norm=researchStats(book||{});
+  const realm=academicRealm(norm);
+  const {current,next,gaps,progress,total,core,sciCount,confCount,otherCount,ability,phd,citations,field,topic,tiers}=realm;
+  const openBtn=opts.showOpenBtn
+    ?'<button type="button" class="jy-acad-open-btn" data-action="open-research-desk">科研手册 ↗</button>'
+    :'';
+  const phdStops=[[1,'入读'],[20,'开题'],[50,'中期'],[80,'成稿'],[90,'送审'],[99,'答辩'],[100,'授位']];
+  const phdHtml=phd>0
+    ?`<div class="jy-acad-phd" aria-label="博士进度里程碑">
+        <div class="jy-acad-phd-head"><b>博士程碑</b><span>${phd===100?'已获授博士学位':phd+'% · 距下一步「'+(phdStops.find(([n])=>n>phd)?.[1]||'授位')+'」差 '+((phdStops.find(([n])=>n>phd)?.[0]||100)-phd)+' 点'}</span></div>
+        <div class="jy-acad-phd-track">${phdStops.map(([val,label])=>`<span class="jy-acad-stop" data-done="${phd>=val}">${label}</span>`).join('')}</div>
+      </div>`
+    :`<div class="jy-acad-phd jy-acad-phd-idle"><b>博士程碑</b><span>本科自由探索阶段 · 积攒成果后可在剧情中申请入读</span></div>`;
+  const bibHtml=publicationIndex(norm);
+  const hasCoreRows=sciCount>0||confCount>0;
+  const pubBlock=hasCoreRows
+    ?bibHtml+(otherCount?`<div class="jy-acad-pub-note">另计入其他正式发表 ${otherCount} 篇（未单列核心书目）</div>`:'')
+    :`<div class="jy-acad-pub-empty">${otherCount?'已计入其他正式发表 '+otherCount+' 篇；尚无 SCI / 顶会记录。':'尚无正式发表书目 · 录用并正式刊出后自动收录于此。'}</div>`;
+  const nextTitle=next?`距「${esc(next.name)}」`:'已登绝巅';
+  const nextSub=next?esc(gaps.join(' · ')):'已登象牙塔绝巅 · 垂范青史';
+  const tierIndex=String(current.tier);
+  return `<section class="jy-acad-card" data-acad-tier="${tierIndex}" aria-label="港大学术印鉴录">
+    <div class="jy-acad-hero">
+      <div class="jy-acad-crest" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${current.svg}</svg></div>
+      <div class="jy-acad-title-wrap">
+        <div class="jy-acad-eyebrow">ACADEMIC SEAL · 第 ${current.roman} 境 · ${esc(current.en.toUpperCase())}</div>
+        <div class="jy-acad-name-row">
+          <h3 class="jy-acad-name">${esc(current.name)}</h3>
+          <span class="jy-acad-role">${esc(current.role)}</span>
+        </div>
+      </div>
+      ${openBtn}
+    </div>
+    <ol class="jy-acad-ladder" aria-label="九境学阶">
+      ${tiers.map(t=>`<li class="jy-acad-node" data-state="${t.tier===current.tier?'current':t.unlocked?'done':'locked'}" title="第 ${t.roman} 境 · ${esc(t.name)}｜${esc(t.role)}"><span>${t.roman}</span></li>`).join('')}
+    </ol>
+    <div class="jy-acad-desk">
+      <div class="jy-acad-desk-row"><b>研究方向</b><span>${field?esc(field):'<em>待择定</em>'}</span></div>
+      <div class="jy-acad-desk-row"><b>当前课题</b><span>${topic?esc(topic):'<em>自由探索中</em>'}</span></div>
+      <div class="jy-acad-desk-row jy-acad-artifact"><b>案头信物</b><span>${esc(current.artifact)}</span></div>
+    </div>
+    <div class="jy-acad-metrics">
+      <div class="jy-acad-metric">
+        <div class="jy-acad-metric-top"><b>科研能力</b><strong>${ability}<span>/100</span></strong></div>
+        <div class="jy-acad-bar" aria-hidden="true"><i style="width:${Math.min(100,ability)}%"></i></div>
+      </div>
+      <div class="jy-acad-metric">
+        <div class="jy-acad-metric-top"><b>核心 / 总发表</b><strong>${core}<span>核心 · 共 ${total} 篇</span></strong></div>
+        <div class="jy-acad-metric-sub">SCI ${sciCount} · 顶会 ${confCount} · 其他 ${otherCount}</div>
+      </div>
+      <div class="jy-acad-metric">
+        <div class="jy-acad-metric-top"><b>学术被引</b><strong>${citations}<span>次</span></strong></div>
+        <div class="jy-acad-metric-sub">${citations>=500?'业内频频援引':citations>=50?'初现学术回响':'待文献积淀'}</div>
+      </div>
+      <div class="jy-acad-metric jy-acad-metric-next">
+        <div class="jy-acad-metric-top"><b>${nextTitle}</b><strong>${progress}<span>%</span></strong></div>
+        <div class="jy-acad-bar" aria-hidden="true"><i style="width:${progress}%"></i></div>
+        <div class="jy-acad-metric-sub">${nextSub}</div>
+      </div>
+    </div>
+    ${phdHtml}
+    <div class="jy-acad-perks" aria-label="本境权限">
+      ${current.perks.map(p=>`<span class="jy-acad-perk">${esc(p)}</span>`).join('')}
+    </div>
+    <blockquote class="jy-acad-epigraph">「${esc(current.epigraph)}」</blockquote>
+    <div class="jy-acad-pubs">${pubBlock}</div>
+  </section>`;
+}
+
+const researchShowcaseCSS=`
+  .jy-acad-host{margin:12px 14px 4px;min-width:0}
+  .jy-acad-card{
+    --acad-bg:#f8f7f3;
+    --acad-ink:#1f2a2c;
+    --acad-muted:#546468;
+    --acad-accent:#5b6770;
+    --acad-soft:rgba(91,103,112,.10);
+    --acad-border:rgba(91,103,112,.34);
+    --acad-head-bg:linear-gradient(135deg,rgba(91,103,112,.12),rgba(91,103,112,.03));
+    --acad-seal-bg:#5b6770;
+    --acad-seal-fg:#f8fafc;
+    --acad-gold:rgba(91,103,112,.25);
+    --acad-ring:none;
+    position:relative;
+    overflow:hidden;
+    min-width:0;
+    margin:0;
+    padding:14px 15px 13px;
+    border:1px solid var(--acad-border);
+    border-radius:12px;
+    background:var(--acad-bg);
+    color:var(--acad-ink);
+    box-shadow:var(--acad-ring);
+    overflow-wrap:anywhere;
+    line-height:1.5;
+  }
+  .jy-acad-card[data-acad-tier="0"]{--acad-accent:#5b6770;--acad-soft:rgba(91,103,112,.10);--acad-border:rgba(91,103,112,.34);--acad-head-bg:linear-gradient(135deg,rgba(91,103,112,.11),transparent);--acad-seal-bg:#4b565f;--acad-seal-fg:#f4f7f9}
+  .jy-acad-card[data-acad-tier="1"]{--acad-accent:#2a6f63;--acad-soft:rgba(42,111,99,.11);--acad-border:rgba(42,111,99,.38);--acad-head-bg:linear-gradient(135deg,rgba(42,111,99,.14),rgba(42,111,99,.03));--acad-seal-bg:#2a6f63;--acad-seal-fg:#f2fbf9;--acad-ring:inset 3px 0 0 #2a6f63}
+  .jy-acad-card[data-acad-tier="2"]{--acad-accent:#8a5d34;--acad-soft:rgba(138,93,52,.11);--acad-border:rgba(138,93,52,.42);--acad-head-bg:linear-gradient(135deg,rgba(138,93,52,.14),rgba(196,144,82,.05));--acad-seal-bg:#7e532c;--acad-seal-fg:#fdf7ee;--acad-ring:inset 0 2px 0 rgba(138,93,52,.55)}
+  .jy-acad-card[data-acad-tier="3"]{--acad-accent:#7b2d43;--acad-soft:rgba(123,45,67,.10);--acad-border:rgba(123,45,67,.44);--acad-head-bg:linear-gradient(135deg,rgba(123,45,67,.14),rgba(166,80,104,.04));--acad-seal-bg:#7b2d43;--acad-seal-fg:#fff5f8;--acad-ring:inset 0 0 0 1px rgba(123,45,67,.14)}
+  .jy-acad-card[data-acad-tier="4"]{--acad-accent:#284b7a;--acad-soft:rgba(40,75,122,.11);--acad-border:rgba(40,75,122,.46);--acad-head-bg:linear-gradient(135deg,rgba(40,75,122,.16),rgba(98,136,191,.05));--acad-seal-bg:#284b7a;--acad-seal-fg:#f2f7ff;--acad-ring:inset 0 0 0 1px rgba(40,75,122,.18),0 4px 16px rgba(40,75,122,.08)}
+  .jy-acad-card[data-acad-tier="5"]{--acad-bg:#f6f8f4;--acad-accent:#1c5d4e;--acad-soft:rgba(28,93,78,.11);--acad-border:rgba(184,137,58,.58);--acad-head-bg:linear-gradient(135deg,rgba(28,93,78,.16),rgba(184,137,58,.14));--acad-seal-bg:linear-gradient(145deg,#1c5d4e,#133f35);--acad-seal-fg:#f7e8c2;--acad-gold:#b8893a;--acad-ring:inset 0 0 0 1px rgba(184,137,58,.30),0 6px 20px rgba(28,93,78,.10)}
+  .jy-acad-card[data-acad-tier="6"]{--acad-bg:#f8f5f8;--acad-accent:#522f66;--acad-soft:rgba(82,47,102,.12);--acad-border:rgba(201,150,59,.66);--acad-head-bg:linear-gradient(135deg,rgba(82,47,102,.18),rgba(201,150,59,.15));--acad-seal-bg:linear-gradient(145deg,#522f66,#331c42);--acad-seal-fg:#f7e1aa;--acad-gold:#b9872e;--acad-ring:inset 0 0 0 1px rgba(201,150,59,.38),0 8px 24px rgba(82,47,102,.12)}
+  .jy-acad-card[data-acad-tier="7"]{--acad-bg:#faf5f2;--acad-accent:#6b2131;--acad-soft:rgba(107,33,49,.11);--acad-border:rgba(212,168,79,.76);--acad-head-bg:linear-gradient(135deg,rgba(107,33,49,.20),rgba(212,168,79,.19));--acad-seal-bg:linear-gradient(145deg,#6b2131,#44121d);--acad-seal-fg:#fae5b4;--acad-gold:#c49234;--acad-ring:inset 0 0 0 1.5px rgba(212,168,79,.46),0 10px 28px rgba(107,33,49,.14)}
+  .jy-acad-card[data-acad-tier="8"]{--acad-bg:radial-gradient(circle at 92% 6%,rgba(217,175,82,.20),transparent 42%),linear-gradient(160deg,#162036,#202a42 52%,#181f30);--acad-ink:#f3ecd8;--acad-muted:#b9c4dc;--acad-accent:#f0cc74;--acad-soft:rgba(240,204,116,.14);--acad-border:rgba(217,175,82,.72);--acad-head-bg:linear-gradient(135deg,rgba(217,175,82,.22),rgba(147,180,255,.10));--acad-seal-bg:linear-gradient(145deg,#f0cc74,#b7862c);--acad-seal-fg:#151c2e;--acad-gold:#e6be63;--acad-ring:inset 0 0 0 1.5px rgba(240,204,116,.44),0 12px 32px rgba(12,18,34,.32)}
+
+  .jy-status[data-theme="dark"] .jy-acad-card,:host([data-theme="dark"]) .jy-acad-card{
+    --acad-bg:#1b2029;--acad-ink:#e9eff2;--acad-muted:#9eb0b8;
+  }
+  .jy-status[data-theme="dark"] .jy-acad-card[data-acad-tier="0"],:host([data-theme="dark"]) .jy-acad-card[data-acad-tier="0"]{--acad-accent:#a7b6c2;--acad-soft:rgba(167,182,194,.14);--acad-border:rgba(167,182,194,.34);--acad-seal-bg:#38444e;--acad-seal-fg:#edf3f7}
+  .jy-status[data-theme="dark"] .jy-acad-card[data-acad-tier="1"],:host([data-theme="dark"]) .jy-acad-card[data-acad-tier="1"]{--acad-accent:#7cd2c1;--acad-soft:rgba(124,210,193,.13);--acad-border:rgba(124,210,193,.38);--acad-ring:inset 3px 0 0 #7cd2c1}
+  .jy-status[data-theme="dark"] .jy-acad-card[data-acad-tier="2"],:host([data-theme="dark"]) .jy-acad-card[data-acad-tier="2"]{--acad-accent:#e0b07e;--acad-soft:rgba(224,176,126,.14);--acad-border:rgba(224,176,126,.40);--acad-ring:inset 0 2px 0 rgba(224,176,126,.65)}
+  .jy-status[data-theme="dark"] .jy-acad-card[data-acad-tier="3"],:host([data-theme="dark"]) .jy-acad-card[data-acad-tier="3"]{--acad-accent:#e695ad;--acad-soft:rgba(230,149,173,.14);--acad-border:rgba(230,149,173,.42);--acad-ring:inset 0 0 0 1px rgba(230,149,173,.22)}
+  .jy-status[data-theme="dark"] .jy-acad-card[data-acad-tier="4"],:host([data-theme="dark"]) .jy-acad-card[data-acad-tier="4"]{--acad-accent:#8db9f2;--acad-soft:rgba(141,185,242,.15);--acad-border:rgba(141,185,242,.44);--acad-ring:inset 0 0 0 1px rgba(141,185,242,.24)}
+  .jy-status[data-theme="dark"] .jy-acad-card[data-acad-tier="5"],:host([data-theme="dark"]) .jy-acad-card[data-acad-tier="5"]{--acad-bg:#162422;--acad-accent:#7ed4bd;--acad-soft:rgba(126,212,189,.13);--acad-border:rgba(224,186,108,.56);--acad-gold:#e0ba6c;--acad-ring:inset 0 0 0 1px rgba(224,186,108,.30)}
+  .jy-status[data-theme="dark"] .jy-acad-card[data-acad-tier="6"],:host([data-theme="dark"]) .jy-acad-card[data-acad-tier="6"]{--acad-bg:#21192a;--acad-accent:#cba3eb;--acad-soft:rgba(203,163,235,.14);--acad-border:rgba(231,194,111,.62);--acad-gold:#e7c26f;--acad-ring:inset 0 0 0 1px rgba(231,194,111,.34)}
+  .jy-status[data-theme="dark"] .jy-acad-card[data-acad-tier="7"],:host([data-theme="dark"]) .jy-acad-card[data-acad-tier="7"]{--acad-bg:#28171c;--acad-accent:#f099aa;--acad-soft:rgba(240,153,170,.14);--acad-border:rgba(240,202,117,.68);--acad-gold:#f0ca75;--acad-ring:inset 0 0 0 1.5px rgba(240,202,117,.40)}
+  .jy-status[data-theme="dark"] .jy-acad-card[data-acad-tier="8"],:host([data-theme="dark"]) .jy-acad-card[data-acad-tier="8"]{--acad-bg:radial-gradient(circle at 92% 6%,rgba(245,216,140,.22),transparent 42%),linear-gradient(160deg,#101728,#1b243b 52%,#111829);--acad-ink:#f6efd9;--acad-muted:#b7c5e2;--acad-accent:#f5d88c;--acad-border:rgba(245,216,140,.72)}
+
+  .jy-acad-hero{display:flex;align-items:center;gap:12px;margin:-14px -15px 11px;padding:12px 15px;background:var(--acad-head-bg);border-bottom:1px solid color-mix(in srgb,var(--acad-border) 55%,transparent);flex-wrap:wrap}
+  .jy-acad-crest{width:46px;height:46px;flex:0 0 46px;border-radius:11px;display:grid;place-items:center;background:var(--acad-seal-bg);color:var(--acad-seal-fg);border:1px solid var(--acad-gold);box-shadow:0 3px 10px rgba(0,0,0,.16)}
+  .jy-acad-crest svg{width:26px;height:26px}
+  .jy-acad-title-wrap{flex:1;min-width:140px}
+  .jy-acad-eyebrow{font:600 10px/1.4 Georgia,serif;letter-spacing:.14em;color:var(--acad-muted)}
+  .jy-acad-name-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 10px;margin-top:1px}
+  .jy-acad-name{margin:0;font:700 22px/1.25 "Songti SC","Noto Serif SC",Georgia,serif;color:var(--acad-accent);letter-spacing:.04em}
+  .jy-acad-role{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:var(--acad-soft);border:1px solid color-mix(in srgb,var(--acad-border) 65%,transparent);font:600 11px/1.35 system-ui,sans-serif;color:var(--acad-ink)}
+  .jy-acad-open-btn{min-height:36px;padding:0 11px;border-radius:8px;border:1px solid var(--acad-border);background:var(--acad-soft);color:var(--acad-accent);font:600 12px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+  .jy-acad-open-btn:hover{background:var(--acad-accent);color:var(--acad-bg)}
+  .jy-acad-open-btn:focus-visible{outline:2px solid var(--acad-accent);outline-offset:2px}
+
+  .jy-acad-ladder{list-style:none;margin:0 0 11px;padding:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+  .jy-acad-node{display:grid;place-items:center;height:22px;border-radius:6px;border:1px solid color-mix(in srgb,var(--acad-border) 42%,transparent);font:600 10px/1 Georgia,serif;color:var(--acad-muted);background:transparent}
+  .jy-acad-node[data-state="done"]{background:var(--acad-soft);color:var(--acad-accent);border-color:color-mix(in srgb,var(--acad-border) 72%,transparent)}
+  .jy-acad-node[data-state="current"]{background:var(--acad-seal-bg);color:var(--acad-seal-fg);border-color:var(--acad-gold);box-shadow:0 0 0 2px var(--acad-soft);font-weight:700}
+
+  .jy-acad-desk{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:6px 12px;padding:9px 11px;border-radius:8px;background:color-mix(in srgb,var(--acad-soft) 55%,transparent);margin-bottom:10px;font-size:12.5px}
+  .jy-acad-desk-row{display:flex;gap:7px;min-width:0;align-items:baseline}
+  .jy-acad-desk-row b{flex:0 0 auto;color:var(--acad-muted);font-weight:600;font-size:11.5px}
+  .jy-acad-desk-row span{min-width:0;overflow-wrap:anywhere}
+  .jy-acad-desk-row em{font-style:normal;opacity:.72}
+  .jy-acad-artifact span{color:var(--acad-accent);font-weight:600}
+
+  .jy-acad-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+  .jy-acad-metric{padding:8px 10px;border-radius:8px;border:1px solid color-mix(in srgb,var(--acad-border) 38%,transparent);background:color-mix(in srgb,var(--acad-soft) 24%,transparent);min-width:0}
+  .jy-acad-metric-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .jy-acad-metric-top b{font-size:11.5px;color:var(--acad-muted);font-weight:600}
+  .jy-acad-metric-top strong{font:700 17px/1.2 Georgia,serif;color:var(--acad-ink)}
+  .jy-acad-metric-top strong span{font:500 11px/1 system-ui,sans-serif;color:var(--acad-muted);margin-left:3px}
+  .jy-acad-metric-sub{margin-top:3px;font-size:11px;color:var(--acad-muted);line-height:1.4}
+  .jy-acad-bar{height:5px;margin-top:6px;border-radius:999px;background:color-mix(in srgb,var(--acad-border) 30%,transparent);overflow:hidden}
+  .jy-acad-bar i{display:block;height:100%;border-radius:999px;background:var(--acad-accent);transition:width .35s ease}
+
+  .jy-acad-phd{padding:8px 10px;border-radius:8px;border:1px dashed color-mix(in srgb,var(--acad-border) 55%,transparent);margin-bottom:10px;font-size:11.5px}
+  .jy-acad-phd-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .jy-acad-phd-head b,.jy-acad-phd-idle b{color:var(--acad-accent);font-weight:700}
+  .jy-acad-phd-idle{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--acad-muted)}
+  .jy-acad-phd-track{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .jy-acad-stop{text-align:center;padding:3px 2px;border-radius:5px;font-size:10.5px;color:var(--acad-muted);border:1px solid color-mix(in srgb,var(--acad-border) 35%,transparent)}
+  .jy-acad-stop[data-done="true"]{background:var(--acad-soft);color:var(--acad-accent);border-color:var(--acad-border);font-weight:600}
+
+  .jy-acad-perks{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
+  .jy-acad-perk{padding:2px 8px;border-radius:999px;background:var(--acad-soft);color:var(--acad-accent);font-size:11px;font-weight:600;border:1px solid color-mix(in srgb,var(--acad-border) 42%,transparent)}
+  .jy-acad-epigraph{margin:0 0 8px;padding:4px 0 4px 10px;border-left:2px solid var(--acad-accent);font:italic 12.5px/1.55 "Songti SC","Noto Serif SC",Georgia,serif;color:var(--acad-muted)}
+  .jy-acad-pub-empty,.jy-acad-pub-note{font-size:11.5px;color:var(--acad-muted);padding-top:6px;border-top:1px solid color-mix(in srgb,var(--acad-border) 32%,transparent)}
+
+  @media(max-width:480px){
+    .jy-acad-host{margin:10px 8px 4px}
+    .jy-acad-card{padding:12px 11px}
+    .jy-acad-hero{margin:-12px -11px 10px;padding:11px}
+    .jy-acad-metrics{grid-template-columns:1fr}
+    .jy-acad-phd-track{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .jy-acad-open-btn{width:100%}
+  }
+  @media(prefers-reduced-motion:reduce){.jy-acad-bar i{transition:none}}
+`;
 
 let researchDesk;
 function closeResearch(){
@@ -2385,12 +2720,19 @@ function openResearch(){
   const live=readLiveStatData(),ctx=()=>appWindow.SillyTavern.getContext();
   if(!live.chatId||live.stat?.世界?.当前校区!=='香港大学'||!live.stat.主角) return warn('请先完成港大开局。');
   closeResearch();
+  const isDark=()=>{
+    try{
+      if(doc.documentElement?.dataset?.jyTheme==='dark') return true;
+      return appWindow.localStorage?.getItem('jy-status-theme')==='dark'||appWindow.localStorage?.getItem('jy-status-theme-v1')==='dark';
+    }catch(_){return false;}
+  };
   const modal=researchDesk=doc.createElement('dialog');
   modal.id='jy-research';
   modal.setAttribute('aria-label','港大科研手册');
-  modal.style.cssText='width:min(900px,96vw);max-width:96vw;max-height:92dvh;padding:0;border:0;border-radius:14px;background:#f7f5ef;color:#193c36;overflow:auto;box-shadow:0 16px 80px #001b2066';
+  modal.style.cssText='width:min(940px,96vw);max-width:96vw;max-height:92dvh;padding:0;border:0;border-radius:16px;background:transparent;overflow:auto;box-shadow:0 20px 80px rgba(0,12,24,.48)';
   doc.body.append(modal);
-  const ui=modal.appendChild(doc.createElement('div')).attachShadow({mode:'open'});
+  const host=modal.appendChild(doc.createElement('div'));
+  const ui=host.attachShadow({mode:'open'});
   const get=s=>ui.querySelector(s),copy=x=>JSON.parse(JSON.stringify(x));
   const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
   const swipe=ctx().chat?.[live.floorId]?.swipe_id,date=live.stat.世界.日期;
@@ -2436,46 +2778,134 @@ function openResearch(){
       ['Tao Yu','大语言模型、智能体、自然语言处理'],
       ['Michael Minyi Zhang','贝叶斯方法与机器学习'],
       ['Ping Luo','生成式 AI 与具身智能']
+    ]},
+    {name:'人文社科与经管法 · 跨学科',url:'',rows:[
+      ['沈砚秋博士','现当代文学、港漂叙事、档案文本细读与跨地域文化批评'],
+      ['陆佑堂法政模拟法庭研究组','普通法判例追踪、跨境商事仲裁、宪政与模拟法庭辩论'],
+      ['港岛城市空间与建筑田野组','西环唐楼更新、坡道动线测绘、旧区口述史与影像档案'],
+      ['经管量化与大湾区经济研究组','港深跨境消费、高频交易成本回测、港美股事件研究与产业政策']
     ]}
   ];
   let original=copy(live.stat.主角.科研||{}),book=researchStats(original),busy=false,page='mentors',school=0;
   const drafts=new Map();
   const css=`
     ${publicationCSS}
-    :host{display:block;font:15px/1.6 system-ui,sans-serif;padding:clamp(12px,3vw,26px);--deep:#145248}
-    *{box-sizing:border-box}header,nav,footer{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-    header{justify-content:space-between}nav,footer{margin:12px 0}h2,h3,p{margin:6px 0}h2{font:600 24px/1.4 serif}
-    button,input,textarea,select{font:inherit;color:inherit;border:1px solid #cedad4;background:white;border-radius:9px;padding:9px 12px;min-height:44px}
-    button,summary,select{cursor:pointer}button:hover{border-color:var(--deep)}
-    button[aria-pressed=true],.primary{color:white;background:var(--deep)}
-    .columns{display:grid;grid-template-columns:2fr 3fr;gap:16px}section,aside,details{background:#fffdf8;border:1px solid #dedfd8;border-radius:12px;padding:14px;min-width:0}
-    small,a{display:block;color:#48675f;font-size:13px}a{margin-top:8px}
-    textarea,input,progress,select{width:100%;accent-color:var(--deep)}textarea{resize:vertical;margin:8px 0}
-    [data-list]{overflow:auto;max-height:38dvh;margin-top:8px}
-    [data-id]{display:block;width:100%;text-align:left;margin:4px 0}
-    [aria-pressed=true] small{color:#ebfcf5}output{color:#993818}
-    article{padding:10px 0;border-top:1px solid #d9e2df}details{margin-top:12px}
-    form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-    @media(max-width:620px){.columns{grid-template-columns:1fr}[data-list]{max-height:23dvh}nav button{flex:1}}
+    ${researchShowcaseCSS}
+    :host{
+      display:block;
+      font:14.5px/1.6 system-ui,-apple-system,"PingFang SC",sans-serif;
+      padding:clamp(14px,3vw,24px);
+      background:#f6f4ee;
+      color:#1a3632;
+      --deep:#145248;
+      --surface:#fffdf8;
+      --line:#d8ddd6;
+      --muted:#4c6862;
+      --warn:#9d3719;
+    }
+    :host([data-theme="dark"]){
+      background:#151822;
+      color:#eaeef3;
+      --deep:#75cdb8;
+      --surface:#1e2330;
+      --line:#31394a;
+      --muted:#a6b3c6;
+      --warn:#f5a287;
+    }
+    *{box-sizing:border-box}
+    header,nav,footer{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    header{justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--line)}
+    nav,footer{margin:12px 0}
+    h2,h3,p{margin:5px 0}
+    h2{font:700 22px/1.35 "Songti SC","Noto Serif SC",Georgia,serif}
+    h3{font:650 15.5px/1.4 "Songti SC","Noto Serif SC",Georgia,serif}
+    .jy-rd-realm-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--deep) 14%,transparent);color:var(--deep);border:1px solid color-mix(in srgb,var(--deep) 35%,transparent)}
+    .jy-rd-head-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    button,input,textarea,select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 12px;min-height:42px}
+    button,summary,select{cursor:pointer}
+    button:hover{border-color:var(--deep)}
+    button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--deep);outline-offset:1px}
+    button[aria-pressed=true],.primary{color:#fff;background:#145248;border-color:#145248}
+    :host([data-theme="dark"]) button[aria-pressed=true],:host([data-theme="dark"]) .primary{color:#10221f;background:#75cdb8;border-color:#75cdb8;font-weight:650}
+    .columns{display:grid;grid-template-columns:2fr 3fr;gap:14px;align-items:start}
+    .jy-rd-progress-grid{display:grid;grid-template-columns:3fr 2fr;gap:14px;align-items:start}
+    section,aside,details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}
+    small,a{display:block;color:var(--muted);font-size:12.5px}
+    a{margin-top:8px}
+    textarea,input,progress,select{width:100%;accent-color:var(--deep)}
+    textarea{resize:vertical;margin:6px 0}
+    [data-list]{overflow:auto;max-height:40dvh;margin-top:8px}
+    [data-id]{display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px}
+    [aria-pressed=true] small{color:inherit;opacity:.88}
+    output{display:block;margin-top:6px;color:var(--warn);font-size:13px}
+    article{padding:10px 0;border-top:1px solid var(--line)}
+    details{margin-top:12px}
+    summary{font-weight:650;color:var(--deep);min-height:28px}
+    form{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+    .jy-rd-target{padding:10px 11px;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--surface) 88%,var(--deep) 4%)}
+    .jy-rd-target[data-ready="true"]{border-color:color-mix(in srgb,var(--deep) 55%,transparent);background:color-mix(in srgb,var(--deep) 9%,var(--surface))}
+    .jy-rd-target-top{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+    .jy-rd-target-badge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;color:var(--deep);background:color-mix(in srgb,var(--deep) 14%,transparent)}
+    .jy-rd-target-btn{margin-top:7px;min-height:36px;padding:4px 10px;font-size:12.5px}
+    .jy-rd-realms-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+    .jy-rd-realm-item{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);display:flex;flex-direction:column;gap:7px;min-width:0}
+    .jy-rd-realm-item[data-state="current"]{border-color:var(--deep);box-shadow:0 0 0 2px color-mix(in srgb,var(--deep) 24%,transparent)}
+    .jy-rd-realm-item[data-state="done"]{border-color:color-mix(in srgb,var(--deep) 48%,transparent)}
+    .jy-rd-realm-item[data-state="locked"]{opacity:.88}
+    .jy-rd-realm-top{display:flex;align-items:center;gap:10px}
+    .jy-rd-realm-icon{width:38px;height:38px;flex:0 0 38px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--r-color,#5b6770) 15%,transparent);color:var(--r-color,#5b6770);border:1px solid color-mix(in srgb,var(--r-color,#5b6770) 40%,transparent)}
+    .jy-rd-realm-icon svg{width:22px;height:22px}
+    .jy-rd-realm-head{min-width:0;flex:1}
+    .jy-rd-realm-head b{display:block;font:700 17px/1.25 "Songti SC","Noto Serif SC",Georgia,serif;color:var(--r-color,inherit)}
+    .jy-rd-realm-tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--r-color,#5b6770) 14%,transparent);color:var(--r-color,#5b6770);white-space:nowrap}
+    .jy-rd-realm-perks{margin:0;padding-left:18px;font-size:12.5px;color:var(--muted)}
+    .jy-rd-realm-epigraph{font:italic 12px/1.45 "Songti SC",Georgia,serif;color:var(--muted);border-left:2px solid var(--r-color,#5b6770);padding-left:8px;margin:2px 0 0}
+    @media(max-width:680px){
+      .columns,.jy-rd-progress-grid{grid-template-columns:1fr}
+      [data-list]{max-height:24dvh}
+      nav button{flex:1}
+      form{grid-template-columns:1fr}
+    }
+    @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
   `;
+  function syncHostState(){
+    const realm=academicRealm(book);
+    host.dataset.theme=isDark()?'dark':'light';
+    host.dataset.acadTier=String(realm.current.tier);
+    return realm;
+  }
   function directory(){
     const group=schools[school];
+    const sourceLink=group.url
+      ?`<a href="${group.url}" target="_blank" rel="noopener noreferrer">港大 2026 暑研名单 ↗</a><small>方向为中文摘要。名单不代表剧情年份的任职或招生情况。</small>`
+      :`<small>校内跨学科研究小组与剧情导师索引，具体指导安排随剧情发展。</small>`;
     return `<div class="columns"><section>
       <select aria-label="院系">${schools.map((x,i)=>`<option value="${i}" ${i===school?'selected':''}>${x.name} · ${x.rows.length} 位</option>`).join('')}</select>
       <input type="search" aria-label="搜索导师" placeholder="姓名或方向，如 计算成像">
-      <div data-list></div><a href="${group.url}" target="_blank" rel="noopener noreferrer">港大 2026 暑研名单 ↗</a>
-      <small>方向为中文摘要。名单不代表剧情年份的任职或招生情况。</small>
+      <div data-list></div>${sourceLink}
     </section><aside></aside></div>`;
+  }
+  function outreachDraft(name,fields,realm){
+    const lead=name.endsWith('组')?name:`${name.replace(/博士$/,'').split(' ').at(-1)} 老师`;
+    const firstTopic=fields.split('、')[0];
+    if(realm.current.tier>=5){
+      return `联系港大 ${schools[school].name} 的 ${name}，主题为「跨课题合作与学术交流」。\n\n${lead}您好！\n\n我目前处于${realm.current.name}（${realm.current.role}）阶段${realm.topic?'，近期在研「'+realm.topic+'」':''}。留意到贵组在${firstTopic}方向的新进展，不知是否方便找时间喝杯咖啡，聊聊后续联合课题或共同投稿的可能？\n\n祝研安！`;
+    }
+    if(realm.current.tier>=2){
+      return `给港大 ${schools[school].name} 的 ${name} 写信，主题为「${firstTopic}方向交流与合作请教」。\n\n${lead}您好！\n\n我近期在${realm.field||firstTopic}方向积累了部分实验与论文经验${realm.total?'（已正式发表 '+realm.total+' 篇）':''}，对贵组的${firstTopic}很感兴趣。请问近期是否方便约一次 Office Hours，向您汇报我的想法并请教后续深入方向？\n\n感谢您的时间！`;
+    }
+    return `给港大 ${schools[school].name} 的 ${name} 写信，主题为「本科研究咨询」。\n\n${lead}您好！\n\n我想从本科阶段开始接触${firstTopic}。请问组里是否有适合本科生旁听的组会，或可以先试做的小任务？如果方便，也想请您推荐一篇入门论文。\n\n谢谢您的时间！`;
   }
   function selectMentor(i){
     const [name,fields]=schools[school].rows[i];
+    const realm=academicRealm(book);
     for(const row of ui.querySelectorAll('[data-id]')) row.setAttribute('aria-pressed',String(row.dataset.id===String(i)));
-    get('aside').innerHTML=`<small>本科科研咨询</small><h2>${esc(name)}</h2><p>${esc(fields)}</p>
+    get('aside').innerHTML=`<small>${realm.current.tier>=5?'跨课题交流':realm.current.tier>=2?'进阶科研咨询':'本科科研咨询'}</small><h2>${esc(name)}</h2><p>${esc(fields)}</p>
       <label>套磁草稿<textarea rows="8"></textarea></label>
-      <small>写作建议：补充一门相关课程、想尝试的问题和每周空余时间。</small>
+      <small>已根据当前学阶「${esc(realm.current.name)}」自动调整措辞；可自由补充课程、代码或过往成果。</small>
       <footer><button class="primary" data-fill>填入酒馆输入框</button></footer><small>只追加草稿，不会发送邮件或聊天消息。</small>`;
     const area=get('textarea');
-    area.value=drafts.get(name)??`给港大 ${schools[school].name} 的 ${name} 写信，主题为「本科研究咨询」。\n\n${name.split(' ').at(-1)} 教授您好！\n\n我想从本科阶段开始接触${fields.split('、')[0]}。请问组里是否有适合本科生旁听的组会，或可以先试做的小任务？如果方便，也想请您推荐一篇入门论文。\n\n谢谢您的时间！`;
+    area.value=drafts.get(name)??outreachDraft(name,fields,realm);
     area.oninput=()=>drafts.set(name,area.value);
   }
   function filter(){
@@ -2486,26 +2916,97 @@ function openResearch(){
     else get('aside').textContent='没有匹配的导师，请换个关键词。';
   }
   function progress(){
-    const {total,next,targets}=researchReview(book);
-    const phd=book.博士进度;
-    return `<div class="columns"><section><small>科研能力</small><h2>${book.科研能力} / 100</h2>
-      <progress aria-label="科研能力" max="100" value="${book.科研能力}"></progress>
-      <h3>正式发表 · ${total} 篇</h3><small>其他论文 ${book.其他论文} 篇</small>${publicationIndex(book)}
-      <h3>博士进度 · ${phd?phd+'%':'未入读'}</h3>
-      ${phd?`<progress aria-label="博士进度" max="100" value="${phd}"></progress><p>${next?next[1]+'还差 '+(next[0]-phd)+' 点，距毕业 '+(100-phd)+' 点':'已获授博士学位'}</p>`:'<p>本科即可联系导师、参加研究和发表论文。正式入读博士后开启毕业进度。</p>'}
-      <details><summary>校准档案</summary><form>${['科研能力','博士进度','其他论文'].map(k=>`<label>${k}<input required type="number" name="${k}" value="${book[k]}" min="0" max="${k==='科研能力'||k==='博士进度'?100:Number.MAX_SAFE_INTEGER}"></label>`).join('')}
-        <small style="grid-column:1/-1">每篇一行，格式为「刊会名 年份｜论文完整标题」。补录旧作时同步减少待补录篇数。</small>
-        ${['SCI','顶会'].map(k=>`<label style="grid-column:1/-1">${k} 书目<textarea rows="4" name="${k}">${esc(book[k])}</textarea></label>`).join('')}
-        <button type="submit">保存校准</button></form></details>
-    </section><aside><h3>申请与评定</h3><small>游戏条件，满足后可在剧情中申请。实际结果由评审决定。</small>
-      ${targets.map(t=>`<article><b>${t.name}</b><small>能力 ${t.ability}${t.papers?' · 论文 '+t.papers+' 篇':''}${t.quality?'（含 SCI / 顶会 '+t.quality+' 篇）':''}${t.degree?' · 博士学位':''}</small>${t.missing.join('，')||'已满足申请条件'}</article>`).join('')}
-    </aside></div>`;
+    const {targets}=researchReview(book);
+    return `<div class="jy-rd-progress-grid">
+      <div style="min-width:0">
+        ${renderResearchShowcase(book,{showOpenBtn:false})}
+        <details><summary>校准档案与书目</summary><form>
+          ${['科研能力','博士进度','其他论文','引用数'].map(k=>`<label>${k}<input required type="number" name="${k}" value="${book[k]||0}" min="0" max="${k==='科研能力'||k==='博士进度'?100:Number.MAX_SAFE_INTEGER}"></label>`).join('')}
+          <label>研究方向<input type="text" name="研究方向" maxlength="60" placeholder="如 多模态视觉、港岛空间史" value="${esc(book.研究方向||'')}"></label>
+          <label>当前课题<input type="text" name="当前课题" maxlength="80" placeholder="如 弱光街景重建对照实验" value="${esc(book.当前课题||'')}"></label>
+          <small style="grid-column:1/-1">每篇一行，格式为「刊会名 年份｜论文完整标题」。补录旧作时同步减少待补录篇数。</small>
+          ${['SCI','顶会'].map(k=>`<label style="grid-column:1/-1">${k} 书目<textarea rows="4" name="${k}">${esc(book[k])}</textarea></label>`).join('')}
+          <button type="submit" class="primary" style="grid-column:1/-1">保存校准</button>
+        </form></details>
+      </div>
+      <aside><h3>申请与评定</h3><small>游戏条件，满足后可在剧情中申请。实际结果由评审决定。</small>
+        ${targets.map(t=>{
+          const ready=t.missing.length===0;
+          return `<div class="jy-rd-target" data-ready="${ready}">
+            <div class="jy-rd-target-top"><b>${t.name}</b><span class="jy-rd-target-badge">${ready?'已达标':'进阶中'}</span></div>
+            <small>能力 ${t.ability}${t.papers?' · 论文 '+t.papers+' 篇':''}${t.quality?'（含 SCI / 顶会 '+t.quality+' 篇）':''}${t.degree?' · 博士学位':''}</small>
+            <div style="font-size:12.5px;margin-top:3px">${ready?'已满足申请条件':esc(t.missing.join('，'))}</div>
+            ${ready?`<button type="button" class="jy-rd-target-btn" data-apply="${esc(t.name)}">填入申请行动草稿</button>`:''}
+          </div>`;
+        }).join('')}
+      </aside>
+    </div>`;
+  }
+  function realmsView(){
+    const realm=academicRealm(book);
+    const dark=isDark();
+    return `<div class="jy-rd-realms-grid">
+      ${realm.tiers.map(t=>{
+        const color=dark?t.darkAccent:t.accent;
+        const state=t.tier===realm.current.tier?'current':t.unlocked?'done':'locked';
+        const stateLabel=state==='current'?'当前所处':state==='done'?'已达成':'未抵达';
+        const req=[];
+        if(t.ability>0) req.push('能力 '+t.ability);
+        if(t.papers>0) req.push('论文 '+t.papers+' 篇');
+        if(t.core>0) req.push('核心 '+t.core+' 篇');
+        if(t.degree) req.push('博士学位');
+        return `<article class="jy-rd-realm-item" data-state="${state}" style="--r-color:${color}">
+          <div class="jy-rd-realm-top">
+            <div class="jy-rd-realm-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${t.svg}</svg></div>
+            <div class="jy-rd-realm-head">
+              <small>第 ${t.roman} 境 · ${esc(t.en)}</small>
+              <b>${esc(t.name)}</b>
+            </div>
+            <span class="jy-rd-realm-tag">${stateLabel}</span>
+          </div>
+          <small>席位：${esc(t.role)}</small>
+          <small>门槛：${req.length?req.join(' · '):'开启学术 DLC 即可踏入'}</small>
+          <small>信物：${esc(t.artifact)}</small>
+          <ul class="jy-rd-realm-perks">${t.perks.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+          <p class="jy-rd-realm-epigraph">「${esc(t.epigraph)}」</p>
+          ${state==='locked'?`<small style="color:var(--warn)">还差：${esc(t.gaps.join('，'))}</small>`:''}
+        </article>`;
+      }).join('')}
+    </div>`;
+  }
+  function appendToComposer(draft){
+    const input=doc.querySelector('#send_textarea');
+    if(!input||!draft||currentChatId()!==live.chatId){
+      get('output').textContent='请检查当前聊天、输入框和草稿。';
+      return;
+    }
+    input.value+=(input.value?'\n':'')+draft;
+    input.dispatchEvent(new appWindow.Event('input',{bubbles:true}));
+    closeResearch();
+    input.focus();
   }
   function draw(){
-    ui.innerHTML=`<style>${css}</style><header><div><small>香港大学 · ${esc(date)}</small><h2>科研手册</h2></div><button data-close>关闭</button></header>
-      ${book.已开启?`<nav><button data-page="mentors" aria-pressed="${page==='mentors'}">导师与套磁</button><button data-page="progress" aria-pressed="${page==='progress'}">成果与评定</button></nav>
-        ${page==='mentors'?directory():progress()}<footer><button data-run="pause">暂停科研</button><small>暂停后保留档案</small></footer>`:
-        '<section><h3>从本科开始做研究</h3><p>查找导师，写第一封咨询邮件，追踪论文和学术进度。课题细节由剧情和记忆插件保留。</p><button class="primary" data-run="enable">开启科研</button></section>'}
+    const realm=syncHostState();
+    ui.innerHTML=`<style>${css}</style>
+      <header>
+        <div><small>香港大学 · ${esc(date)}</small><h2>科研手册</h2></div>
+        <div class="jy-rd-head-right">
+          ${book.已开启?`<span class="jy-rd-realm-pill">第 ${realm.current.roman} 境 · ${esc(realm.current.name)}</span>`:''}
+          <button data-close>关闭</button>
+        </div>
+      </header>
+      ${book.已开启?`<nav>
+          <button data-page="mentors" aria-pressed="${page==='mentors'}">导师与套磁</button>
+          <button data-page="progress" aria-pressed="${page==='progress'}">成果与评定</button>
+          <button data-page="realms" aria-pressed="${page==='realms'}">九境学阶</button>
+        </nav>
+        ${page==='mentors'?directory():page==='realms'?realmsView():progress()}
+        <footer><button data-run="pause">暂停科研</button><small>暂停后保留档案与境界进度</small></footer>`:
+        `<section>
+          <h3>从无名之辈到万世师表</h3>
+          <p>在薄扶林山城开启学术之路：查找导师、投递咨询邮件、累积科研能力与核心论文，一路攀登九境学阶。课题细节由剧情与记忆插件保留。</p>
+          <button class="primary" data-run="enable">开启科研</button>
+        </section>`}
       <output role="status"></output>`;
     if(book.已开启&&page==='mentors'){
       get('select').onchange=e=>{school=Number(e.target.value);draw();};
@@ -2522,8 +3023,13 @@ function openResearch(){
       if(action==='calibrate'){
         for(const area of get('form').querySelectorAll('textarea')) next[area.name]=paperList(area.value).text;
         for(const input of get('form').querySelectorAll('input')){
-          if(!input.checkValidity()||!Number.isSafeInteger(input.valueAsNumber)) throw Error('请填写范围内的整数。');
-          next[input.name]=input.valueAsNumber;
+          if(input.type==='number'){
+            if(!input.checkValidity()||!Number.isSafeInteger(input.valueAsNumber)) throw Error('请填写范围内的整数。');
+            next[input.name]=input.valueAsNumber;
+          }else{
+            const maxLen=input.name==='研究方向'?60:80;
+            next[input.name]=input.value.replace(/\s+/g,' ').trim().slice(0,maxLen);
+          }
         }
       }else next.已开启=action==='enable';
       const update=api('updateVariablesWith');
@@ -2542,6 +3048,7 @@ function openResearch(){
       const saved=readLiveStatData();
       if(!valid()||saved.floorId!==live.floorId||JSON.stringify(saved.stat?.主角?.科研)!==JSON.stringify(next)) throw Error('未能确认保存，请重新打开核对。');
       original=copy(next);book=next;draw();
+      try{appWindow.dispatchEvent(new appWindow.CustomEvent('jy-research-changed',{detail:live.floorId}));}catch(_){}
     }catch(e){get('output').textContent=e.message;get('output').scrollIntoView?.({block:'nearest'});}
     finally{busy=false;}
   }
@@ -2554,13 +3061,11 @@ function openResearch(){
     else if(b.dataset.page){page=b.dataset.page;draw();}
     else if(b.dataset.id) selectMentor(b.dataset.id);
     else if(b.dataset.run) save(b.dataset.run);
-    else if(b.hasAttribute('data-fill')){
-      const input=doc.querySelector('#send_textarea'),draft=get('textarea').value.trim();
-      if(!input||!draft||currentChatId()!==live.chatId) return get('output').textContent='请检查当前聊天、输入框和草稿。';
-      input.value+=(input.value?'\n':'')+draft;
-      input.dispatchEvent(new appWindow.Event('input',{bubbles:true}));
-      closeResearch();
-      input.focus();
+    else if(b.dataset.apply){
+      const realm=academicRealm(book);
+      appendToComposer(`准备正式发起「${b.dataset.apply}」（当前学阶：${realm.current.name}，科研能力 ${realm.ability}/100，发表 ${realm.total} 篇）。先去查阅最新申请要求，并向导师或学院提交材料。`);
+    }else if(b.hasAttribute('data-fill')){
+      appendToComposer(get('textarea').value.trim());
     }
   });
   draw();modal.showModal?.();if(!modal.open)modal.setAttribute('open','');
@@ -3006,6 +3511,9 @@ function openResearch(){
   appWindow.addEventListener('resize', applyPosition);
   appWindow.addEventListener(THEME_EVENT, syncTheme);
   appWindow.addEventListener('storage', onStorageTheme);
+  const onResearchChanged = () => renderDlcPanel();
+  appWindow.addEventListener('jy-open-research-desk', openResearch);
+  appWindow.addEventListener('jy-research-changed', onResearchChanged);
   const eventOn = api('eventOn');
   const events = globalThis.tavern_events || appWindow.tavern_events;
   // 导入同名世界书或变量晚于 CHAT_CHANGED 就绪时，在扫描世界书前重新按当前楼层核对。
@@ -3124,6 +3632,8 @@ function openResearch(){
     appWindow.removeEventListener('resize', applyPosition);
     appWindow.removeEventListener(THEME_EVENT, syncTheme);
     appWindow.removeEventListener('storage', onStorageTheme);
+    appWindow.removeEventListener('jy-open-research-desk', openResearch);
+    appWindow.removeEventListener('jy-research-changed', onResearchChanged);
     try { appWindow.removeEventListener('pagehide', destroyMusicPlayer); } catch (_) {}
     try { window.removeEventListener('pagehide', destroyMusicPlayer); } catch (_) {}
     player?.remove();

@@ -11,9 +11,32 @@ if(snapshot.主角?.科研){
   const {科研:book,...player}=snapshot.主角;
   snapshot.主角=player;
   if(_isHkuSnap && book.已开启){
-    const {科研能力=0,博士进度=0,SCI='',顶会='',其他论文=0}=book;
+    const {科研能力=0,博士进度=0,SCI='',顶会='',其他论文=0,引用数=0,研究方向='',当前课题=''}=book;
     const papers=v=>typeof v==='string'?v:v?'旧档待补录 × '+v:'';
-    player.科研={科研能力,博士进度,SCI:papers(SCI),顶会:papers(顶会),其他论文};
+    const countPubs=v=>{
+      if(typeof v==='number'&&v>0) return v;
+      if(typeof v!=='string'||!v.trim()) return 0;
+      const seen=new Set(); let n=0;
+      for(const raw of v.split(/\r?\n/)){
+        const s=raw.trim(); if(!s) continue;
+        const m=s.match(/^旧档待补录 × (\d+)$/);
+        if(m){n+=Number(m[1]);continue;}
+        const p=s.split(/[｜|]/).map(x=>x.trim());
+        const t=(p.length>1?p.slice(1).join('｜'):p[0]).toLowerCase().replace(/\s+/g,' ');
+        if(!seen.has(t)){seen.add(t);n+=1;}
+      }
+      return n;
+    };
+    const core=countPubs(SCI)+countPubs(顶会),tot=core+(Number(其他论文)||0);
+    const tiers=[[0,'无名之辈',0,0,0,false],[1,'学术新人',12,0,0,false],[2,'课题行者',28,1,0,false],[3,'新锐学者',45,2,1,false],[4,'青年才俊',60,3,2,false],[5,'中坚翘楚',72,5,4,true],[6,'一方学阀',82,9,7,true],[7,'当世宗师',90,14,11,true],[8,'万世师表',98,20,16,true]];
+    const rom=['I','II','III','IV','V','VI','VII','VIII','IX'];
+    let cur=tiers[0];
+    for(const t of tiers){if(科研能力>=t[2]&&tot>=t[3]&&core>=t[4]&&(!t[5]||博士进度>=100)) cur=t;}
+    const out={当前境界:`${cur[1]}（第${rom[cur[0]]}境）`,科研能力,博士进度,SCI:papers(SCI),顶会:papers(顶会),其他论文};
+    if(引用数>0) out.引用数=引用数;
+    if(研究方向) out.研究方向=研究方向;
+    if(当前课题) out.当前课题=当前课题;
+    player.科研=out;
   }
 }
 if(snapshot.主角?.投资){

@@ -39,6 +39,9 @@ const ResearchFields = {
   SCI:PublicationList,
   顶会:PublicationList,
   其他论文:z.number().int().nonnegative().prefault(0),
+  研究方向:z.string().prefault(''),
+  当前课题:z.string().prefault(''),
+  引用数:z.number().int().nonnegative().prefault(0),
 };
 
 const migrateResearch = z.unknown().transform(value => {

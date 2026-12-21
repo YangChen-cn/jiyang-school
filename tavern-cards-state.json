@@ -1030,6 +1030,54 @@
           "type": "before_character_definition",
           "order": 33
         }
+      },
+      "[港大]科研_学术境界与破境": {
+        "path": "世界书/港大/科研/学术境界与破境.yaml",
+        "keywords": [
+          "学术境界",
+          "破境",
+          "晋升",
+          "评审",
+          "答辩",
+          "职称",
+          "教职",
+          "奖学金",
+          "宗师",
+          "学阀",
+          "学术声望",
+          "特邀报告",
+          "Keynote",
+          "院士",
+          "万世师表"
+        ],
+        "abstract": "港大学术 DLC · 学术境界与破境",
+        "uid": 276,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "学术境界",
+            "破境",
+            "晋升",
+            "评审",
+            "答辩",
+            "职称",
+            "教职",
+            "奖学金",
+            "宗师",
+            "学阀",
+            "学术声望",
+            "特邀报告",
+            "Keynote",
+            "院士",
+            "万世师表"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 34
+        }
       }
     },
     "扮演准则": {

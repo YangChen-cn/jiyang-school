@@ -16,11 +16,32 @@ body{margin:0;background:transparent}
 .jy-slate[data-hk=true]{--ink:#493974;--paper:#f3f1f9}
 .jy-slate[data-night=true]{--paper:#172527;--ink:#d0ead9}
 .jy-slate[data-night=true][data-hk=true]{--paper:#201e31;--ink:#eadcf8}
+.jy-slate-acad{flex:0 0 auto;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid #8885;background:#8881;white-space:nowrap;letter-spacing:.02em}
+.jy-slate-acad[data-acad-tier="0"]{color:#4f5a63;border-color:#5b677066}
+.jy-slate-acad[data-acad-tier="1"]{color:#215e53;border-color:#2a6f6366;background:#2a6f6314}
+.jy-slate-acad[data-acad-tier="2"]{color:#7b4f27;border-color:#8a5d3477;background:#8a5d3416}
+.jy-slate-acad[data-acad-tier="3"]{color:#7b2d43;border-color:#7b2d4377;background:#7b2d4316}
+.jy-slate-acad[data-acad-tier="4"]{color:#284b7a;border-color:#284b7a77;background:#284b7a16}
+.jy-slate-acad[data-acad-tier="5"]{color:#1c5d4e;border-color:#b8893a99;background:linear-gradient(120deg,#1c5d4e1a,#b8893a1a)}
+.jy-slate-acad[data-acad-tier="6"]{color:#522f66;border-color:#c9963baa;background:linear-gradient(120deg,#522f661c,#c9963b1f)}
+.jy-slate-acad[data-acad-tier="7"]{color:#6b2131;border-color:#d4a84fbb;background:linear-gradient(120deg,#6b213122,#d4a84f24)}
+.jy-slate-acad[data-acad-tier="8"]{color:#f5d88c;border-color:#d9af52cc;background:linear-gradient(135deg,#182238,#253252)}
+.jy-slate[data-night=true] .jy-slate-acad[data-acad-tier="0"]{color:#bcc9d4;border-color:#a7b6c266;background:#a7b6c218}
+.jy-slate[data-night=true] .jy-slate-acad[data-acad-tier="1"]{color:#7cd2c1;border-color:#7cd2c166;background:#7cd2c11a}
+.jy-slate[data-night=true] .jy-slate-acad[data-acad-tier="2"]{color:#e0b07e;border-color:#e0b07e66;background:#e0b07e1a}
+.jy-slate[data-night=true] .jy-slate-acad[data-acad-tier="3"]{color:#efa4ba;border-color:#e695ad66;background:#e695ad1c}
+.jy-slate[data-night=true] .jy-slate-acad[data-acad-tier="4"]{color:#9cc4f8;border-color:#8db9f266;background:#8db9f21c}
+.jy-slate[data-night=true] .jy-slate-acad[data-acad-tier="5"]{color:#8be0c9;border-color:#e0ba6c88;background:linear-gradient(120deg,#1c5d4e44,#e0ba6c22)}
+.jy-slate[data-night=true] .jy-slate-acad[data-acad-tier="6"]{color:#dab8f5;border-color:#e7c26f99;background:linear-gradient(120deg,#522f6655,#e7c26f24)}
+.jy-slate[data-night=true] .jy-slate-acad[data-acad-tier="7"]{color:#f7aab8;border-color:#f0ca75aa;background:linear-gradient(120deg,#6b213166,#f0ca7526)}
+.jy-slate[data-night=true] .jy-slate-acad[data-acad-tier="8"]{color:#f5d88c;border-color:#f5d88ccc;background:linear-gradient(135deg,#121a2c,#243150)}
+.jy-slate-acad[hidden]{display:none!important}
 </style>
 <body>
 <div class="jy-slate" role="group" aria-label="青春校园物语 v3.1 · 当前坐标">
   <button class="jy-slate-toggle" type="button" aria-expanded="false" aria-controls="jy-floor-panel">
     <span><small>正在读取场记…</small><b></b><span data-present-names></span></span>
+    <span class="jy-slate-acad" data-slate-acad hidden></span>
     <span data-toggle-text>展开</span>
   </button>
   <section id="jy-floor-panel" aria-label="校园状态栏" hidden></section>
