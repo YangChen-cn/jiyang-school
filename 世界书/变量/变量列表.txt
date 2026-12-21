@@ -7,6 +7,7 @@ _%>
 <status_current_variable>
 <%_
 delete snapshot.凌知夏;
+const _resSnapOn = _isHkuSnap && snapshot.主角?.科研?.已开启 === true;
 if(snapshot.主角?.科研){
   const {科研:book,...player}=snapshot.主角;
   snapshot.主角=player;
@@ -68,6 +69,9 @@ if (sealed) {
 }
 if (sealed && Array.isArray(snapshot.校园?.动态流)) {
   snapshot.校园 = {...snapshot.校园, 动态流: snapshot.校园.动态流.filter(post => post?.渠道 !== '修士风闻')};
+}
+if (!_resSnapOn && Array.isArray(snapshot.校园?.动态流)) {
+  snapshot.校园 = {...snapshot.校园, 动态流: snapshot.校园.动态流.filter(post => post?.渠道 !== '学术新闻')};
 }
 for (const [key, value] of Object.entries(snapshot)) {
   if (value && typeof value === 'object' && '是否在场' in value) {

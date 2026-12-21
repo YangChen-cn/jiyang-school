@@ -1541,9 +1541,12 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.match(rulesOn,/谢昭宁\.好感度[\s\S]*观风[\s\S]*试锋[\s\S]*折腰[\s\S]*同袍[\s\S]*执剑/);
  assert.match(rulesOn,/\$\{云清晏\|谢昭宁\}\.是否在场:\s+type: boolean\s+check:\s+- 初始 false；同场可见闻翻 true/);
  assert.doesNotMatch(rulesOn,/已入班/);
- assert.doesNotMatch(rulesOff,/修士风闻/);
+ assert.doesNotMatch(rulesOff,/修士风闻|学术新闻/);
+ assert.doesNotMatch(rulesHku,/学术新闻/);
+ assert.match(render(updateRulesTpl,researchFlag),/渠道也可用「学术新闻」/);
  assert.match(rulesOn,/渠道也可用「修士风闻」/);
  const rumor={标识:'rumor-1',日期:'2021-07-03',渠道:'修士风闻',来源:'城郊夜跑群',标题:'山顶青光',摘要:'传闻：步道上看到短暂青光。'};
+ const acadNews={标识:'acad-1',日期:'2024-09-12',渠道:'学术新闻',来源:'港大工学院简报',标题:'CVPR 研讨会预告',摘要:'周四下午在百周年校园举行多模态视觉分享会。'};
  const ordinaryPost={标识:'campus-1',日期:'2021-07-03',渠道:'趣事',来源:'校园树洞',标题:'暑假自习',摘要:'阅览室调整开放时间。'};
  for(const rules of [rulesOff,rulesHku,rulesOn]){
    assert.match(rules,/来源、点赞、互动\[\]\.用户优先用自拟的普通同学网名/);
@@ -1553,8 +1556,12 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  for(const field of ['来源','点赞','互动']) assert.deepEqual(JSON.parse(JSON.stringify(parsedPost[field])),studentPost[field]);
  const forumCampus={有效公告:[],动态流:[ordinaryPost,rumor]};
  assert.equal(schemaBox.schema.parse({校园:forumCampus}).校园.动态流[1].渠道,'修士风闻');
+ const hkuForumCampus={有效公告:[],动态流:[ordinaryPost,acadNews]};
+ assert.equal(schemaBox.schema.parse({校园:hkuForumCampus}).校园.动态流[1].渠道,'学术新闻');
  const snapshotTpl=read('世界书/变量/变量列表.txt');
  const forumSnapshot=(active)=>render(snapshotTpl,{stat_data:{校园:forumCampus,剧情:{灵气复苏:{已开启:active}}}});
+ assert.doesNotMatch(render(snapshotTpl,{stat_data:{世界:{当前校区:'香港大学'},校园:hkuForumCampus,主角:{科研:{已开启:false}}}}),/学术新闻|CVPR 研讨会预告/);
+ assert.match(render(snapshotTpl,{stat_data:{世界:{当前校区:'香港大学'},校园:hkuForumCampus,主角:{科研:{已开启:true}}}}),/学术新闻[\s\S]*CVPR 研讨会预告/);
  const portfolio={已开启:true,持仓:{AAPL:{股数:2,成本:458}},盈亏线:[0,10]};
  const investmentSnapshot=(campus,on)=>render(snapshotTpl,{stat_data:{世界:{当前校区:campus},主角:{投资:{...portfolio,已开启:on}}}});
  assert.match(investmentSnapshot('香港大学',true),/AAPL/);

@@ -157,7 +157,7 @@ async function run() {
  f3.contentWindow.getCurrentMessageId=()=>9;
  const s10=Array.from({length:10},(_,i)=>`Nature 202${i%6}｜Apex S${i}`).join('\n');
  const c8=Array.from({length:8},(_,i)=>`CVPR 202${i%6}｜Apex C${i}`).join('\n');
- f3.contentWindow.getVariables=()=>({stat_data:{...sample,世界:{当前校区:'香港大学',当前位置:'陆佑堂'},主角:{科研:{已开启:true,科研能力:99,博士进度:100,SCI:s10,顶会:c8,其他论文:3,引用数:1280,研究方向:'空间<img src=x>智能',当前课题:'通史模型'}}}});
+ f3.contentWindow.getVariables=()=>({stat_data:{...sample,世界:{当前校区:'香港大学',当前位置:'陆佑堂'},校园:{有效公告:[],动态流:[{标识:'acad-news-1',日期:'2024-09-12',渠道:'学术新闻',来源:'港大工学院简报',标题:'CVPR 研讨会预告',摘要:'百周年校园多模态分享会开放报名。'}]},主角:{科研:{已开启:true,科研能力:99,博士进度:100,SCI:s10,顶会:c8,其他论文:3,引用数:1280,研究方向:'空间<img src=x>智能',当前课题:'通史模型'}}}});
  peak.write(slate);
  peak.close();
  await wait();
@@ -170,6 +170,13 @@ async function run() {
  assert.match(peak.querySelector('.jy-acad-card').textContent,/1280/);
  assert.equal(peak.querySelector('.jy-acad-card img'),null);
  assert.match(peak.querySelector('.jy-acad-desk').textContent,/空间<img src=x>智能/);
+ assert.equal(panel.querySelector('[data-research-channel]').hidden,true);
+ assert.equal(panel.querySelector('[data-channel-pick="学术新闻"]'),null);
+ assert.equal(peak.querySelector('[data-research-channel]').hidden,false);
+ assert.ok(peak.querySelector('[data-channel-pick="学术新闻"]'));
+ peak.querySelector('[data-to=forum]').click();
+ peak.querySelector('[data-channel-pick="学术新闻"]').click();
+ assert.match(peak.querySelector('[data-campus-list]').textContent,/CVPR 研讨会预告/);
  peak.querySelector('[data-close]').click();
  b.querySelector('[data-close]').click();
  assert.equal(toggle.getAttribute('aria-expanded'),'false');
