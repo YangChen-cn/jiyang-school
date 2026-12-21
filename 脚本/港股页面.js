@@ -115,21 +115,31 @@ function openHkDesk(){
     if(view.chatId!==live.chatId || view.floorId!==options.message_id || expected!==fingerprint(view.stat)) throw Error('未能核实保存结果，请重新打开。');
     appWindow.dispatchEvent(new appWindow.CustomEvent('jy-wallet-changed',{detail:view.floorId}));
   }
-  async function refresh(keys=stocks,forceIncome=false){
+  async function refresh(keys=stocks,forceIncome=false,forceQuotes=forceIncome){
     const a=normalizePortfolio(view.stat.主角.投资);
-    const failed=await loadSplitCalendar(appWindow,[...keys,...Object.keys(a.持仓)],forceIncome);
+    const heldOrPending=[...new Set([...pendingCodes,...Object.keys(a.持仓)])].filter(k=>k && stockCode(k)===k);
+    const failed=await loadSplitCalendar(appWindow,heldOrPending,forceIncome);
     check();
     const split=applySplits(a,view.stat.世界.日期,appWindow);
     const orders=[],prices=new Map();
     const incomeRequest=dividendPlan(appWindow,a,view.stat.世界.日期,forceIncome);
     let online=0;
-    const result=[];
-    for(let i=0;i<keys.length;i+=4){
-      check();
-      get('output').textContent='正在拉取行情 · '+i+' / '+keys.length;
-      result.push(...await Promise.all(keys.slice(i,i+4).map(k=>
-        hkHistory(appWindow,k,hkCutoff(view.stat.世界,hkCurrency(k)==='美元'),a.持仓[k],modes[hkCurrency(k)],a.股息))));
-    }
+    const priority=new Set([selected,...heldOrPending]);
+    const queue=keys.map((k,idx)=>({k,idx})).sort((x,y)=>Number(priority.has(y.k))-Number(priority.has(x.k)));
+    const result=new Array(keys.length);
+    let nextIdx=0,done=0;
+    const outEl=get('output');
+    if(outEl && keys.length) outEl.textContent='正在拉取行情 · 0 / '+keys.length;
+    const runWorker=async()=>{
+      while(nextIdx<queue.length){
+        check();
+        const {k,idx}=queue[nextIdx++];
+        result[idx]=await hkHistory(appWindow,k,hkCutoff(view.stat.世界,hkCurrency(k)==='美元'),a.持仓[k],modes[hkCurrency(k)],a.股息,forceQuotes);
+        done++;
+        if(outEl) outEl.textContent='正在拉取行情 · '+done+' / '+keys.length;
+      }
+    };
+    await Promise.all(Array.from({length:Math.min(8,queue.length)},runWorker));
     check();
     income=await incomeRequest;
     check();
@@ -341,7 +351,7 @@ function openHkDesk(){
     ui.querySelectorAll('input:not(:disabled)').forEach(i=>i.readOnly=true);
     const feeds=ui.querySelectorAll('[data-feed]');
     feeds.forEach(f=>f.disabled=true);
-    out.textContent=['lookup','refresh','single','enable'].includes(action)?'正在读取历史收盘价…':'正在结算…';
+    out.textContent=['lookup','refresh','single','enable','auto'].includes(action)?'正在读取历史收盘价…':'正在结算…';
     try{
       check();
       if(action==='enable'){
@@ -360,13 +370,14 @@ function openHkDesk(){
         const input=get('[data-lookup] input').value.trim();
         const code=stocks.find(k=>watchName(k)===input||quote(k).name===input)||stockCode(input);
         if(!code) throw Error('请输入港股或美股代码，名称仅匹配当前列表。');
-        await refresh([code]);
+        await refresh([code],false,true);
         if(!quote(code).price){ report+=' · '+code+' 暂无报价，请核对代码或换源'; render(); return; }
         choose(code);
         if(!stocks.includes(code)){ stocks.unshift(code); saveWatch(); }
       }
-      else if(action==='single') await refresh([selected]);
-      else if(action==='refresh'||action==='enable') await refresh(allCodes(),action==='refresh');
+      else if(action==='single') await refresh([selected],false,true);
+      else if(action==='auto') await refresh(allCodes(),false,false);
+      else if(action==='refresh'||action==='enable') await refresh(allCodes(),action==='refresh',true);
       else if(action==='income'){
         const rates={};
         for(const input of ui.querySelectorAll('[data-tax]')){
@@ -432,6 +443,19 @@ function openHkDesk(){
   modal.addEventListener('close',()=>{if(hkDesk===modal)closeHkDesk();});
   modal.showModal?.();
   if(!modal.open)modal.setAttribute('open','');
+  if(view.stat.主角.投资?.已开启){
+    const ledger=view.stat.主角.投资.股息;
+    for(const k of allCodes()){
+      try{
+        const cached=hkCachedQuote(appWindow,k,hkCutoff(view.stat.世界,hkCurrency(k)==='美元'),ledger);
+        if(!cached) continue;
+        series[k]=cached.rows;
+        if(cached.day>=latestSplit(view.stat.主角.投资,k)){
+          quotes.set(k,{name:cached.name,tradable:cached.verified,day:cached.day,price:cached.price});
+        }
+      }catch{}
+    }
+  }
   render();
-  if(view.stat.主角.投资?.已开启) run('refresh');
+  if(view.stat.主角.投资?.已开启) run('auto');
 }

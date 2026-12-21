@@ -2189,8 +2189,12 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    assert.equal((await tape.hkHistory(host,'00700','2024-09-03')).rows.at(-1)[1],371);
    host.fetch=async()=>{throw Error('offline')};
    const cached=await tape.hkHistory(host,'00700','2024-09-02');
-   assert.equal(cached.online,false);
+   assert.equal(cached.online,true);
+   assert.equal(cached.source,'本地缓存');
    assert.equal(cached.rows.at(-1)[1],377.8);
+   const forcedOffline=await tape.hkHistory(host,'00700','2024-09-02',null,'auto',undefined,true);
+   assert.equal(forcedOffline.online,false);
+   assert.equal(forcedOffline.rows.at(-1)[1],377.8);
    assert.equal((await tape.hkHistory(host,'00700','2024-08-01')).rows.length,0);
    const div=vm.createContext({});
    vm.runInContext(['三币折算','港股','股息'].map(k=>read('脚本/'+k+'.js')).join('\n'),div);
@@ -2289,10 +2293,12 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    const switched=await tape.hkHistory(host,'QQQ','2024-09-11');
    assert.equal(switched.source,'DoltHub');
    assert.equal(switched.rows.at(-1)[1],468.62);
-   assert.equal(routes.length,3);
+   assert.equal(routes.length,5);
+   assert.ok(routes.some(u=>u.includes('dolthub.com')));
    routes.length=0;
    const fixed=await tape.hkHistory(host,'QQQ','2024-09-11',null,'tencent');
-   assert.equal(routes.length,1);
+   assert.equal(routes.length,3);
+   assert.ok(routes.every(u=>u.includes('gtimg.cn')));
    assert.match(fixed.errors[0],/503/);
    assert.equal(fixed.source,'本地记录');
    assert.equal(fallback.rows.at(-1)[0],'2024-09-11');
@@ -2630,6 +2636,20 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    assert.match(await parser.commands['jy-close'].callback(),/待结算未成交：三币现金不足/);
    assert.equal(mockChats.B.stat_data.主角.投资.待结算,undefined);
    assert.doesNotMatch(read('脚本/港股页面.js'),/h\.成本/);
+   // 缓存快返：已核实目标交易日的行情在自动模式零网络直返，force=true 才重新联网；备用源并行竞速命中可用源。
+   let fastHits=0;
+   mw.fetch=async url=>{
+     fastHits++;
+     return url.includes('stockanalysis.com')?{ok:true,json:()=>({data:[{t:'2024-09-04',c:462.5}]})}:{ok:false,status:503};
+   };
+   const cachedRes=await tape.hkHistory(mw,'QQQ','2024-09-04',null,'auto',undefined,false);
+   assert.equal(fastHits,0);
+   assert.equal(cachedRes.source,'本地缓存');
+   assert.equal(cachedRes.online,true);
+   const forcedRes=await tape.hkHistory(mw,'QQQ','2024-09-04',null,'auto',undefined,true);
+   assert.ok(fastHits>0);
+   assert.equal(forcedRes.source,'Stock Analysis');
+   assert.equal(forcedRes.online,true);
    mw.getLastMessageId=()=>4;
    mockChats.B=original;
  }

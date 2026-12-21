@@ -1399,6 +1399,7 @@ const HK_DEFAULTS = {
   AAPL:['苹果',229], NVDA:['英伟达',119.37], TSLA:['特斯拉',214.11],
   MSFT:['微软',417.14], AMZN:['亚马逊',178.5], GOOGL:['谷歌',163.38]
 };
+const hkInFlight = new Map();
 // 收盘日以港大剧情时间为界，且不晚于现实已完成的交易日。
 function hkCutoff(world,us,now=Date.now()){
   const iso=stockDay(world.日期);
@@ -1408,6 +1409,46 @@ function hkCutoff(world,us,now=Date.now()){
   const cap=local.getTime()-(us?(local.getUTCHours()<6?2:1):(local.getUTCHours()<17?1:0))*86400000;
   const last=day-(us ? 1 : /傍晚|夜晚|深夜|夜间/.test(world.时间段)?0:1)*86400000;
   return new Date(Math.min(last,cap)).toISOString().slice(0,10);
+}
+function hkExpectedDay(end){
+  const target=new Date(end+'T00:00:00Z');
+  const weekday=target.getUTCDay();
+  if(weekday===0 || weekday===6) target.setUTCDate(target.getUTCDate()-(weekday===0?2:1));
+  return target.toISOString().slice(0,10);
+}
+function hkReadLocal(host,k,end,ledger){
+  const metaKey='jy:stock:v2:'+k;
+  let meta={};
+  try { meta=JSON.parse(host.localStorage.getItem(metaKey)||'{}')||{}; } catch {}
+  const suffixes=['.OQ','.N','.AM'];
+  const symbols=hkCurrency(k)==='港币'?['hk'+k]:suffixes.map(s=>'us'+k+s);
+  const knownSymbol=symbols.includes(meta.symbol);
+  if(knownSymbol) symbols.sort((a,b)=>Number(b===meta.symbol)-Number(a===meta.symbol));
+  const name=HK_DEFAULTS[k]?.[0]||String(meta.name||k).slice(0,60);
+  const splits=splitEvents(k,host,ledger);
+  const key=(splits.length?'jy:prices:v4:':'jy:prices:v2:')+k;
+  const byDay=new Map(), verifiedDays=new Set();
+  const add=(d,n,verified=false)=>{
+    if(/^\d{4}-\d\d-\d\d$/.test(d) && Number.isFinite(n) && n>=.01 && Number.isSafeInteger(Math.round(n*100))){
+      byDay.set(d,Math.round(n*100)/100);
+      if(verified) verifiedDays.add(d);
+    }
+  };
+  if(HK_DEFAULTS[k]) add('2024-08-30',HK_DEFAULTS[k][1],false);
+  if(!splits.length) for(const symbol of symbols){
+    try { for(const [d,n] of JSON.parse(host.localStorage.getItem('jy:close:v1:'+symbol)||'[]')) add(d,n,true); } catch {}
+  }
+  try { for(const [d,n] of JSON.parse(host.localStorage.getItem(key)||'[]')) add(d,n,true); } catch {}
+  return {metaKey,meta,symbols,knownSymbol,name,splits,key,byDay,verifiedDays};
+}
+function hkCachedQuote(host,k,end,ledger){
+  if(!k || stockCode(k)!==k || !stockDay(end)) return null;
+  const {name,splits,byDay,verifiedDays}=hkReadLocal(host,k,end,ledger);
+  const rows=[...byDay].sort(([a],[b])=>a.localeCompare(b)).filter(([d])=>d<=end).slice(-24);
+  const last=rows.at(-1);
+  if(!last) return null;
+  const expected=hkExpectedDay(end);
+  return {name,day:last[0],price:last[1],rows,verified:verifiedDays.has(expected) && !splits.some(([d])=>expected<d && d<=end)};
 }
 // 每日按代码批量缓存公开事件，不发送持仓或钱包。
 async function loadSplitCalendar(host,codes,force=false){
@@ -1420,7 +1461,7 @@ async function loadSplitCalendar(host,codes,force=false){
   for(let i=0;i<keys.length;i+=16){
     const group=keys.slice(i,i+16);
     const q="SELECT act_symbol,ex_date,to_factor,for_factor FROM split WHERE act_symbol IN ('"+group.join("','")+"')";
-    const abort=new host.AbortController(),timer=host.setTimeout(()=>abort.abort(),6000);
+    const abort=new host.AbortController(),timer=host.setTimeout(()=>abort.abort(),3200);
     try{
       const res=await host.fetch('https://www.dolthub.com/api/v1alpha1/post-no-preference/stocks/master?q='+encodeURIComponent(q),
         {signal:abort.signal,credentials:'omit',referrerPolicy:'no-referrer'});
@@ -1436,34 +1477,34 @@ async function loadSplitCalendar(host,codes,force=false){
   }
   return failed;
 }
-async function hkHistory(host,k,end,holding,mode='auto',ledger){
+async function hkHistory(host,k,end,holding,mode='auto',ledger,force=false){
   if(!k || stockCode(k)!==k) throw Error('无效代码');
   if(!stockDay(end) || stockDay(end)!==end) throw Error('无效行情日期');
-  const metaKey='jy:stock:v2:'+k;
-  let meta={};
-  try { meta=JSON.parse(host.localStorage.getItem(metaKey)||'{}')||{}; } catch {}
-  const suffixes=['.OQ','.N','.AM'];
-  const symbols=hkCurrency(k)==='港币'?['hk'+k]:suffixes.map(s=>'us'+k+s);
-  if(symbols.includes(meta.symbol)) symbols.sort((a,b)=>Number(b===meta.symbol)-Number(a===meta.symbol));
-  let name=HK_DEFAULTS[k]?.[0]||String(meta.name||k).slice(0,60);
+  const expected=hkExpectedDay(end);
+  const local=hkReadLocal(host,k,end,ledger);
+  // 已联网核实过目标交易日收盘价且未跨拆并股日时，自动模式零网络请求直返。
+  if(!force && mode==='auto' && local.verifiedDays.has(expected) && !local.splits.some(([d])=>expected<d && d<=end)){
+    const rows=[...local.byDay].sort(([a],[b])=>a.localeCompare(b));
+    const recent=rows.filter(([d])=>d<=end).slice(-24);
+    if(recent.at(-1)?.[0]>=expected){
+      return {online:true,name:local.name,rows:recent,tradable:true,source:'本地缓存',errors:[]};
+    }
+  }
+  const flightKey=[k,end,mode,force?1:0].join('|');
+  if(hkInFlight.has(flightKey)) return hkInFlight.get(flightKey);
+  const run=hkHistoryFetch(host,k,end,expected,holding,mode,local);
+  hkInFlight.set(flightKey,run);
+  try { return await run; }
+  finally { if(hkInFlight.get(flightKey)===run) hkInFlight.delete(flightKey); }
+}
+async function hkHistoryFetch(host,k,end,expected,holding,mode,local){
+  const {metaKey,symbols,knownSymbol,splits,key,byDay}=local;
+  let name=local.name;
   const start=new Date(Date.parse(end)-43*86400000).toISOString().slice(0,10);
-  const splits=splitEvents(k,host,ledger);
-  const key=(splits.length?'jy:prices:v4:':'jy:prices:v2:')+k;
-  const byDay=new Map();
-  function add(d,n) {
+  const add=(d,n)=>{
     if(/^\d{4}-\d\d-\d\d$/.test(d) && Number.isFinite(n) && n>=.01 && Number.isSafeInteger(Math.round(n*100)))
       byDay.set(d,Math.round(n*100)/100);
-  }
-  if(HK_DEFAULTS[k]) add('2024-08-30',HK_DEFAULTS[k][1]);
-  if(!splits.length) for(const symbol of symbols){
-    try { for(const [d,n] of JSON.parse(host.localStorage.getItem('jy:close:v1:'+symbol)||'[]')) add(d,n); } catch {}
-  }
-  try { for(const [d,n] of JSON.parse(host.localStorage.getItem(key)||'[]')) add(d,n); } catch {}
-  // 周末沿用周五。无价指令只接受目标日缓存，或联网核实过的近期休市前报价。
-  const target=new Date(end+'T00:00:00Z');
-  const weekday=target.getUTCDay();
-  if(weekday===0 || weekday===6) target.setUTCDate(target.getUTCDate()-(weekday===0?2:1));
-  const expected=target.toISOString().slice(0,10);
+  };
   let verified='',source='本地记录';
   const errors=[];
   const request=async(url,signal)=>{
@@ -1479,85 +1520,161 @@ async function hkHistory(host,k,end,holding,mode='auto',ledger){
     add(day,price);
     if(byDay.get(day)===Math.round(price*100)/100 && day>verified) verified=day;
   };
-  const abort=new host.AbortController();
-  const timeout=host.setTimeout(()=>abort.abort(),5500);
   const tencent=mode==='auto'||mode==='tencent';
-  if(tencent) for(const symbol of symbols) try {
-    const url='https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param='+symbol+',day,'+start+','+end+',45,';
-    const data=(await request(url,abort.signal))?.data?.[symbol];
-    const rows=data?.day;
-    if(Array.isArray(rows)) for(const row of rows){
-      if(!Array.isArray(row) || row[0]<start || row[0]>end) continue;
-      accept(row[0],Number(row[2]));
+  if(tencent){
+    const probeSymbol=async(symbol,signal)=>{
+      const url='https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param='+symbol+',day,'+start+','+end+',45,';
+      const data=(await request(url,signal))?.data?.[symbol];
+      const rows=data?.day;
+      const valid=[];
+      if(Array.isArray(rows)) for(const row of rows){
+        if(!Array.isArray(row) || row[0]<start || row[0]>end) continue;
+        const p=Number(row[2]);
+        if(stockDay(row[0])===row[0] && p>0) valid.push([row[0],p]);
+      }
+      const label=data?.qt?.[symbol]?.[1];
+      return {symbol,rows:valid,label:typeof label==='string'&&label.trim()?label.trim().slice(0,60):''};
+    };
+    const probeBatch=async group=>{
+      const abort=new host.AbortController();
+      const timeout=host.setTimeout(()=>abort.abort(),3200);
+      try{
+        if(group.length===1){
+          try{
+            const hit=await probeSymbol(group[0],abort.signal);
+            return hit.rows.length?{hit,errs:[]}:{hit:null,errs:[]};
+          }catch(e){
+            return {hit:null,errs:e.message==='HTTP 404'?[]:['腾讯 · '+e.message]};
+          }
+        }
+        return await new Promise(resolve=>{
+          let left=group.length,settled=false;
+          const errs=[];
+          for(const sym of group){
+            probeSymbol(sym,abort.signal).then(hit=>{
+              if(settled) return;
+              if(hit.rows.length){settled=true;abort.abort();resolve({hit,errs:[]});return;}
+              if(--left===0) resolve({hit:null,errs});
+            }).catch(e=>{
+              if(settled) return;
+              if(e.message!=='HTTP 404' && !abort.signal.aborted) errs.push('腾讯 · '+e.message);
+              if(--left===0) resolve({hit:null,errs});
+            });
+          }
+        });
+      }finally{ host.clearTimeout(timeout); }
+    };
+    let res=null;
+    if(knownSymbol && symbols.length>1){
+      res=await probeBatch([symbols[0]]);
+      if(!res.hit && !res.errs.length) res=await probeBatch(symbols.slice(1));
+    }else{
+      res=await probeBatch(symbols);
     }
-    if(verified){
+    if(res?.hit){
+      for(const [d,p] of res.hit.rows) accept(d,p);
       source='腾讯';
-      const label=data.qt?.[symbol]?.[1];
-      if(typeof label==='string' && label.trim()) name=label.trim().slice(0,60);
-      try { host.localStorage.setItem(metaKey,JSON.stringify({symbol,name})); } catch {}
-      break;
+      if(res.hit.label) name=res.hit.label;
+      try { host.localStorage.setItem(metaKey,JSON.stringify({symbol:res.hit.symbol,name})); } catch {}
+    }else if(res?.errs?.length){
+      errors.push(res.errs[0]);
     }
-  } catch(e) {
-    if(e.message==='HTTP 404') continue;
-    errors.push('腾讯 · '+e.message);
-    break;
   }
-  host.clearTimeout(timeout);
   if(tencent && verified<expected && !errors.length)
     errors.push(verified?'腾讯 · 仅至 '+verified:'腾讯 · 无匹配日线');
+
   const us=hkCurrency(k)==='美元';
-  const feeds=us?['analysis','dolt']:['east','analysis'];
-  for(const feed of feeds){
-    if(verified>=expected || (mode!=='auto' && mode!==feed)) continue;
-    const backup={dolt:'DoltHub',analysis:'Stock Analysis',east:'东方财富'}[feed];
-    const before=verified;
-    let url;
-    if(feed==='dolt'){
-      // 只接受已校验的美股代码与 ISO 日期，查询公开历史收盘价。
-      const query=`SELECT date,act_symbol,close FROM ohlcv WHERE act_symbol='${k}' AND date='${expected}'`;
-      url='https://www.dolthub.com/api/v1alpha1/post-no-preference/stocks/master?q='+encodeURIComponent(query);
-    }else if(feed==='analysis'){
-      const ticker=us?'s/'+k:'a/HKG-'+k.replace(/^0/,'');
-      url='https://api.stockanalysis.com/api/symbol/'+ticker+'/history?range=5Y';
-    }else{
-      url='https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=116.'+k+'&klt=101&fqt=0&beg='+start.replaceAll('-','')+'&end='+end.replaceAll('-','')+'&fields1=f1,f2,f3&fields2=f51,f52,f53';
-    }
-    const controller=new host.AbortController();
-    const timer=host.setTimeout(()=>controller.abort(),feed==='dolt'?13000:6500);
-    try {
-      const payload=await request(url,controller.signal);
+  const feeds=(us?['analysis','dolt']:['east','analysis']).filter(f=>mode==='auto'||mode===f);
+  if(verified<expected && feeds.length){
+    const backupLabel={dolt:'DoltHub',analysis:'Stock Analysis',east:'东方财富'};
+    const anchorSnapshot=new Map(byDay);
+    const runFeed=async(feed,signal)=>{
+      const backup=backupLabel[feed];
+      let url;
+      if(feed==='dolt'){
+        const query=`SELECT date,act_symbol,close FROM ohlcv WHERE act_symbol='${k}' AND date='${expected}'`;
+        url='https://www.dolthub.com/api/v1alpha1/post-no-preference/stocks/master?q='+encodeURIComponent(query);
+      }else if(feed==='analysis'){
+        const ticker=us?'s/'+k:'a/HKG-'+k.replace(/^0/,'');
+        url='https://api.stockanalysis.com/api/symbol/'+ticker+'/history?range=5Y';
+      }else{
+        url='https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=116.'+k+'&klt=101&fqt=0&beg='+start.replaceAll('-','')+'&end='+end.replaceAll('-','')+'&fields1=f1,f2,f3&fields2=f51,f52,f53';
+      }
+      const payload=await request(url,signal);
       const data=payload?.data;
+      const found=[];
+      let hitName='';
       if(feed==='dolt'){
         if(payload?.query_execution_status!=='Success'||!Array.isArray(payload.rows)) throw Error('历史查询失败');
-        for(const row of payload.rows) if(row?.act_symbol===k) accept(row.date,Number(row.close));
+        for(const row of payload.rows) if(row?.act_symbol===k) found.push([row.date,Number(row.close)]);
       }else if(feed==='analysis' && Array.isArray(data)){
-        // 备用源历史价按拆股调整。以同日持仓价或本地收盘价核对单位，拒绝无法核对的大幅偏差。
         const anchor=data.find(r=>r?.t<=end && r.t===holding?.报价日 && r?.c>0 && holding?.现价>0)
-          || data.find(r=>r?.t<=end && r.c>0 && byDay.has(r.t));
+          || data.find(r=>r?.t<=end && r.c>0 && anchorSnapshot.has(r.t));
         let scale=1;
         if(anchor && !splits.length){
-          const base=anchor.t===holding?.报价日?holding.现价:byDay.get(anchor.t);
+          const base=anchor.t===holding?.报价日?holding.现价:anchorSnapshot.get(anchor.t);
           const ratio=base/anchor.c;
           if(Math.abs(ratio-1)>.02){
             scale=ratio>1?Math.round(ratio):1/Math.round(1/ratio);
             if(Math.abs(ratio/scale-1)>.001) throw Error('报价单位不匹配');
           }
         }
-        for(const r of data) if(r?.t>verified || !byDay.has(r?.t)) accept(r?.t,r?.c*splits.reduce((v,[d,to,from])=>r.t<d?v*to/from:v,scale));
+        for(const r of data){
+          if(typeof r?.t!=='string'||r.t<start||r.t>end||stockDay(r.t)!==r.t||!(r?.c>0)) continue;
+          if(r.t>verified || !anchorSnapshot.has(r.t)){
+            found.push([r.t,r.c*splits.reduce((v,[d,to,from])=>r.t<d?v*to/from:v,scale)]);
+          }
+        }
       }else if(feed==='east' && data?.code===k && data.market===116){
         for(const line of data.klines){
           const [d,,c]=line.split(',');
-          accept(d,Number(c));
+          found.push([d,Number(c)]);
         }
-        if(verified && data.name) name=String(data.name).slice(0,60);
+        if(found.length && data.name) hitName=String(data.name).slice(0,60);
       }
-      if(verified>before){
-        source=backup;
-        if(verified<expected) errors.push(backup+' · 仅至 '+verified);
+      const valid=found.filter(([d,p])=>typeof d==='string'&&d>=start&&d<=end&&stockDay(d)===d&&p>0);
+      const bestDay=valid.reduce((m,[d])=>d>m?d:m,'');
+      return {feed,backup,rows:valid,bestDay,hitName};
+    };
+    const outcomes=await new Promise(resolve=>{
+      const ctrls=feeds.map(()=>new host.AbortController());
+      const timers=feeds.map((f,idx)=>host.setTimeout(()=>ctrls[idx].abort(),f==='dolt'?5500:3800));
+      const collected=[];
+      let left=feeds.length,done=false;
+      const finish=()=>{
+        if(done) return;
+        done=true;
+        timers.forEach(t=>host.clearTimeout(t));
+        ctrls.forEach(c=>c.abort());
+        resolve(collected);
+      };
+      feeds.forEach((feed,idx)=>{
+        runFeed(feed,ctrls[idx].signal).then(res=>{
+          if(done) return;
+          host.clearTimeout(timers[idx]);
+          collected.push(res);
+          if(res.bestDay>=expected){finish();return;}
+          if(--left===0) finish();
+        }).catch(e=>{
+          if(done) return;
+          host.clearTimeout(timers[idx]);
+          collected.push({feed,backup:backupLabel[feed],rows:[],bestDay:'',err:e.message});
+          if(--left===0) finish();
+        });
+      });
+    });
+    const best=outcomes.filter(o=>o.bestDay>verified).sort((a,b)=>b.bestDay.localeCompare(a.bestDay))[0];
+    if(best){
+      for(const [d,p] of best.rows) accept(d,p);
+      source=best.backup;
+      if(best.hitName) name=best.hitName;
+      if(verified<expected) errors.push(best.backup+' · 仅至 '+verified);
+    }else{
+      for(const o of outcomes){
+        if(o.err) errors.push(o.backup+' · '+o.err);
+        else errors.push(o.backup+' · 无更新日线');
       }
-      else errors.push(backup+' · 无更新日线');
-    } catch(e){ errors.push(backup+' · '+e.message); }
-    finally { host.clearTimeout(timer); }
+    }
   }
   const rows=[...byDay].sort(([a],[b])=>a.localeCompare(b));
   const recent=rows.filter(([d])=>d<=end).slice(-24);
@@ -1577,7 +1694,7 @@ async function dividendCalendar(host,k,force){
   const cached=Array.isArray(saved?.rows)?saved.rows:[];
   if(!force && Date.now()-saved?.time<86400000) return {rows:cached};
   async function request(url){
-    const ctrl=new host.AbortController(),timer=host.setTimeout(()=>ctrl.abort(),6500);
+    const ctrl=new host.AbortController(),timer=host.setTimeout(()=>ctrl.abort(),4000);
     try {
       const res=await host.fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:ctrl.signal});
       if(res.status===404) return null;
@@ -1624,8 +1741,8 @@ async function dividendCalendar(host,k,force){
 async function dividendPlan(host,a,date,force=false){
   const today=stockDay(date),due=[],waiting=[],errors=[];
   const codes=Object.keys(a.股息?.持股||{}).filter(k=>stockCode(k)===k);
-  for(let i=0;i<codes.length;i+=4){
-    await Promise.all(codes.slice(i,i+4).map(async k=>{
+  for(let i=0;i<codes.length;i+=6){
+    await Promise.all(codes.slice(i,i+6).map(async k=>{
       const changes=a.股息.持股[k];
       const days=Object.keys(changes).sort();
       if(!days.some(d=>d<today && changes[d]>0)) return;
@@ -1742,10 +1859,12 @@ function startClosingPrices(){
         }
       }
       const offline=[];
-      for(let i=0;i<tasks.length;i+=4){
-        if(!current()) return '存档已变化，取消更新';
-        await Promise.all(tasks.slice(i,i+4).map(async({k,end,key,h,forPending})=>{
-          const {rows,name,online,tradable}=await hkHistory(appWindow,k,end,h,'auto',projected.股息);
+      let nextIdx=0;
+      const runWorker=async()=>{
+        while(nextIdx<tasks.length){
+          if(!current()) return;
+          const {k,end,key,h,forPending}=tasks[nextIdx++];
+          const {rows,name,online,tradable}=await hkHistory(appWindow,k,end,h,'auto',projected.股息,force);
           const row=rows.at(-1);
           const last=row?.[0]<latestSplit(projected,k)?null:row;
           if(!online) offline.push(k+' '+(last?.[0]||h?.报价日||'无报价'));
@@ -1756,15 +1875,17 @@ function startClosingPrices(){
             if(h && last && !(last[0]<h.报价日 || (last[0]===h.报价日 && last[1]===h.现价 && h.名称!==k))){
               quoteOrders.push({操作:'报价',代码:k,名称:name,行情日:last[0],价格:last[1]});
             }
-            return;
+            continue;
           }
           const expires=Date.now()+(online && last?.[0]===end?86400000:online?3600000:300000);
           checks.push([key,expires]);
-          if(!last || last[0]<h.报价日 || (last[0]===h.报价日 && last[1]===h.现价 && h.名称!==k)) return;
+          if(!last || last[0]<h.报价日 || (last[0]===h.报价日 && last[1]===h.现价 && h.名称!==k)) continue;
           checks.push([[chat,k,end,last[0],last[1]].join('|'),expires]);
           quoteOrders.push({操作:'报价',代码:k,名称:name,行情日:last[0],价格:last[1]});
-        }));
-      }
+        }
+      };
+      await Promise.all(Array.from({length:Math.min(8,tasks.length)},runWorker));
+      if(!current()) return '存档已变化，取消更新';
       if(!current() || stamp(read(options)?.stat_data)!==signature) return '存档已变化，取消更新';
       const missingCodes=[...pendingNeed].filter(k=>!fetched.get(k)?.last);
       const canSettlePending=pendingOrders.length>0 && missingCodes.length===0;
@@ -1840,7 +1961,7 @@ function startClosingPrices(){
   const schedule=()=>{
     revision++;
     appWindow.clearTimeout(timer);
-    timer=appWindow.setTimeout(()=>safe(false),1800);
+    timer=appWindow.setTimeout(()=>safe(false),600);
   };
   const subs=['MESSAGE_SWIPED','GENERATION_ENDED','MESSAGE_RECEIVED']
     .filter(key=>events?.[key]).map(key=>eventOn?.(events[key],schedule));
@@ -1984,21 +2105,31 @@ function openHkDesk(){
     if(view.chatId!==live.chatId || view.floorId!==options.message_id || expected!==fingerprint(view.stat)) throw Error('未能核实保存结果，请重新打开。');
     appWindow.dispatchEvent(new appWindow.CustomEvent('jy-wallet-changed',{detail:view.floorId}));
   }
-  async function refresh(keys=stocks,forceIncome=false){
+  async function refresh(keys=stocks,forceIncome=false,forceQuotes=forceIncome){
     const a=normalizePortfolio(view.stat.主角.投资);
-    const failed=await loadSplitCalendar(appWindow,[...keys,...Object.keys(a.持仓)],forceIncome);
+    const heldOrPending=[...new Set([...pendingCodes,...Object.keys(a.持仓)])].filter(k=>k && stockCode(k)===k);
+    const failed=await loadSplitCalendar(appWindow,heldOrPending,forceIncome);
     check();
     const split=applySplits(a,view.stat.世界.日期,appWindow);
     const orders=[],prices=new Map();
     const incomeRequest=dividendPlan(appWindow,a,view.stat.世界.日期,forceIncome);
     let online=0;
-    const result=[];
-    for(let i=0;i<keys.length;i+=4){
-      check();
-      get('output').textContent='正在拉取行情 · '+i+' / '+keys.length;
-      result.push(...await Promise.all(keys.slice(i,i+4).map(k=>
-        hkHistory(appWindow,k,hkCutoff(view.stat.世界,hkCurrency(k)==='美元'),a.持仓[k],modes[hkCurrency(k)],a.股息))));
-    }
+    const priority=new Set([selected,...heldOrPending]);
+    const queue=keys.map((k,idx)=>({k,idx})).sort((x,y)=>Number(priority.has(y.k))-Number(priority.has(x.k)));
+    const result=new Array(keys.length);
+    let nextIdx=0,done=0;
+    const outEl=get('output');
+    if(outEl && keys.length) outEl.textContent='正在拉取行情 · 0 / '+keys.length;
+    const runWorker=async()=>{
+      while(nextIdx<queue.length){
+        check();
+        const {k,idx}=queue[nextIdx++];
+        result[idx]=await hkHistory(appWindow,k,hkCutoff(view.stat.世界,hkCurrency(k)==='美元'),a.持仓[k],modes[hkCurrency(k)],a.股息,forceQuotes);
+        done++;
+        if(outEl) outEl.textContent='正在拉取行情 · '+done+' / '+keys.length;
+      }
+    };
+    await Promise.all(Array.from({length:Math.min(8,queue.length)},runWorker));
     check();
     income=await incomeRequest;
     check();
@@ -2210,7 +2341,7 @@ function openHkDesk(){
     ui.querySelectorAll('input:not(:disabled)').forEach(i=>i.readOnly=true);
     const feeds=ui.querySelectorAll('[data-feed]');
     feeds.forEach(f=>f.disabled=true);
-    out.textContent=['lookup','refresh','single','enable'].includes(action)?'正在读取历史收盘价…':'正在结算…';
+    out.textContent=['lookup','refresh','single','enable','auto'].includes(action)?'正在读取历史收盘价…':'正在结算…';
     try{
       check();
       if(action==='enable'){
@@ -2229,13 +2360,14 @@ function openHkDesk(){
         const input=get('[data-lookup] input').value.trim();
         const code=stocks.find(k=>watchName(k)===input||quote(k).name===input)||stockCode(input);
         if(!code) throw Error('请输入港股或美股代码，名称仅匹配当前列表。');
-        await refresh([code]);
+        await refresh([code],false,true);
         if(!quote(code).price){ report+=' · '+code+' 暂无报价，请核对代码或换源'; render(); return; }
         choose(code);
         if(!stocks.includes(code)){ stocks.unshift(code); saveWatch(); }
       }
-      else if(action==='single') await refresh([selected]);
-      else if(action==='refresh'||action==='enable') await refresh(allCodes(),action==='refresh');
+      else if(action==='single') await refresh([selected],false,true);
+      else if(action==='auto') await refresh(allCodes(),false,false);
+      else if(action==='refresh'||action==='enable') await refresh(allCodes(),action==='refresh',true);
       else if(action==='income'){
         const rates={};
         for(const input of ui.querySelectorAll('[data-tax]')){
@@ -2301,8 +2433,21 @@ function openHkDesk(){
   modal.addEventListener('close',()=>{if(hkDesk===modal)closeHkDesk();});
   modal.showModal?.();
   if(!modal.open)modal.setAttribute('open','');
+  if(view.stat.主角.投资?.已开启){
+    const ledger=view.stat.主角.投资.股息;
+    for(const k of allCodes()){
+      try{
+        const cached=hkCachedQuote(appWindow,k,hkCutoff(view.stat.世界,hkCurrency(k)==='美元'),ledger);
+        if(!cached) continue;
+        series[k]=cached.rows;
+        if(cached.day>=latestSplit(view.stat.主角.投资,k)){
+          quotes.set(k,{name:cached.name,tradable:cached.verified,day:cached.day,price:cached.price});
+        }
+      }catch{}
+    }
+  }
   render();
-  if(view.stat.主角.投资?.已开启) run('refresh');
+  if(view.stat.主角.投资?.已开启) run('auto');
 }
 
 // 旧档仅有篇数，用一行保留评定权重，避免虚构书目。

@@ -67,10 +67,12 @@ function startClosingPrices(){
         }
       }
       const offline=[];
-      for(let i=0;i<tasks.length;i+=4){
-        if(!current()) return '存档已变化，取消更新';
-        await Promise.all(tasks.slice(i,i+4).map(async({k,end,key,h,forPending})=>{
-          const {rows,name,online,tradable}=await hkHistory(appWindow,k,end,h,'auto',projected.股息);
+      let nextIdx=0;
+      const runWorker=async()=>{
+        while(nextIdx<tasks.length){
+          if(!current()) return;
+          const {k,end,key,h,forPending}=tasks[nextIdx++];
+          const {rows,name,online,tradable}=await hkHistory(appWindow,k,end,h,'auto',projected.股息,force);
           const row=rows.at(-1);
           const last=row?.[0]<latestSplit(projected,k)?null:row;
           if(!online) offline.push(k+' '+(last?.[0]||h?.报价日||'无报价'));
@@ -81,15 +83,17 @@ function startClosingPrices(){
             if(h && last && !(last[0]<h.报价日 || (last[0]===h.报价日 && last[1]===h.现价 && h.名称!==k))){
               quoteOrders.push({操作:'报价',代码:k,名称:name,行情日:last[0],价格:last[1]});
             }
-            return;
+            continue;
           }
           const expires=Date.now()+(online && last?.[0]===end?86400000:online?3600000:300000);
           checks.push([key,expires]);
-          if(!last || last[0]<h.报价日 || (last[0]===h.报价日 && last[1]===h.现价 && h.名称!==k)) return;
+          if(!last || last[0]<h.报价日 || (last[0]===h.报价日 && last[1]===h.现价 && h.名称!==k)) continue;
           checks.push([[chat,k,end,last[0],last[1]].join('|'),expires]);
           quoteOrders.push({操作:'报价',代码:k,名称:name,行情日:last[0],价格:last[1]});
-        }));
-      }
+        }
+      };
+      await Promise.all(Array.from({length:Math.min(8,tasks.length)},runWorker));
+      if(!current()) return '存档已变化，取消更新';
       if(!current() || stamp(read(options)?.stat_data)!==signature) return '存档已变化，取消更新';
       const missingCodes=[...pendingNeed].filter(k=>!fetched.get(k)?.last);
       const canSettlePending=pendingOrders.length>0 && missingCodes.length===0;
@@ -165,7 +169,7 @@ function startClosingPrices(){
   const schedule=()=>{
     revision++;
     appWindow.clearTimeout(timer);
-    timer=appWindow.setTimeout(()=>safe(false),1800);
+    timer=appWindow.setTimeout(()=>safe(false),600);
   };
   const subs=['MESSAGE_SWIPED','GENERATION_ENDED','MESSAGE_RECEIVED']
     .filter(key=>events?.[key]).map(key=>eventOn?.(events[key],schedule));

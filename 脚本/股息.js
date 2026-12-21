@@ -6,7 +6,7 @@ async function dividendCalendar(host,k,force){
   const cached=Array.isArray(saved?.rows)?saved.rows:[];
   if(!force && Date.now()-saved?.time<86400000) return {rows:cached};
   async function request(url){
-    const ctrl=new host.AbortController(),timer=host.setTimeout(()=>ctrl.abort(),6500);
+    const ctrl=new host.AbortController(),timer=host.setTimeout(()=>ctrl.abort(),4000);
     try {
       const res=await host.fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:ctrl.signal});
       if(res.status===404) return null;
@@ -53,8 +53,8 @@ async function dividendCalendar(host,k,force){
 async function dividendPlan(host,a,date,force=false){
   const today=stockDay(date),due=[],waiting=[],errors=[];
   const codes=Object.keys(a.股息?.持股||{}).filter(k=>stockCode(k)===k);
-  for(let i=0;i<codes.length;i+=4){
-    await Promise.all(codes.slice(i,i+4).map(async k=>{
+  for(let i=0;i<codes.length;i+=6){
+    await Promise.all(codes.slice(i,i+6).map(async k=>{
       const changes=a.股息.持股[k];
       const days=Object.keys(changes).sort();
       if(!days.some(d=>d<today && changes[d]>0)) return;
