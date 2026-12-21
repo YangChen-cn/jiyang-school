@@ -177,6 +177,20 @@ async function run() {
  assert.equal(other.querySelector('#jy-floor-panel').hidden,false);
  other.querySelector('[data-settings]').dispatchEvent(new f2.contentWindow.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
  assert.equal(other.querySelector('#jy-floor-panel').hidden,true);
+ // 验证 __jyAvatarCache 兜底：无 localStorage 时状态栏与正文对白均能读取并同步持久缓存头像。
+ assert.match(engine,/image\/webp/);
+ assert.match(engine,/image\/jpeg/);
+ assert.match(engine,/jy-campus-avatars-v1/);
+ w.localStorage.removeItem('jy-avatar:苏晚棠');
+ const memAvatar='data:image/webp;base64,UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA=';
+ w.__jyAvatarCache=Object.assign(Object.create(null),{'苏晚棠':memAvatar});
+ toggle.click();
+ await wait();
+ assert.equal(panel.querySelector('[data-avatar-key="苏晚棠"]').getAttribute('src'),memAvatar);
+ b.querySelector('[data-close]').click();
+ w.eval(dialogue.content);
+ assert.equal(message.querySelector('[data-jy-dialogue-avatar] img').getAttribute('src'),memAvatar);
+ w.__jyDialogue.destroy();
  w.__jyStatusEngineV1.destroy();
  w.close();
  console.log('PASS: 打包场记、手册、沉浸与全知、技能与零余额');

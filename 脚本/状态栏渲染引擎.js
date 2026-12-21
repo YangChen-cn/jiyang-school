@@ -2282,24 +2282,171 @@ function returnRate(gain,basis){
     try { return hostWin.localStorage.getItem(THEME_KEY) || 'light'; } catch (_) { return 'light'; }
   }
 
+  const AVATAR_IDB_NAME = 'jy-campus-avatars-v1';
+  const AVATAR_IDB_STORE = 'avatars';
+
+  function getAvatarMemoryCache() {
+    try {
+      if (!hostWin.__jyAvatarCache || typeof hostWin.__jyAvatarCache !== 'object') {
+        hostWin.__jyAvatarCache = Object.create(null);
+      }
+      return hostWin.__jyAvatarCache;
+    } catch (_) {
+      return Object.create(null);
+    }
+  }
+
+  function openAvatarIdb() {
+    return new Promise(resolve => {
+      try {
+        const idb = hostWin.indexedDB;
+        if (!idb || typeof idb.open !== 'function') return resolve(null);
+        const req = idb.open(AVATAR_IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(AVATAR_IDB_STORE)) {
+            db.createObjectStore(AVATAR_IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+        req.onblocked = () => resolve(null);
+      } catch (_) {
+        resolve(null);
+      }
+    });
+  }
+
+  function deleteAvatarFromIdb(name) {
+    return openAvatarIdb().then(db => new Promise(resolve => {
+      if (!db) return resolve(false);
+      try {
+        const tx = db.transaction(AVATAR_IDB_STORE, 'readwrite');
+        tx.objectStore(AVATAR_IDB_STORE).delete(name);
+        tx.oncomplete = () => { try { db.close(); } catch (_) {} resolve(true); };
+        tx.onerror = () => { try { db.close(); } catch (_) {} resolve(false); };
+        tx.onabort = () => { try { db.close(); } catch (_) {} resolve(false); };
+      } catch (_) {
+        try { db.close(); } catch (_) {}
+        resolve(false);
+      }
+    }));
+  }
+
+  function saveAvatarToIdb(name, dataUrl) {
+    return openAvatarIdb().then(db => new Promise(resolve => {
+      if (!db) return resolve(false);
+      try {
+        const tx = db.transaction(AVATAR_IDB_STORE, 'readwrite');
+        tx.objectStore(AVATAR_IDB_STORE).put(dataUrl, name);
+        tx.oncomplete = () => {
+          try { db.close(); } catch (_) {}
+          getAvatarMemoryCache()[name] = dataUrl;
+          try { hostWin.localStorage.removeItem(STORAGE_PREFIX + name); } catch (_) {}
+          try { hostWin.dispatchEvent(new hostWin.CustomEvent(AVATAR_EVENT)); } catch (_) {}
+          resolve(true);
+        };
+        tx.onerror = () => { try { db.close(); } catch (_) {} resolve(false); };
+        tx.onabort = () => { try { db.close(); } catch (_) {} resolve(false); };
+      } catch (_) {
+        try { db.close(); } catch (_) {}
+        resolve(false);
+      }
+    }));
+  }
+
+  function hydrateAvatarsFromIdb() {
+    return openAvatarIdb().then(db => new Promise(resolve => {
+      if (!db) return resolve(0);
+      let loaded = 0;
+      const cache = getAvatarMemoryCache();
+      try {
+        const tx = db.transaction(AVATAR_IDB_STORE, 'readonly');
+        const req = tx.objectStore(AVATAR_IDB_STORE).openCursor();
+        req.onsuccess = () => {
+          const cursor = req.result;
+          if (cursor) {
+            const key = String(cursor.key || '');
+            const val = cursor.value;
+            let hasLocal = false;
+            try { hasLocal = Boolean(hostWin.localStorage.getItem(STORAGE_PREFIX + key)); } catch (_) {}
+            if (key && !hasLocal && typeof val === 'string' && val) {
+              cache[key] = val;
+              loaded += 1;
+            }
+            cursor.continue();
+          }
+        };
+        tx.oncomplete = () => {
+          try { db.close(); } catch (_) {}
+          if (loaded > 0) {
+            try { onAvatarChanged(); } catch (_) {}
+            try { hostWin.dispatchEvent(new hostWin.CustomEvent(AVATAR_EVENT)); } catch (_) {}
+          }
+          resolve(loaded);
+        };
+        tx.onerror = () => { try { db.close(); } catch (_) {} resolve(0); };
+        tx.onabort = () => { try { db.close(); } catch (_) {} resolve(0); };
+      } catch (_) {
+        try { db.close(); } catch (_) {}
+        resolve(0);
+      }
+    }));
+  }
+
+  function encodeAvatarDataUrl(image, maxSize, quality) {
+    const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
+    const canvas = hostDoc.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const webp = canvas.toDataURL('image/webp', quality);
+    if (typeof webp === 'string' && webp.startsWith('data:image/webp')) return webp;
+    ctx.fillStyle = '#f6f4ef';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', quality);
+  }
+
   function getStoredAvatar(name) {
-    try { return hostWin.localStorage.getItem(STORAGE_PREFIX + name); } catch (_) { return null; }
+    try {
+      const local = hostWin.localStorage.getItem(STORAGE_PREFIX + name);
+      if (local) return local;
+    } catch (_) {}
+    const cached = getAvatarMemoryCache()[name];
+    return typeof cached === 'string' && cached ? cached : null;
   }
 
   function setStoredAvatar(name, dataUrl) {
     try {
       hostWin.localStorage.setItem(STORAGE_PREFIX + name, dataUrl);
+      getAvatarMemoryCache()[name] = dataUrl;
+      deleteAvatarFromIdb(name);
       hostWin.dispatchEvent(new hostWin.CustomEvent(AVATAR_EVENT));
       return true;
     } catch (_) { return false; }
   }
 
   function removeStoredAvatar(name) {
+    let removed = false;
     try {
       hostWin.localStorage.removeItem(STORAGE_PREFIX + name);
-      hostWin.dispatchEvent(new hostWin.CustomEvent(AVATAR_EVENT));
-      return true;
-    } catch (_) { return false; }
+      removed = true;
+    } catch (_) {}
+    const cache = getAvatarMemoryCache();
+    if (name in cache) {
+      delete cache[name];
+      removed = true;
+    }
+    try {
+      if (hostWin.indexedDB && typeof hostWin.indexedDB.open === 'function') {
+        deleteAvatarFromIdb(name);
+        removed = true;
+      }
+    } catch (_) {}
+    try { hostWin.dispatchEvent(new hostWin.CustomEvent(AVATAR_EVENT)); } catch (_) {}
+    return removed;
   }
 
   function getStoredAlbum(name) {
@@ -3365,21 +3512,29 @@ function returnRate(gain,basis){
       reader.onload = () => {
         const image = new hostWin.Image();
         image.onerror = fail;
-        image.onload = () => {
+        image.onload = async () => {
           if (requestId !== avatarImportId) return;
           try {
-            const scale = Math.min(1, 512 / Math.max(image.width, image.height));
-            const canvas = hostDoc.createElement('canvas');
-            canvas.width = Math.max(1, Math.round(image.width * scale));
-            canvas.height = Math.max(1, Math.round(image.height * scale));
-            canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-            const compactUrl = canvas.toDataURL('image/png');
-            if (!setStoredAvatar(key, compactUrl)) {
-              showNotice('头像未保存：浏览器缓存不可用或空间不足，原头像已保留。');
+            const tiers = [[512, 0.85], [360, 0.78], [256, 0.72]];
+            const bestUrl = encodeAvatarDataUrl(image, tiers[0][0], tiers[0][1]);
+            for (let i = 0; i < tiers.length; i++) {
+              const candidate = i === 0 ? bestUrl : encodeAvatarDataUrl(image, tiers[i][0], tiers[i][1]);
+              if (setStoredAvatar(key, candidate)) {
+                big.src = candidate;
+                showNotice(i === 0
+                  ? '已保存到本机缓存，状态栏和正文头像已同步。'
+                  : '空间较紧，已自动压缩保存到本机缓存，状态栏和正文头像已同步。');
+                return;
+              }
+            }
+            const savedIdb = await saveAvatarToIdb(key, bestUrl);
+            if (requestId !== avatarImportId) return;
+            if (savedIdb) {
+              big.src = bestUrl;
+              showNotice('已改存至浏览器持久缓存（IndexedDB），状态栏和正文头像已同步。');
               return;
             }
-            big.src = compactUrl;
-            showNotice('已保存到本机缓存，状态栏和正文头像已同步。');
+            showNotice('头像未保存：浏览器存储不可用或被禁用，原头像已保留。');
           } catch (_) { fail(); }
         };
         image.src = String(reader.result || '');
@@ -5032,4 +5187,5 @@ function returnRate(gain,basis){
   hostWin[ENGINE_KEY] = { mount, slate, openLatest, scan: scanHostIframes, openCharacter, destroy, version: 1 };
   try { hostWin.dispatchEvent(new hostWin.CustomEvent(READY_EVENT)); } catch (_) {}
   scanHostIframes();
+  hydrateAvatarsFromIdb();
 })();

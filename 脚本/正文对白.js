@@ -187,6 +187,12 @@
       const cached = host.localStorage.getItem('jy-avatar:' + name);
       if (safeSource(cached)) sources.push(cached);
     } catch (_) {}
+    if (!sources.length) {
+      try {
+        const mem = host.__jyAvatarCache && host.__jyAvatarCache[name];
+        if (safeSource(mem)) sources.push(mem);
+      } catch (_) {}
+    }
     if (Object.hasOwn(defaults, name)) {
       sources.push('https://testingcf.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/' + defaults[name]);
       sources.push('https://cdn.jsdelivr.net/gh/YangChen-cn/jiyang-school-assets@main/' + defaults[name]);

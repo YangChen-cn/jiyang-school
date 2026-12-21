@@ -264,6 +264,10 @@
         var val = wins[i].localStorage && wins[i].localStorage.getItem('jy-avatar:主角');
         if (typeof val === 'string' && /^(https?:\/\/|data:image\/)/.test(val.trim())) return val.trim();
       } catch (_) {}
+      try {
+        var mem = wins[i].__jyAvatarCache && wins[i].__jyAvatarCache['主角'];
+        if (typeof mem === 'string' && /^(https?:\/\/|data:image\/)/.test(mem.trim())) return mem.trim();
+      } catch (_) {}
     }
     return '';
   }
@@ -517,6 +521,14 @@
           var cached = wins[i].localStorage && wins[i].localStorage.getItem('jy-avatar:' + charName);
           if (typeof cached === 'string' && /^(https?:\/\/|data:image\/)/.test(cached.trim())) {
             img.src = cached.trim();
+            img.hidden = false;
+            return;
+          }
+        } catch (_) {}
+        try {
+          var memCached = wins[i].__jyAvatarCache && wins[i].__jyAvatarCache[charName];
+          if (typeof memCached === 'string' && /^(https?:\/\/|data:image\/)/.test(memCached.trim())) {
+            img.src = memCached.trim();
             img.hidden = false;
             return;
           }
