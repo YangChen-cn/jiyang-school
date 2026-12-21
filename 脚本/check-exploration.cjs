@@ -1044,7 +1044,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    {标识:'letter-1',日期:'2020-10-17',渠道:'来信',标题:'借书归还',摘要:'可稍后归还',状态:'有效'},
    {标识:'campus-1',日期:'2020-10-18',渠道:'八卦',来源:'操场闲聊',标题:'有人说比赛改期',摘要:'消息待核实',状态:'有效',活动标识:'sports',确认开始:'2020-11-20',确认结束:'2020-11-20'}
  ]};
- stored.stat_data.校园.消息.unshift(...Array.from({length:7},(_,i)=>({
+ stored.stat_data.校园.消息.unshift(...Array.from({length:11},(_,i)=>({
    标识:'old-'+i, 日期:'2020-10-10', 渠道:'趣事', 标题:'旧帖'+i, 摘要:'课间随记', 状态:'有效'
  })));
  const summerNotice={标识:'summer-1',渠道:'班群',来源:'老师',标题:'夏季值班',摘要:'<img src=x>只是一条通知',活动标识:'summer-practice',确认开始:'2021-07-01',确认结束:'2021-08-15',状态:'有效'};
@@ -1092,9 +1092,10 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    update();
  }
  assert.equal(JSON.stringify(state.校园.有效公告.map(post=>post.标识)),JSON.stringify(['summer-1','arts','midterm']));
- assert.equal(state.校园.动态流.length,6);
- assert.equal(state.校园.动态流[0].标识,'post-18');
+ assert.equal(state.校园.动态流.length,10);
+ assert.equal(state.校园.动态流[0].标识,'post-14');
  assert.equal(state.校园.动态流[0].确认开始,undefined);
+ assert.equal(schemaBox.schema.parse({校园:{动态流:[{标识:'old-yb',日期:'2024-09-01',渠道:'余波',标题:'旧余波',摘要:'兼容迁移'},{标识:'old-lx',日期:'2024-09-01',渠道:'来信',标题:'旧来信',摘要:'兼容迁移'}]}}).校园.动态流.map(p=>p.渠道).join(','),'八卦,班群');
  assert.equal(state.校园.日程.national.开始,'2022-01-01');
  state.校园.有效公告.push({...schoolNotice('sports','2021-07-10'),渠道:'班群',来源:'同学闲聊'});
  update();
@@ -1200,9 +1201,10 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  const feed=campus.querySelector('[data-campus-list]');
  const announcements=campus.querySelector('[data-campus-announcements]');
  assert.equal(campus.open,false);
- assert.equal(feed.querySelectorAll('li').length,6);
+ assert.equal(feed.querySelectorAll('li').length,10);
  assert.match(feed.querySelector('li').textContent,/有人说比赛改期/);
- assert.doesNotMatch(campus.textContent,/旧帖0|旧帖1/);
+ assert.doesNotMatch(campus.textContent,/旧帖0(?!\d)|旧帖1(?!\d)|旧帖2(?!\d)/);
+ assert.equal([...campus.querySelectorAll('select option')].some(o=>o.value==='余波'||o.value==='来信'),false);
  assert.equal(announcements.querySelectorAll('li').length,1);
  assert.match(announcements.textContent,/夏季值班/);
 

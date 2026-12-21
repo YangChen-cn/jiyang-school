@@ -18,7 +18,7 @@ const CampusInteractions = z.object({
 const CampusPost = z.object({
   标识: z.string().prefault(''),
   日期: z.string().prefault(''),
-  渠道: z.enum(['公告', '班群', '来信', '趣事', '八卦', '余波', '朋友圈', '修士风闻', '学术新闻']).prefault('公告'),
+  渠道: z.preprocess(v => v === '余波' ? '八卦' : v === '来信' ? '班群' : v, z.enum(['公告', '班群', '趣事', '八卦', '朋友圈', '修士风闻', '学术新闻'])).prefault('公告'),
   来源: z.string().prefault(''),
   标题: z.string().prefault(''),
   摘要: z.string().prefault(''),
@@ -128,7 +128,7 @@ export const Schema = z.object({
 
   校园: z.object({
     有效公告: z.array(CampusPost).transform(posts => posts.slice(-3)).prefault([]),
-    动态流: z.array(CampusPost).transform(posts => posts.slice(-6)).prefault([]),
+    动态流: z.array(CampusPost).transform(posts => posts.slice(-10)).prefault([]),
     日程: z.record(z.string(), z.object({
       状态: z.enum(['已确认', '已结束', '已撤销']),
       开始: z.string().optional(),

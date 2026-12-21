@@ -22,7 +22,7 @@ const CampusInteractions = z.object({
 const CampusPost = z.object({
   标识: z.string().prefault(''),
   日期: z.string().prefault(''),
-  渠道: z.enum(['公告', '班群', '来信', '趣事', '八卦', '余波', '朋友圈', '修士风闻', '学术新闻']).prefault('公告'),
+  渠道: z.preprocess(v => v === '余波' ? '八卦' : v === '来信' ? '班群' : v, z.enum(['公告', '班群', '趣事', '八卦', '朋友圈', '修士风闻', '学术新闻'])).prefault('公告'),
   来源: z.string().prefault(''),
   标题: z.string().prefault(''),
   摘要: z.string().prefault(''),
@@ -132,7 +132,7 @@ export const Schema = z.object({
 
   校园: z.object({
     有效公告: z.array(CampusPost).transform(posts => posts.slice(-3)).prefault([]),
-    动态流: z.array(CampusPost).transform(posts => posts.slice(-6)).prefault([]),
+    动态流: z.array(CampusPost).transform(posts => posts.slice(-10)).prefault([]),
     日程: z.record(z.string(), z.object({
       状态: z.enum(['已确认', '已结束', '已撤销']),
       开始: z.string().optional(),
@@ -1185,8 +1185,10 @@ function normalizeCampus(value, today, activityIds) {
       if (seenDynamics.has(post.标识) || seenPosts.has(post.标识)) return false;
       seenDynamics.add(post.标识);
       return true;
-    }).slice(0, 6).reverse().map(post => {
+    }).slice(0, 10).reverse().map(post => {
       const {活动标识, 确认开始, 确认结束, ...dynamic} = post;
+      if (dynamic.渠道 === '余波') dynamic.渠道 = '八卦';
+      else if (dynamic.渠道 === '来信') dynamic.渠道 = '班群';
       return dynamic;
     });
   return {有效公告: announcements, 动态流: feed, 日程: schedule};
