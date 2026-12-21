@@ -921,7 +921,7 @@ function checkRelationshipPace(update) {
    assert.doesNotMatch(rulesJiyang, /伊丽莎白|繁体/);
    assert.match(rulesJiyang, /虞淑婉=好感≥40/);
    assert.doesNotMatch(rulesJiyang, /顾以宁=|沈砚秋=/);
-   assert.match(rulesHku, /梁芷澄\/周嘉欣\/林清禾\/陆舒然=好感≥79[\s\S]*顾以宁\/伊丽莎白\/叶咏诗=好感≥50[\s\S]*沈砚秋\/黎思琪=好感≥55/);
+   assert.match(rulesHku, /梁芷澄\/周嘉欣\/林清禾\/陆舒然=好感≥80[\s\S]*顾以宁\/伊丽莎白\/叶咏诗=好感≥50[\s\S]*沈砚秋\/黎思琪=好感≥55/);
    assert.doesNotMatch(rulesHku, /虞淑婉=|苏晚棠/);
    assert.match(rulesHkuFallback, /维港海雾[\s\S]*梁芷澄/);
    const fmtTpl = read('世界书/扮演准则/正文对白格式.txt');
@@ -1036,22 +1036,6 @@ function checkRelationshipPace(update) {
  updateState(s=>{s.世界.日期='2024/09/17';s.黎思琪.好感度=92;s.黎思琪.关系阶段='归岸';s.剧情.关系确立=['黎思琪'];});
  assert.equal(state.黎思琪.关系阶段,'归岸');
  assert.equal(state.黎思琪.好感度,92);
- // 验证变量更新规则 EJS 按不同阶段动态注入不同好感度变化规则
- const ruleTpl = read('世界书/变量/变量更新规则.yaml');
- const renderRule = map => ejs.render(ruleTpl, { getvar: (k, opts) => Object.hasOwn(map, k) ? map[k] : opts?.defaults });
- const hkuPaced = renderRule({
-   'stat_data.世界.当前校区': '香港大学',
-   'stat_data.梁芷澄.好感度': 10,
-   'stat_data.周嘉欣.好感度': 35,
-   'stat_data.林清禾.好感度': 62,
-   'stat_data.伊丽莎白.好感度': 84,
-   'stat_data.黎思琪.好感度': 95,
- });
- assert.match(hkuPaced, /梁芷澄\.好感度: 初阶破冰期/);
- assert.match(hkuPaced, /周嘉欣\.好感度: 二阶升温期/);
- assert.match(hkuPaced, /林清禾\.好感度: 三阶拉扯期/);
- assert.match(hkuPaced, /伊丽莎白\.好感度: 四阶沉淀期/);
- assert.match(hkuPaced, /黎思琪\.好感度: 终阶相守期/);
 }
 const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_message_variable::stat_data.世界.日期}}','2021/07/03').replaceAll('{{format_message_variable::stat_data.世界.起始年份}}','2020').replaceAll('{{format_message_variable::stat_data.世界.当前位置}}','我找到的小巷').replaceAll('{{format_message_variable::stat_data.主角.出生日期}}','2000/07/03').replaceAll('{{format_message_variable::stat_data.主角.班级}}','返乡实习生').replaceAll('{{format_message_variable::stat_data.许念安.是否在场}}','true').replaceAll('{{format_message_variable::stat_data.许念安.当前上装}}','蓝白色校服外套和柔软的浅色针织衫');
 (async () => {

@@ -93,17 +93,13 @@ function limitRelationshipGains(state, before, settings) {
     const oldScore = normalizeRelationshipScore(before[person]?.[metric]) ?? 0;
     if (score > oldScore) {
       const requestedGain = score - oldScore;
-      const remaining = Math.max(0, dailyLimit - already);
-      const breakthroughAllowance = confirmed.has(person) && oldScore >= 80 && score >= 90
-        ? Math.max(0, 90 - oldScore)
-        : 0;
-      const gain = capped ? Math.min(requestedGain, Math.max(remaining, breakthroughAllowance)) : requestedGain;
+      const gain = capped ? Math.min(requestedGain, Math.max(0, dailyLimit - already)) : requestedGain;
       character[metric] = oldScore + gain;
       if (gain) usage[person] = Math.min(100, already + gain);
     }
   }
 
-  // 代码级阶段控制（方案 B）：严禁跳阶；前四阶（0~89）自然推进；仅终阶（90）须完成角色专属交付事件并写入 剧情.关系确立；未晋级时硬封顶于下一门槛减1。
+  // 代码级阶段控制：严禁跳阶；仅终阶（90）须写入 剧情.关系确立；未晋级时硬封顶于下一门槛减1。
   if (before) {
     for (const [person, rule] of Object.entries(relationshipStageRules)) {
       const character = state[person];
@@ -139,7 +135,7 @@ function limitRelationshipGains(state, before, settings) {
       character.关系阶段 = rule.stages[finalIdx];
     }
 
-    // 许念安双轴分支锁：依恋/紧绷封顶于 89；进入终阶共生/松绑须完成对应突破事件并写入 剧情.关系确立。
+    // 许念安双轴分支锁：依恋/紧绷封顶于 89；进入终阶共生/松绑须写入 剧情.关系确立。
     const nian = state['许念安'];
     if (nian && typeof nian === 'object') {
       const oldStage = normalizeStageLabel(before['许念安']?.关系阶段) || '表面';
