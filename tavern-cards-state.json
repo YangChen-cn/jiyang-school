@@ -20,7 +20,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 20
+          "order": 100
         }
       },
       "[DLC]灵气复苏总纲与异象日程": {
@@ -41,7 +41,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 22
+          "order": 200
         }
       },
       "[DLC]境界描述": {
@@ -103,7 +103,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 23
+          "order": 201
         },
         "recursion": {
           "prevent_incoming": true,
@@ -148,7 +148,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 24
+          "order": 202
         },
         "recursion": {
           "prevent_incoming": true,
@@ -167,7 +167,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 25
+          "order": 203
         },
         "recursion": {
           "prevent_incoming": true,
@@ -206,7 +206,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 26
+          "order": 210
         },
         "recursion": {
           "prevent_incoming": true,
@@ -245,7 +245,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 26
+          "order": 211
         },
         "recursion": {
           "prevent_incoming": true,
@@ -284,7 +284,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 26
+          "order": 212
         },
         "recursion": {
           "prevent_incoming": true,
@@ -319,7 +319,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 26
+          "order": 213
         },
         "recursion": {
           "prevent_incoming": true,
@@ -354,7 +354,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 27
+          "order": 220
         },
         "recursion": {
           "prevent_incoming": true,
@@ -385,7 +385,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 27
+          "order": 221
         },
         "recursion": {
           "prevent_incoming": true,
@@ -416,7 +416,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 27
+          "order": 222
         },
         "recursion": {
           "prevent_incoming": true,
@@ -449,7 +449,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 27
+          "order": 223
         },
         "recursion": {
           "prevent_incoming": true,
@@ -482,7 +482,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 27
+          "order": 224
         },
         "recursion": {
           "prevent_incoming": true,
@@ -517,7 +517,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 27
+          "order": 225
         },
         "recursion": {
           "prevent_incoming": true,
@@ -548,7 +548,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 27
+          "order": 226
         },
         "recursion": {
           "prevent_incoming": true,
@@ -579,7 +579,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 27
+          "order": 227
         },
         "recursion": {
           "prevent_incoming": true,
@@ -612,7 +612,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 27
+          "order": 228
         },
         "recursion": {
           "prevent_incoming": true,
@@ -645,7 +645,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 27
+          "order": 229
         },
         "recursion": {
           "prevent_incoming": true,
@@ -676,7 +676,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 27
+          "order": 230
         },
         "recursion": {
           "prevent_incoming": true,
@@ -701,7 +701,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 20
+          "order": 110
         }
       },
       "[港大]校内与港漂规则": {
@@ -722,7 +722,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 21
+          "order": 111
         }
       },
       "[港大]科研_学术生活": {
@@ -736,7 +736,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 25
+          "order": 180
         }
       },
       "[港大]科研_入组与暑研": {
@@ -772,7 +772,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 26
+          "order": 181
         }
       },
       "[港大]科研_选题与开题": {
@@ -804,7 +804,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 27
+          "order": 182
         }
       },
       "[港大]科研_田野与档案": {
@@ -838,7 +838,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 28
+          "order": 183
         }
       },
       "[港大]科研_复现与证据": {
@@ -874,7 +874,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 29
+          "order": 184
         }
       },
       "[港大]科研_组会与署名": {
@@ -912,7 +912,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 30
+          "order": 185
         }
       },
       "[港大]科研_成稿与投稿": {
@@ -948,7 +948,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 31
+          "order": 186
         }
       },
       "[港大]科研_外审与返修": {
@@ -990,7 +990,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 32
+          "order": 187
         }
       },
       "[港大]科研_校样与学术交流": {
@@ -1028,7 +1028,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 33
+          "order": 188
         }
       },
       "[港大]科研_学术境界与破境": {
@@ -1076,7 +1076,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 34
+          "order": 189
         }
       }
     },
@@ -1092,7 +1092,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 30
+          "order": 120
         }
       },
       "修罗场冲突": {
@@ -1106,7 +1106,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 31
+          "order": 121
         }
       },
       "正文对白格式": {
@@ -1120,7 +1120,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 32
+          "order": 122
         }
       }
     },
@@ -1151,7 +1151,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 40
+          "order": 101
         }
       },
       "[暨阳]周边街区": {
@@ -1189,7 +1189,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 50
+          "order": 102
         }
       },
       "[暨阳]地点_高二重点班教室": {
@@ -1223,7 +1223,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 130
         },
         "part": "scene",
         "recursion": {
@@ -1255,7 +1255,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 131
         },
         "part": "scene",
         "recursion": {
@@ -1285,7 +1285,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 132
         },
         "part": "scene",
         "recursion": {
@@ -1317,7 +1317,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 133
         },
         "part": "scene",
         "recursion": {
@@ -1347,7 +1347,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 134
         },
         "part": "scene",
         "recursion": {
@@ -1377,7 +1377,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 135
         },
         "part": "scene",
         "recursion": {
@@ -1407,7 +1407,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 136
         },
         "part": "scene",
         "recursion": {
@@ -1439,7 +1439,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 137
         },
         "part": "scene",
         "recursion": {
@@ -1475,7 +1475,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 138
         },
         "part": "scene",
         "recursion": {
@@ -1509,7 +1509,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 139
         },
         "part": "scene",
         "recursion": {
@@ -1541,7 +1541,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 140
         },
         "part": "scene",
         "recursion": {
@@ -1573,7 +1573,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 141
         },
         "part": "scene",
         "recursion": {
@@ -1603,7 +1603,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 142
         },
         "part": "scene",
         "recursion": {
@@ -1633,7 +1633,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 143
         },
         "part": "scene",
         "recursion": {
@@ -1665,7 +1665,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 144
         },
         "part": "scene",
         "recursion": {
@@ -1701,7 +1701,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 145
         },
         "part": "scene",
         "recursion": {
@@ -1735,7 +1735,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 146
         },
         "part": "scene",
         "recursion": {
@@ -1765,7 +1765,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 147
         },
         "part": "scene",
         "recursion": {
@@ -1795,7 +1795,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 148
         },
         "part": "scene",
         "recursion": {
@@ -1829,7 +1829,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 149
         },
         "part": "scene",
         "recursion": {
@@ -1865,7 +1865,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 150
         },
         "part": "scene",
         "recursion": {
@@ -1895,7 +1895,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 151
         },
         "part": "scene",
         "recursion": {
@@ -1921,7 +1921,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 152
         },
         "part": "scene",
         "recursion": {
@@ -1947,7 +1947,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 153
         },
         "part": "scene",
         "recursion": {
@@ -1973,7 +1973,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 51
+          "order": 154
         },
         "part": "scene",
         "recursion": {
@@ -2001,7 +2001,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 30
+          "order": 112
         }
       },
       "[港大]港岛生活圈索引": {
@@ -2023,7 +2023,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 31
+          "order": 113
         }
       },
       "[港大]地点_本部大楼与陆佑堂": {
@@ -2052,7 +2052,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 40
+          "order": 160
         }
       },
       "[港大]地点_百周年校园与智华馆": {
@@ -2085,7 +2085,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 41
+          "order": 161
         }
       },
       "[港大]地点_钮鲁诗楼建筑Studio": {
@@ -2112,7 +2112,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 42
+          "order": 162
         }
       },
       "[港大]地点_薄扶林老牌舍堂Hall": {
@@ -2141,7 +2141,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 43
+          "order": 163
         }
       },
       "[港大]地点_西环石塘咀与茶餐厅": {
@@ -2174,7 +2174,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 44
+          "order": 164
         }
       },
       "[港大]地点_坚尼地城海旁与唐楼": {
@@ -2205,7 +2205,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 45
+          "order": 165
         }
       },
       "[港大]地点_中环与兰桂坊": {
@@ -2236,7 +2236,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 46
+          "order": 166
         }
       },
       "[港大]地点_铜锣湾与维港夜景": {
@@ -2269,7 +2269,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 47
+          "order": 167
         }
       }
     },
@@ -2300,7 +2300,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 60
+          "order": 300
         }
       },
       "[暨阳]苏晚棠_基础信息": {
@@ -2334,7 +2334,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 61
+          "order": 301
         },
         "recursion": {
           "prevent_incoming": true,
@@ -2375,7 +2375,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 62
+          "order": 302
         },
         "recursion": {
           "prevent_incoming": true,
@@ -2414,7 +2414,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 63
+          "order": 303
         },
         "recursion": {
           "prevent_incoming": true,
@@ -2453,7 +2453,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 64
+          "order": 304
         },
         "recursion": {
           "prevent_incoming": true,
@@ -2492,7 +2492,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 65
+          "order": 305
         },
         "recursion": {
           "prevent_incoming": true,
@@ -2531,7 +2531,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 66
+          "order": 306
         },
         "recursion": {
           "prevent_incoming": true,
@@ -2570,7 +2570,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 67
+          "order": 307
         },
         "recursion": {
           "prevent_incoming": true,
@@ -2613,7 +2613,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 70
+          "order": 309
         },
         "recursion": {
           "prevent_incoming": true,
@@ -2654,7 +2654,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 71
+          "order": 310
         },
         "recursion": {
           "prevent_incoming": true,
@@ -2693,7 +2693,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 72
+          "order": 311
         },
         "recursion": {
           "prevent_incoming": true,
@@ -2732,7 +2732,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 73
+          "order": 312
         },
         "recursion": {
           "prevent_incoming": true,
@@ -2771,7 +2771,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 74
+          "order": 313
         },
         "recursion": {
           "prevent_incoming": true,
@@ -2812,7 +2812,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 75
+          "order": 314
         },
         "recursion": {
           "prevent_incoming": true,
@@ -2844,7 +2844,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 106
+          "order": 455
         },
         "recursion": {
           "prevent_incoming": true,
@@ -2877,7 +2877,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 76
+          "order": 315
         },
         "part": "other",
         "scope": "specific",
@@ -2924,7 +2924,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 77
+          "order": 316
         },
         "recursion": {
           "prevent_incoming": true,
@@ -2969,7 +2969,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 78
+          "order": 317
         },
         "recursion": {
           "prevent_incoming": true,
@@ -2995,7 +2995,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 79
+          "order": 400
         }
       },
       "云清晏_性格调色盘": {
@@ -3015,7 +3015,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 80
+          "order": 401
         }
       },
       "谢昭宁_基础信息": {
@@ -3063,7 +3063,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 81
+          "order": 402
         }
       },
       "谢昭宁_性格调色盘": {
@@ -3083,7 +3083,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 82
+          "order": 403
         }
       },
       "[港大]角色速览": {
@@ -3105,7 +3105,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 10
+          "order": 350
         }
       },
       "[港大]梁芷澄_基础信息": {
@@ -3148,7 +3148,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 20
+          "order": 351
         },
         "recursion": {
           "prevent_incoming": true,
@@ -3188,7 +3188,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 21
+          "order": 352
         },
         "recursion": {
           "prevent_incoming": true,
@@ -3234,7 +3234,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 23
+          "order": 353
         },
         "recursion": {
           "prevent_incoming": true,
@@ -3272,7 +3272,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 24
+          "order": 354
         },
         "recursion": {
           "prevent_incoming": true,
@@ -3318,7 +3318,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 26
+          "order": 355
         },
         "recursion": {
           "prevent_incoming": true,
@@ -3356,7 +3356,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 27
+          "order": 356
         },
         "recursion": {
           "prevent_incoming": true,
@@ -3404,7 +3404,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 29
+          "order": 357
         },
         "recursion": {
           "prevent_incoming": true,
@@ -3442,7 +3442,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 30
+          "order": 358
         },
         "recursion": {
           "prevent_incoming": true,
@@ -3490,7 +3490,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 32
+          "order": 359
         },
         "recursion": {
           "prevent_incoming": true,
@@ -3530,7 +3530,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 33
+          "order": 360
         },
         "recursion": {
           "prevent_incoming": true,
@@ -3582,7 +3582,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 35
+          "order": 361
         },
         "recursion": {
           "prevent_incoming": true,
@@ -3624,7 +3624,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 36
+          "order": 362
         },
         "recursion": {
           "prevent_incoming": true,
@@ -3674,7 +3674,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 38
+          "order": 363
         },
         "recursion": {
           "prevent_incoming": true,
@@ -3714,7 +3714,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 39
+          "order": 364
         },
         "recursion": {
           "prevent_incoming": true,
@@ -3768,7 +3768,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 41
+          "order": 365
         },
         "recursion": {
           "prevent_incoming": true,
@@ -3808,7 +3808,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 42
+          "order": 366
         },
         "recursion": {
           "prevent_incoming": true,
@@ -3849,7 +3849,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 42
+          "order": 367
         },
         "recursion": {
           "prevent_incoming": true,
@@ -3882,7 +3882,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 43
+          "order": 368
         },
         "recursion": {
           "prevent_incoming": true,
@@ -3915,7 +3915,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 90
+          "order": 330
         },
         "recursion": {
           "prevent_incoming": true,
@@ -3946,7 +3946,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 68
+          "order": 308
         },
         "recursion": {
           "prevent_incoming": true,
@@ -3983,7 +3983,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 91
+          "order": 331
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4022,7 +4022,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 80
+          "order": 380
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4057,7 +4057,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 81
+          "order": 381
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4102,7 +4102,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 84
+          "order": 384
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4147,7 +4147,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 82
+          "order": 382
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4188,7 +4188,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 83
+          "order": 383
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4224,7 +4224,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 100
+          "order": 450
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4256,7 +4256,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 101
+          "order": 451
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4288,7 +4288,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 102
+          "order": 452
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4320,7 +4320,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 104
+          "order": 453
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4352,7 +4352,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 105
+          "order": 454
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4386,7 +4386,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 107
+          "order": 456
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4416,7 +4416,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 108
+          "order": 470
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4448,7 +4448,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 109
+          "order": 471
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4479,7 +4479,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 60
+          "order": 460
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4510,7 +4510,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 61
+          "order": 461
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4541,7 +4541,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 62
+          "order": 462
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4572,7 +4572,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 63
+          "order": 463
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4603,7 +4603,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 64
+          "order": 464
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4638,7 +4638,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 65
+          "order": 465
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4671,7 +4671,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 66
+          "order": 466
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4704,7 +4704,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 67
+          "order": 467
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4737,7 +4737,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 118
+          "order": 468
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4764,7 +4764,7 @@
         "position": {
           "type": "before_character_definition",
           "depth": 9999,
-          "order": 111
+          "order": 290
         }
       },
       "校园活动节点": {
@@ -4788,7 +4788,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 112
+          "order": 500
         }
       },
       "[暨阳]国庆假期": {
@@ -4814,7 +4814,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 113
+          "order": 501
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4847,7 +4847,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 114
+          "order": 502
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4878,7 +4878,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 115
+          "order": 503
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4913,7 +4913,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 116
+          "order": 504
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4946,7 +4946,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 117
+          "order": 505
         },
         "recursion": {
           "prevent_incoming": true,
@@ -4978,7 +4978,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 118
+          "order": 506
         },
         "recursion": {
           "prevent_incoming": true,
@@ -5007,7 +5007,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 119
+          "order": 507
         },
         "part": "event",
         "recursion": {
@@ -5039,7 +5039,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 120
+          "order": 508
         },
         "part": "event",
         "recursion": {
@@ -5083,7 +5083,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 57
+          "order": 104
         },
         "recursion": {
           "prevent_incoming": true,
@@ -5126,7 +5126,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 58
+          "order": 105
         },
         "recursion": {
           "prevent_incoming": true,
@@ -5167,7 +5167,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 59
+          "order": 106
         },
         "recursion": {
           "prevent_incoming": true,
@@ -5203,7 +5203,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 121
+          "order": 509
         },
         "part": "event",
         "recursion": {
@@ -5243,7 +5243,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 122
+          "order": 510
         },
         "part": "event",
         "recursion": {
@@ -5278,7 +5278,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 123
+          "order": 511
         },
         "part": "event",
         "recursion": {
@@ -5317,7 +5317,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 124
+          "order": 512
         },
         "part": "event",
         "recursion": {
@@ -5367,7 +5367,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 125
+          "order": 520
         },
         "part": "event",
         "recursion": {
@@ -5401,7 +5401,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 130
+          "order": 531
         }
       },
       "[港大]HighTable高桌晚宴": {
@@ -5427,7 +5427,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 131
+          "order": 532
         }
       },
       "[港大]GroupProject与DDL周": {
@@ -5457,7 +5457,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 132
+          "order": 533
         }
       },
       "[港大]Hall续宿与Superpass": {
@@ -5485,7 +5485,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 133
+          "order": 534
         }
       },
       "[港大]维港跨年与暑期留港": {
@@ -5515,7 +5515,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 134
+          "order": 535
         }
       },
       "[港大]八号风球困局": {
@@ -5545,7 +5545,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 135
+          "order": 536
         },
         "recursion": {
           "prevent_incoming": true,
@@ -5578,7 +5578,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 136
+          "order": 537
         },
         "recursion": {
           "prevent_incoming": true,
@@ -5617,7 +5617,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 137
+          "order": 538
         },
         "recursion": {
           "prevent_incoming": true,
@@ -5654,7 +5654,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 138
+          "order": 539
         },
         "recursion": {
           "prevent_incoming": true,
@@ -5693,7 +5693,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 139
+          "order": 540
         },
         "recursion": {
           "prevent_incoming": true,
@@ -5734,7 +5734,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 140
+          "order": 541
         },
         "recursion": {
           "prevent_incoming": true,
@@ -5775,7 +5775,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 141
+          "order": 542
         },
         "recursion": {
           "prevent_incoming": true,
@@ -5818,7 +5818,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 142
+          "order": 543
         },
         "recursion": {
           "prevent_incoming": true,
@@ -5861,7 +5861,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 143
+          "order": 544
         },
         "recursion": {
           "prevent_incoming": true,
@@ -5904,7 +5904,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 144
+          "order": 545
         },
         "recursion": {
           "prevent_incoming": true,
@@ -5947,7 +5947,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 145
+          "order": 546
         },
         "recursion": {
           "prevent_incoming": true,
@@ -5990,7 +5990,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 146
+          "order": 547
         },
         "recursion": {
           "prevent_incoming": true,
@@ -6031,7 +6031,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 147
+          "order": 548
         },
         "recursion": {
           "prevent_incoming": true,
@@ -6072,7 +6072,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 148
+          "order": 549
         },
         "recursion": {
           "prevent_incoming": true,
@@ -6117,7 +6117,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 149
+          "order": 550
         },
         "recursion": {
           "prevent_incoming": true,
@@ -6157,7 +6157,7 @@
         },
         "position": {
           "type": "after_character_definition",
-          "order": 128
+          "order": 530
         },
         "recursion": {
           "prevent_incoming": true,
@@ -6182,7 +6182,7 @@
           "type": "at_depth",
           "role": "system",
           "depth": 0,
-          "order": 120
+          "order": 900
         }
       },
       "变量列表": {
@@ -6199,7 +6199,7 @@
           "type": "at_depth",
           "role": "system",
           "depth": 0,
-          "order": 130
+          "order": 910
         }
       },
       "[mvu_update]变量更新规则": {
@@ -6216,7 +6216,7 @@
           "type": "at_depth",
           "role": "system",
           "depth": 0,
-          "order": 140
+          "order": 920
         }
       },
       "[InitVar]请勿打开": {
@@ -6230,7 +6230,7 @@
           "type": "at_depth",
           "role": "system",
           "depth": 0,
-          "order": 150
+          "order": 930
         }
       }
     },
@@ -6260,7 +6260,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 55
+          "order": 103
         },
         "part": "history"
       },
@@ -6276,7 +6276,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 56
+          "order": 123
         }
       },
       "[港大]校历": {
@@ -6297,7 +6297,7 @@
         },
         "position": {
           "type": "before_character_definition",
-          "order": 35
+          "order": 114
         }
       }
     }
