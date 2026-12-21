@@ -22,8 +22,8 @@ const relationshipMetrics = [
 ];
 
 const relationshipStageRules = {
-  '苏晚棠': { stages: ['初识', '熟悉', '暧昧', '恋人初期', '亲密恋人'], mins: [0, 20, 50, 80, 90] },
-  '温书语': { stages: ['初识', '熟悉', '暧昧', '恋人初期', '亲密恋人'], mins: [0, 20, 50, 80, 90] },
+  '苏晚棠': { stages: ['初识', '熟悉', '暧昧', '偏爱', '交付'], mins: [0, 20, 50, 80, 90], aliases: { '恋人初期': '偏爱', '亲密恋人': '交付' } },
+  '温书语': { stages: ['初识', '熟悉', '暧昧', '敞怀', '归心'], mins: [0, 20, 50, 80, 90], aliases: { '恋人初期': '敞怀', '亲密恋人': '归心' } },
   '沈若微': { stages: ['戒备', '松动', '信任', '依赖', '归属'], mins: [0, 20, 50, 80, 90], trust: [0, 30, 50, 70, 85] },
   '陈芷汀': { stages: ['交易', '松动', '失衡', '卸妆', '交付'], mins: [0, 40, 60, 80, 90] },
   '慕佳芊': { stages: ['初识', '熟悉', '越界', '决定', '交付'], mins: [0, 20, 50, 80, 90] },
@@ -31,14 +31,14 @@ const relationshipStageRules = {
   '云清晏': { stages: ['观澜', '问道', '动念', '同参', '道侣'], mins: [0, 20, 50, 80, 90] },
   '谢昭宁': { stages: ['观风', '试锋', '折腰', '同袍', '执剑'], mins: [0, 20, 50, 80, 90] },
   '梁芷澄': { stages: ['初识', '留意', '试探', '动容', '交付'], mins: [0, 20, 50, 80, 90] },
-  '周嘉欣': { stages: ['初识', '熟稔', '暧昧', '恋人初期', '亲密恋人'], mins: [0, 20, 50, 80, 90] },
-  '林清禾': { stages: ['初识', '熟稔', '互相依赖', '恋人初期', '亲密恋人'], mins: [0, 20, 50, 80, 90] },
-  '顾以宁': { stages: ['初识', '投契', '暧昧推拉', '热恋', '交付'], mins: [0, 20, 50, 80, 90] },
+  '周嘉欣': { stages: ['初识', '熟稔', '暧昧', '炽热', '并肩'], mins: [0, 20, 50, 80, 90], aliases: { '恋人初期': '炽热', '亲密恋人': '并肩', '生死拍档': '并肩' } },
+  '林清禾': { stages: ['初识', '熟稔', '互相依赖', '倾心', '相依'], mins: [0, 20, 50, 80, 90], aliases: { '恋人初期': '倾心', '亲密恋人': '相依' } },
+  '顾以宁': { stages: ['初识', '投契', '暧昧推拉', '沉溺', '交付'], mins: [0, 20, 50, 80, 90], aliases: { '热恋': '沉溺' } },
   '沈砚秋': { stages: ['师生', '留意', '动摇', '越界', '托付'], mins: [0, 25, 55, 80, 90] },
-  '伊丽莎白': { stages: ['初识', '熟稔', '暧昧', '热恋', '交付'], mins: [0, 20, 50, 80, 90] },
+  '伊丽莎白': { stages: ['初识', '熟稔', '暧昧', '炽烈', '交付'], mins: [0, 20, 50, 80, 90], aliases: { '热恋': '炽烈' } },
   '叶咏诗': { stages: ['初识', '改观', '失衡', '驯服', '臣服'], mins: [0, 20, 50, 80, 90] },
-  '陆舒然': { stages: ['初识', '卸防', '依恋', '恋人初期', '亲密恋人'], mins: [0, 20, 50, 80, 90] },
-  '黎思琪': { stages: ['戒备', '松动', '动心', '恋人初期', '归岸'], mins: [0, 25, 55, 80, 90] },
+  '陆舒然': { stages: ['初识', '卸防', '依恋', '眷恋', '归宿'], mins: [0, 20, 50, 80, 90], aliases: { '恋人初期': '眷恋', '亲密恋人': '归宿' } },
+  '黎思琪': { stages: ['戒备', '松动', '动心', '重生', '归岸'], mins: [0, 25, 55, 80, 90], aliases: { '恋人初期': '重生' } },
 };
 
 const defaultDailyAffectionLimit = 15;
@@ -50,6 +50,13 @@ function normalizeRelationshipScore(value) {
 
 function normalizeStageLabel(value) {
   return String(value ?? '').replace(/\(.*?\)|（.*?）/g, '').trim();
+}
+
+function resolveStageLabel(rule, value) {
+  const clean = normalizeStageLabel(value);
+  return rule.aliases && Object.prototype.hasOwnProperty.call(rule.aliases, clean)
+    ? rule.aliases[clean]
+    : clean;
 }
 
 function limitRelationshipGains(state, before, settings) {
@@ -86,19 +93,23 @@ function limitRelationshipGains(state, before, settings) {
     const oldScore = normalizeRelationshipScore(before[person]?.[metric]) ?? 0;
     if (score > oldScore) {
       const requestedGain = score - oldScore;
-      const gain = capped ? Math.min(requestedGain, Math.max(0, dailyLimit - already)) : requestedGain;
+      const remaining = Math.max(0, dailyLimit - already);
+      const breakthroughAllowance = confirmed.has(person) && oldScore >= 80 && score >= 90
+        ? Math.max(0, 90 - oldScore)
+        : 0;
+      const gain = capped ? Math.min(requestedGain, Math.max(remaining, breakthroughAllowance)) : requestedGain;
       character[metric] = oldScore + gain;
       if (gain) usage[person] = Math.min(100, already + gain);
     }
   }
 
-  // 代码级阶段硬锁：严禁跳阶；进入第4阶（确立恋爱/私密契约）与终阶（交付/归岸）须写入 剧情.关系确立；未突破阶段硬封顶于下一门槛减1。
+  // 代码级阶段控制（方案 B）：严禁跳阶；前四阶（0~89）自然推进；仅终阶（90）须完成角色专属交付事件并写入 剧情.关系确立；未晋级时硬封顶于下一门槛减1。
   if (before) {
     for (const [person, rule] of Object.entries(relationshipStageRules)) {
       const character = state[person];
       if (!character || typeof character !== 'object') continue;
-      const oldRaw = normalizeStageLabel(before[person]?.关系阶段);
-      const reqRaw = normalizeStageLabel(character.关系阶段);
+      const oldRaw = resolveStageLabel(rule, before[person]?.关系阶段);
+      const reqRaw = resolveStageLabel(rule, character.关系阶段);
       const oldIdx = rule.stages.includes(oldRaw) ? rule.stages.indexOf(oldRaw) : 0;
       const reqIdx = rule.stages.includes(reqRaw) ? rule.stages.indexOf(reqRaw) : oldIdx;
       const trust = rule.trust ? (normalizeRelationshipScore(character.信任度) ?? normalizeRelationshipScore(before[person]?.信任度) ?? 0) : null;
@@ -111,7 +122,7 @@ function limitRelationshipGains(state, before, settings) {
         const nextIdx = oldIdx + 1;
         const meetsScore = score >= rule.mins[nextIdx];
         const meetsTrust = !rule.trust || trust >= rule.trust[nextIdx];
-        const needsConfirm = nextIdx >= 3;
+        const needsConfirm = nextIdx === rule.stages.length - 1;
         const isConfirmed = !needsConfirm || confirmed.has(person);
         if (reqIdx === nextIdx && meetsScore && meetsTrust && isConfirmed) {
           finalIdx = nextIdx;
@@ -128,7 +139,7 @@ function limitRelationshipGains(state, before, settings) {
       character.关系阶段 = rule.stages[finalIdx];
     }
 
-    // 许念安双轴分支锁：未确立关系前封顶于 79；进入共生/松绑须写入 剧情.关系确立。
+    // 许念安双轴分支锁：依恋/紧绷封顶于 89；进入终阶共生/松绑须完成对应突破事件并写入 剧情.关系确立。
     const nian = state['许念安'];
     if (nian && typeof nian === 'object') {
       const oldStage = normalizeStageLabel(before['许念安']?.关系阶段) || '表面';
@@ -154,7 +165,7 @@ function limitRelationshipGains(state, before, settings) {
       }
       if (finalStage === '表面') score = Math.min(score, 19);
       else if (finalStage === '观察') score = Math.min(score, 49);
-      else if (finalStage === '依恋' || finalStage === '紧绷') score = Math.min(score, 79);
+      else if (finalStage === '依恋' || finalStage === '紧绷') score = Math.min(score, 89);
       nian.好感度 = score;
       nian.关系阶段 = finalStage;
     }

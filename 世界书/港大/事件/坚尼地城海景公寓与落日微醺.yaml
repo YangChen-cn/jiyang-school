@@ -2,7 +2,7 @@
 <%_ {
 const _elAff = Number(getvar('stat_data.伊丽莎白.好感度', { defaults: 0 })) || 0;
 const _elStage = String(getvar('stat_data.伊丽莎白.关系阶段', { defaults: '' }) || '');
-const _elOpen = ['暧昧', '热恋', '交付'].includes(_elStage) || _elAff >= 45;
+const _elOpen = ['暧昧', '炽烈', '热恋', '交付'].includes(_elStage) || _elAff >= 45;
 const _elClose = ['熟稔'].includes(_elStage) || (_elAff >= 20 && _elAff < 45);
 _%>
 坚尼地城海景公寓与落日微醺:

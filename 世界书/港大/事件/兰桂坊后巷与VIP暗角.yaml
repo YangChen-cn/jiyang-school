@@ -2,7 +2,7 @@
 <%_ {
 const _vyAff = Number(getvar('stat_data.顾以宁.好感度', { defaults: 0 })) || 0;
 const _vyStage = String(getvar('stat_data.顾以宁.关系阶段', { defaults: '' }) || '');
-const _vyOpen = ['暧昧推拉', '热恋', '交付'].includes(_vyStage) || _vyAff >= 45;
+const _vyOpen = ['暧昧推拉', '沉溺', '热恋', '交付'].includes(_vyStage) || _vyAff >= 45;
 const _lzcAff = Number(getvar('stat_data.梁芷澄.好感度', { defaults: 0 })) || 0;
 const _lzcStage = String(getvar('stat_data.梁芷澄.关系阶段', { defaults: '' }) || '');
 const _lzcFull = ['动容', '交付'].includes(_lzcStage) || _lzcAff >= 80;

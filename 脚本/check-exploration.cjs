@@ -836,9 +836,10 @@ function checkRelationshipPace(update) {
  // Old saves at terminal stage keep existing scores. Only the points that fit before 100 are counted.
  state=start();
  state.苏晚棠.好感度=98;
- state.苏晚棠.关系阶段='亲密恋人';
+ state.苏晚棠.关系阶段='亲密恋人'; // 旧存档别名自动兼容迁移为「交付」
  updateState(s=>{s.苏晚棠.好感度=150; s.沈若微.信任度=-20;});
  assert.equal(state.苏晚棠.好感度,100);
+ assert.equal(state.苏晚棠.关系阶段,'交付');
  assert.equal(state.剧情.当日好感增量.已用.苏晚棠,2);
  assert.equal(state.沈若微.信任度,0);
 
@@ -879,7 +880,7 @@ function checkRelationshipPace(update) {
    const nextStageCaps={苏晚棠:['熟悉',49],温书语:['熟悉',49],陈芷汀:['松动',59],慕佳芊:['熟悉',49],虞淑婉:['留意',54]};
    const [stage,cap]=nextStageCaps[person];
    assert.equal(scoreFor(stage),cap); // 高分也只加载已确认阶段的表现。
-   if(person==='苏晚棠') assert.equal(scoreFor('亲密恋人'),95);
+   if(person==='苏晚棠') { assert.equal(scoreFor('交付'),95); assert.equal(scoreFor('亲密恋人'),95); }
  }
  for(const h of ['苏晚棠','温书语','沈若微','许念安','慕佳芊','陈芷汀','虞淑婉']) {
    const pal=read(`世界书/角色/${h}/性格调色盘.yaml`);
@@ -1006,29 +1007,51 @@ function checkRelationshipPace(update) {
  assert.equal(state.苏晚棠.好感度,49);
  assert.equal(state.苏晚棠.关系阶段,'熟悉');
  for(const other of people.slice(1)) assert.equal(state[other].好感度,0);
- // 硬锁回归：严禁跳阶、未写 剧情.关系确立 拦截热恋/交付/归岸、每日涨幅上限 15（叠加熟稔封顶 49）。
+ // 方案 B 终阶锁回归：严禁跳阶；第4阶（80）自然推进不死锁；仅终阶（90）须写 剧情.关系确立；每日涨幅上限 15；旧阶段别名自动迁移；EJS 分阶段规则按好感动态注入。
  state={世界:{日期:'2024/09/10'},剧情:{},伊丽莎白:{好感度:35,关系阶段:'熟稔'},黎思琪:{好感度:76,关系阶段:'动心'}};
- updateState(s=>{s.伊丽莎白.好感度=85;s.伊丽莎白.关系阶段='热恋';});
- assert.equal(state.伊丽莎白.关系阶段,'熟稔','熟稔禁止跳过暧昧直达热恋');
+ updateState(s=>{s.伊丽莎白.好感度=85;s.伊丽莎白.关系阶段='炽烈';});
+ assert.equal(state.伊丽莎白.关系阶段,'熟稔','熟稔禁止跳过暧昧直达炽烈');
  assert.equal(state.伊丽莎白.好感度,49,'每日涨幅受限于 15，且未晋级暧昧封顶 49');
  updateState(s=>{s.世界.日期='2024/09/11';s.伊丽莎白.好感度=55;s.伊丽莎白.关系阶段='暧昧';});
  assert.equal(state.伊丽莎白.关系阶段,'暧昧');
  assert.equal(state.伊丽莎白.好感度,55);
- updateState(s=>{s.世界.日期='2024/09/12';s.伊丽莎白.好感度=65;});
- updateState(s=>{s.世界.日期='2024/09/13';s.伊丽莎白.好感度=75;});
- updateState(s=>{s.世界.日期='2024/09/14';s.伊丽莎白.好感度=85;s.伊丽莎白.关系阶段='热恋';});
- assert.equal(state.伊丽莎白.关系阶段,'暧昧','未写入 剧情.关系确立 时禁止进入热恋');
- assert.equal(state.伊丽莎白.好感度,79,'未晋级热恋前硬封顶于 79');
- updateState(s=>{s.世界.日期='2024/09/15';s.伊丽莎白.好感度=82;s.伊丽莎白.关系阶段='热恋';s.剧情.关系确立=['伊丽莎白'];});
- assert.equal(state.伊丽莎白.关系阶段,'热恋','明确确认关系后才可进入热恋');
- assert.equal(state.伊丽莎白.好感度,82);
+ updateState(s=>{s.世界.日期='2024/09/12';s.伊丽莎白.好感度=68;});
+ updateState(s=>{s.世界.日期='2024/09/13';s.伊丽莎白.好感度=78;});
+ updateState(s=>{s.世界.日期='2024/09/14';s.伊丽莎白.好感度=85;s.伊丽莎白.关系阶段='炽烈';});
+ assert.equal(state.伊丽莎白.关系阶段,'炽烈','第4阶无需关系确立即可自然推进，不再在 79 死锁');
+ assert.equal(state.伊丽莎白.好感度,85);
+ updateState(s=>{s.世界.日期='2024/09/15';s.伊丽莎白.好感度=92;s.伊丽莎白.关系阶段='交付';});
+ assert.equal(state.伊丽莎白.关系阶段,'炽烈','终阶90未写入 剧情.关系确立 时硬锁于第4阶');
+ assert.equal(state.伊丽莎白.好感度,89,'终阶未突破前硬封顶于 89');
+ updateState(s=>{s.世界.日期='2024/09/16';s.伊丽莎白.好感度=92;s.伊丽莎白.关系阶段='交付';s.剧情.关系确立=['伊丽莎白'];});
+ assert.equal(state.伊丽莎白.关系阶段,'交付','完成专属交付事件并写关系确立后解锁终阶');
+ assert.equal(state.伊丽莎白.好感度,92);
  assert.equal(state.剧情.关系确立,undefined,'结算后瞬时字段须清理');
- updateState(s=>{s.世界.日期='2024/09/15';s.黎思琪.好感度=82;s.黎思琪.关系阶段='恋人初期';});
- assert.equal(state.黎思琪.关系阶段,'动心','黎思琪未确认关系前硬锁动心');
- assert.equal(state.黎思琪.好感度,79);
- updateState(s=>{s.世界.日期='2024/09/16';s.黎思琪.好感度=82;s.黎思琪.关系阶段='恋人初期';s.剧情.关系确立=['黎思琪'];});
- assert.equal(state.黎思琪.关系阶段,'恋人初期');
+ updateState(s=>{s.世界.日期='2024/09/15';s.黎思琪.好感度=82;s.黎思琪.关系阶段='重生';});
+ assert.equal(state.黎思琪.关系阶段,'重生','黎思琪第4阶重生自然推进不卡79');
  assert.equal(state.黎思琪.好感度,82);
+ updateState(s=>{s.世界.日期='2024/09/16';s.黎思琪.好感度=92;s.黎思琪.关系阶段='归岸';});
+ assert.equal(state.黎思琪.关系阶段,'重生','黎思琪终阶归岸未写关系确立前硬锁89');
+ assert.equal(state.黎思琪.好感度,89);
+ updateState(s=>{s.世界.日期='2024/09/17';s.黎思琪.好感度=92;s.黎思琪.关系阶段='归岸';s.剧情.关系确立=['黎思琪'];});
+ assert.equal(state.黎思琪.关系阶段,'归岸');
+ assert.equal(state.黎思琪.好感度,92);
+ // 验证变量更新规则 EJS 按不同阶段动态注入不同好感度变化规则
+ const ruleTpl = read('世界书/变量/变量更新规则.yaml');
+ const renderRule = map => ejs.render(ruleTpl, { getvar: (k, opts) => Object.hasOwn(map, k) ? map[k] : opts?.defaults });
+ const hkuPaced = renderRule({
+   'stat_data.世界.当前校区': '香港大学',
+   'stat_data.梁芷澄.好感度': 10,
+   'stat_data.周嘉欣.好感度': 35,
+   'stat_data.林清禾.好感度': 62,
+   'stat_data.伊丽莎白.好感度': 84,
+   'stat_data.黎思琪.好感度': 95,
+ });
+ assert.match(hkuPaced, /梁芷澄\.好感度: 初阶破冰期/);
+ assert.match(hkuPaced, /周嘉欣\.好感度: 二阶升温期/);
+ assert.match(hkuPaced, /林清禾\.好感度: 三阶拉扯期/);
+ assert.match(hkuPaced, /伊丽莎白\.好感度: 四阶沉淀期/);
+ assert.match(hkuPaced, /黎思琪\.好感度: 终阶相守期/);
 }
 const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_message_variable::stat_data.世界.日期}}','2021/07/03').replaceAll('{{format_message_variable::stat_data.世界.起始年份}}','2020').replaceAll('{{format_message_variable::stat_data.世界.当前位置}}','我找到的小巷').replaceAll('{{format_message_variable::stat_data.主角.出生日期}}','2000/07/03').replaceAll('{{format_message_variable::stat_data.主角.班级}}','返乡实习生').replaceAll('{{format_message_variable::stat_data.许念安.是否在场}}','true').replaceAll('{{format_message_variable::stat_data.许念安.当前上装}}','蓝白色校服外套和柔软的浅色针织衫');
 (async () => {

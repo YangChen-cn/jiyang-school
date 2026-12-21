@@ -1,6 +1,6 @@
 <%_ {
 const relationshipStage = getvar('stat_data.苏晚棠.关系阶段', { defaults: '' });
-const stageCaps = {"熟悉": 49, "暧昧": 79, "恋人初期": 89, "亲密恋人": 100};
+const stageCaps = {"熟悉": 49, "暧昧": 79, "偏爱": 89, "交付": 100, "恋人初期": 89, "亲密恋人": 100};
 const stageCap = Object.hasOwn(stageCaps, relationshipStage) ? stageCaps[relationshipStage] : 19;
 const relationshipScore = Math.min(Number(getvar('stat_data.苏晚棠.好感度', { defaults: 0 })) || 0, stageCap);
 const _p = getvar('stat_data.苏晚棠.是否在场', { defaults: false });
