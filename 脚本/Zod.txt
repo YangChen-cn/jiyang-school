@@ -117,7 +117,6 @@ export const Schema = z.object({
     天气: z.string().prefault(''),
     当前位置: z.string().prefault(''),
     所在区域: z.string().prefault(''),   // 校园 | 周边 | 城区 | 家 | 其他
-    私密程度: z.string().prefault(''),   // 公开 | 半私密 | 独处
   }).prefault({}),
 
   剧情: z.object({

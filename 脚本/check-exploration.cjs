@@ -155,7 +155,7 @@ async function checkOpeningArchives() {
      }
    };
    const initStatTemplate = () => ({
-     世界: { 当前校区:'', 起始年份:'', 日期:'', 星期:'', 时间段:'', 天气:'', 当前位置:'', 所在区域:'', 私密程度:'' },
+     世界: { 当前校区:'', 起始年份:'', 日期:'', 星期:'', 时间段:'', 天气:'', 当前位置:'', 所在区域:'' },
      剧情: { 当前事件:'', 当前nsfw:false, 校园活动:'', 学期:'' },
      校园: { 有效公告:[], 动态流:[], 日程:{} },
      主角: { 姓名:'', 年龄:'', 出生日期:'', 性别:'', 班级:'', 当前位置:'', 外貌:'', 性格:'', 擅长与学业:'', 家庭背景:'', 重要物品:[] }
@@ -918,11 +918,11 @@ function checkRelationshipPace(update) {
    assert.match(rulesHku, /语言契约：各角色的对白、WhatsApp\/IG 私信[\s\S]*改用普通话或中英混搭[\s\S]*伊丽莎白一律用自然英文/);
    assert.doesNotMatch(rulesHku, /勿机械全篇纯粤语/);
    assert.doesNotMatch(rulesJiyang, /伊丽莎白|繁体/);
-   assert.match(rulesJiyang, /虞淑婉=留意及以上\(好感≥40\)/);
+   assert.match(rulesJiyang, /虞淑婉=好感≥40/);
    assert.doesNotMatch(rulesJiyang, /顾以宁=|沈砚秋=/);
-   assert.match(rulesHku, /顾以宁=暧昧推拉及以上\(好感≥50[\s\S]*沈砚秋=动摇及以上\(好感≥55[\s\S]*伊丽莎白=暧昧及以上\(好感≥50[\s\S]*黎思琪=动心及以上\(好感≥55/);
+   assert.match(rulesHku, /梁芷澄\/周嘉欣\/林清禾\/陆舒然=好感≥79[\s\S]*顾以宁\/伊丽莎白\/叶咏诗=好感≥50[\s\S]*沈砚秋\/黎思琪=好感≥55/);
    assert.doesNotMatch(rulesHku, /虞淑婉=|苏晚棠/);
-   assert.match(rulesHkuFallback, /维港海雾[\s\S]*梁芷澄=/);
+   assert.match(rulesHkuFallback, /维港海雾[\s\S]*梁芷澄/);
    const fmtTpl = read('世界书/扮演准则/正文对白格式.txt');
    const fmtHku = ejs.render(fmtTpl, { getvar: k => k === 'stat_data.世界.当前校区' ? '香港大学' : '' });
    const fmtJiyang = ejs.render(fmtTpl, { getvar: k => k === 'stat_data.世界.当前校区' ? '暨阳中学' : '' });
@@ -956,20 +956,20 @@ function checkRelationshipPace(update) {
    }
    assert.match(read('脚本/开局设定按钮绑定脚本.js'), /var CORE_RULE_ENTRIES = \[/);
    assert.match(read('脚本/多功能悬浮球.js'), /const CORE_RULE_ENTRIES = \[/);
-   assert.match(read('世界书/变量/变量更新规则.yaml'),/虞=留意及以上\(好感≥40\)/);
-   assert.match(read('世界书/变量/变量更新规则.yaml'),/顾=暧昧推拉及以上\(好感≥50\)/);
+   assert.match(read('世界书/变量/变量更新规则.yaml'),/虞=好感≥40/);
+   assert.match(read('世界书/变量/变量更新规则.yaml'),/顾\/伊\/叶=好感≥50/);
  }
  const tri=read('世界书/角色/沈若微/三面性.yaml');
  assert.doesNotThrow(()=>ejs.compile(tri));
  assert.equal(ejs.render(tri,{getvar:k=>k.endsWith('是否在场')?false:''}).trim(),'');
  assert.ok(ejs.render(tri,{getvar:k=>k.endsWith('是否在场')?true:'校园'}).trim().includes('第一面'));
  const triRender=vars=>ejs.render(tri,{getvar:(k,opts)=>Object.hasOwn(vars,k)?vars[k]:opts?.defaults}).trim();
- const triMilkTea=triRender({'stat_data.沈若微.是否在场':true,'stat_data.沈若微.触发家庭话题':false,'stat_data.世界.所在区域':'周边','stat_data.世界.当前位置':'遇见奶茶店','stat_data.世界.私密程度':'公开','stat_data.沈若微.关系阶段':'松动'});
+ const triMilkTea=triRender({'stat_data.沈若微.是否在场':true,'stat_data.沈若微.触发家庭话题':false,'stat_data.世界.所在区域':'周边','stat_data.世界.当前位置':'遇见奶茶店','stat_data.沈若微.关系阶段':'松动'});
  assert.match(triMilkTea,/校外日常/);
  assert.doesNotMatch(triMilkTea,/逃生模式|我不回家/);
  assert.match(triRender({'stat_data.沈若微.是否在场':true,'stat_data.沈若微.触发家庭话题':true,'stat_data.世界.所在区域':'周边','stat_data.世界.当前位置':'遇见奶茶店'}),/第二面：涉及家庭——"逃生模式"/);
  assert.match(triRender({'stat_data.沈若微.是否在场':true,'stat_data.沈若微.触发家庭话题':false,'stat_data.世界.所在区域':'城区','stat_data.世界.当前位置':'老城窄巷'}),/第二面：涉及家庭——"逃生模式"/);
- assert.match(triRender({'stat_data.沈若微.是否在场':true,'stat_data.沈若微.触发家庭话题':false,'stat_data.世界.所在区域':'周边','stat_data.世界.当前位置':'奶茶店休息间','stat_data.世界.私密程度':'独处','stat_data.沈若微.关系阶段':'依赖'}),/第三面：<user>面前——"停下来的地方"/);
+ assert.match(triRender({'stat_data.沈若微.是否在场':true,'stat_data.沈若微.触发家庭话题':false,'stat_data.世界.所在区域':'周边','stat_data.世界.当前位置':'奶茶店休息间','stat_data.沈若微.关系阶段':'依赖'}),/第三面：<user>面前——"停下来的地方"/);
 
  // Keep the story dates and selected participants fixed when simulating the old
  // routine bonuses and the new policy. No model output is assumed by this fixture.

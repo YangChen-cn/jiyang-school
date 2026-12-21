@@ -7,6 +7,10 @@ _%>
 <status_current_variable>
 <%_
 delete snapshot.凌知夏;
+if (snapshot.世界 && Object.prototype.hasOwnProperty.call(snapshot.世界, '私密程度')) {
+  const { 私密程度: _dropPriv, ...worldRest } = snapshot.世界;
+  snapshot.世界 = worldRest;
+}
 const _resSnapOn = _isHkuSnap && snapshot.主角?.科研?.已开启 === true;
 if(snapshot.主角?.科研){
   const {科研:book,...player}=snapshot.主角;
