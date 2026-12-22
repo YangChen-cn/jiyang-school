@@ -921,7 +921,7 @@ function checkRelationshipPace(update) {
    assert.doesNotMatch(rulesJiyang, /伊丽莎白|繁体/);
    assert.match(rulesJiyang, /虞淑婉=好感≥40/);
    assert.doesNotMatch(rulesJiyang, /顾以宁=|沈砚秋=/);
-   assert.match(rulesHku, /梁芷澄\/周嘉欣\/林清禾\/陆舒然=好感≥80[\s\S]*顾以宁\/伊丽莎白\/叶咏诗\/傅清岚=好感≥50[\s\S]*沈砚秋\/黎思琪=好感≥55/);
+   assert.match(rulesHku, /梁芷澄\/周嘉欣\/林清禾\/陆舒然=好感≥80[\s\S]*顾以宁\/伊丽莎白\/叶咏诗=好感≥50[\s\S]*沈砚秋\/黎思琪=好感≥55[\s\S]*傅清岚=好感≥60/);
    assert.doesNotMatch(rulesHku, /虞淑婉=|苏晚棠/);
    assert.match(rulesHkuFallback, /维港海雾[\s\S]*梁芷澄/);
    const fmtTpl = read('世界书/扮演准则/正文对白格式.txt');
@@ -959,7 +959,8 @@ function checkRelationshipPace(update) {
    assert.match(read('脚本/开局设定按钮绑定脚本.js'), /var CORE_RULE_ENTRIES = \[/);
    assert.match(read('脚本/多功能悬浮球.js'), /const CORE_RULE_ENTRIES = \[/);
    assert.match(read('世界书/变量/变量更新规则.yaml'),/虞=好感≥40/);
-   assert.match(read('世界书/变量/变量更新规则.yaml'),/顾\/伊\/叶\/傅=好感≥50/);
+   assert.match(read('世界书/变量/变量更新规则.yaml'),/顾\/伊\/叶=好感≥50/);
+   assert.match(read('世界书/变量/变量更新规则.yaml'),/傅=好感≥60/);
  }
  const tri=read('世界书/角色/沈若微/三面性.yaml');
  assert.doesNotThrow(()=>ejs.compile(tri));
