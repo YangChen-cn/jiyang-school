@@ -919,7 +919,7 @@ function returnRate(gain,basis){
     "伊丽莎白": ["hku/elizabeth.webp", "坚尼地城海旁"],
     "陆舒然": ["hku/lushuran.webp", "西环下班夜"],
     "黎思琪": ["hku/laisiqi.webp", "尖沙咀霓虹"],
-    "傅清岚": ["hku/fuqinglan.webp", "半山罗便臣道"],
+    "傅清岚": ["hku/fuqinglan.webp", "半山罗便臣道 · 窗畔茶叙"],
     "叶咏诗": ["hku/yeyongshi.webp", "原版 · 百周年校园"],
     "许浩然": ["hku/xuhaoran.webp", "工程课下课"],
     "陈子轩": ["hku/chenzixuan.webp", "舍堂会客厅"],
@@ -940,6 +940,11 @@ function returnRate(gain,basis){
   const ALBUMS = {
     ...Object.fromEntries(Object.entries(HKU_PORTRAITS).map(([name, photo]) =>
       [name, HKU_ALTERNATES[name] ? [photo, HKU_ALTERNATES[name]] : [photo]])),
+    '傅清岚': [
+      ['hku/fuqinglan.webp', '半山罗便臣道 · 窗畔茶叙'],
+      ['hku/fuqinglan-gallery.webp', '港大本部 · 艺术特展'],
+      ['hku/fuqinglan-gala.webp', '中环马会 · 晚宴酒会']
+    ],
     '许念安': [['nianan/campus.webp', '课间还作业'], ['nianan/library.webp', '图书馆的雨天'], ['nianan/home-diary.webp', '午后居家'], ['nianan/rainy-bookshop.webp', '雨天书店']],
     '苏晚棠': [
       ['su/campus.png', '校园走廊'], ['su/outdoor.png', '天台咖啡'],
