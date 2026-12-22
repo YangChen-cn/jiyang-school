@@ -57,7 +57,7 @@ assert.ok(!Object.keys(manifest.entryManifest.角色).some(key=>key.includes('�
 assert.ok(!Object.keys(manifest.entryManifest.NSFW指导).some(key=>key.includes('凌知夏')));
 
 async function checkOpeningMappings() {
- const greetingNames=['开学第一天','慕佳芊','苏晚棠','温书语','沈若微','许念安','陈芷汀','虞淑婉','云清晏','港大报到','梁芷澄','周嘉欣','顾以宁','林清禾','沈砚秋','伊丽莎白','叶咏诗','陆舒然','黎思琪'];
+ const greetingNames=['开学第一天','慕佳芊','苏晚棠','温书语','沈若微','许念安','陈芷汀','虞淑婉','云清晏','港大报到','梁芷澄','周嘉欣','顾以宁','林清禾','沈砚秋','伊丽莎白','叶咏诗','陆舒然','黎思琪','傅清岚'];
  const files=fs.readdirSync(path.join(root,'开场白')).filter(name=>/^\d+-.*\.txt$/.test(name)).sort();
  assert.equal(files.length,greetingNames.length);
  const greetings=files.map(file=>read('开场白/'+file));
@@ -921,7 +921,7 @@ function checkRelationshipPace(update) {
    assert.doesNotMatch(rulesJiyang, /伊丽莎白|繁体/);
    assert.match(rulesJiyang, /虞淑婉=好感≥40/);
    assert.doesNotMatch(rulesJiyang, /顾以宁=|沈砚秋=/);
-   assert.match(rulesHku, /梁芷澄\/周嘉欣\/林清禾\/陆舒然=好感≥80[\s\S]*顾以宁\/伊丽莎白\/叶咏诗=好感≥50[\s\S]*沈砚秋\/黎思琪=好感≥55/);
+   assert.match(rulesHku, /梁芷澄\/周嘉欣\/林清禾\/陆舒然=好感≥80[\s\S]*顾以宁\/伊丽莎白\/叶咏诗=好感≥50[\s\S]*沈砚秋\/黎思琪\/傅清岚=好感≥55/);
    assert.doesNotMatch(rulesHku, /虞淑婉=|苏晚棠/);
    assert.match(rulesHkuFallback, /维港海雾[\s\S]*梁芷澄/);
    const fmtTpl = read('世界书/扮演准则/正文对白格式.txt');
@@ -930,7 +930,7 @@ function checkRelationshipPace(update) {
    assert.match(fmtHku, /\{梁芷澄\}[\s\S]*\{周嘉欣\}|\{周嘉欣\}[\s\S]*\{梁芷澄\}/);
    assert.doesNotMatch(fmtHku, /苏晚棠|温书语/);
    assert.match(fmtJiyang, /\{苏晚棠\}[\s\S]*\{温书语\}/);
-   for (const hkuHeroine of ['梁芷澄', '周嘉欣', '林清禾', '顾以宁', '沈砚秋', '伊丽莎白', '叶咏诗', '陆舒然', '黎思琪']) {
+   for (const hkuHeroine of ['梁芷澄', '周嘉欣', '林清禾', '顾以宁', '沈砚秋', '伊丽莎白', '叶咏诗', '陆舒然', '黎思琪', '傅清岚']) {
      const base = read(`世界书/港大/角色/${hkuHeroine}/基础信息.yaml`);
      const pal = read(`世界书/港大/角色/${hkuHeroine}/性格调色盘.yaml`);
      const nsfw = read(`世界书/港大/角色/${hkuHeroine}/NSFW指导.yaml`);
@@ -950,6 +950,7 @@ function checkRelationshipPace(update) {
    assert.doesNotMatch(read('世界书/港大/角色/叶咏诗/基础信息.yaml') + read('世界书/港大/角色/叶咏诗/性格调色盘.yaml') + read('开场白/97-叶咏诗-智华馆讨论室.txt'), /男朋友|女朋友|主人哥哥/, '叶咏诗设定与开场白不应写死主角性别');
    assert.doesNotMatch(read('世界书/港大/角色/陆舒然/基础信息.yaml') + read('世界书/港大/角色/陆舒然/性格调色盘.yaml') + read('开场白/98-陆舒然-西环与深圳周末.txt'), /男朋友|女朋友/, '陆舒然设定与开场白不应写死主角性别');
    assert.doesNotMatch(read('世界书/港大/角色/黎思琪/基础信息.yaml') + read('世界书/港大/角色/黎思琪/性格调色盘.yaml') + read('开场白/99-黎思琪-发利大厦霓虹夜.txt'), /男朋友|女朋友/, '黎思琪设定与开场白不应写死主角性别');
+   assert.doesNotMatch(read('世界书/港大/角色/傅清岚/基础信息.yaml') + read('世界书/港大/角色/傅清岚/性格调色盘.yaml') + read('开场白/991-傅清岚-半山茶叙夜.txt'), /男朋友|女朋友/, '傅清岚设定与开场白不应写死主角性别');
    for (const hkuNpc of ['许浩然', '陈子轩', '张家俊', '冯耀祖', '郑芷晴']) {
      const npcText = read(`世界书/港大/NPC/${hkuNpc}/基础信息.yaml`);
      assert.ok(npcText.length >= 1000, `${hkuNpc} NPC档案应达到精细标准(>=1000字，当前${npcText.length})`);
@@ -959,6 +960,7 @@ function checkRelationshipPace(update) {
    assert.match(read('脚本/多功能悬浮球.js'), /const CORE_RULE_ENTRIES = \[/);
    assert.match(read('世界书/变量/变量更新规则.yaml'),/虞=好感≥40/);
    assert.match(read('世界书/变量/变量更新规则.yaml'),/顾\/伊\/叶=好感≥50/);
+   assert.match(read('世界书/变量/变量更新规则.yaml'),/沈\/黎\/傅=好感≥55/);
  }
  const tri=read('世界书/角色/沈若微/三面性.yaml');
  assert.doesNotThrow(()=>ejs.compile(tri));

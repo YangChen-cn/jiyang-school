@@ -19,6 +19,7 @@ const relationshipMetrics = [
   ['叶咏诗', '好感度'],
   ['陆舒然', '好感度'],
   ['黎思琪', '好感度'],
+  ['傅清岚', '好感度'],
 ];
 
 const relationshipStageRules = {
@@ -39,6 +40,7 @@ const relationshipStageRules = {
   '叶咏诗': { stages: ['初识', '改观', '失衡', '驯服', '臣服'], mins: [0, 20, 50, 80, 90] },
   '陆舒然': { stages: ['初识', '卸防', '依恋', '眷恋', '归宿'], mins: [0, 20, 50, 80, 90], aliases: { '恋人初期': '眷恋', '亲密恋人': '归宿' } },
   '黎思琪': { stages: ['戒备', '松动', '动心', '重生', '归岸'], mins: [0, 25, 55, 80, 90], aliases: { '恋人初期': '重生' } },
+  '傅清岚': { stages: ['端方', '留意', '暗涌', '沉沦', '交付'], mins: [0, 21, 55, 75, 95] },
 };
 
 const defaultDailyAffectionLimit = 15;

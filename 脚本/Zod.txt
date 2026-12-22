@@ -395,6 +395,19 @@ export const Schema = z.object({
     内心独白: z.string().prefault(''),
   }).optional(),
 
+  傅清岚: z.object({
+    是否在场: z.coerce.boolean().prefault(false),
+    好感度: z.coerce.number().transform(v => _.clamp(v, 0, 100)).prefault(0),
+    关系阶段: z.string().prefault('端方'),
+    NSFW: z.coerce.boolean().prefault(false),
+    当前上装: z.string().prefault(''),
+    当前下装: z.string().prefault(''),
+    所在位置: z.string().prefault(''),
+    动作: z.string().prefault(''),
+    心情: z.string().prefault(''),
+    内心独白: z.string().prefault(''),
+  }).optional(),
+
   主角: z.object({
     姓名: z.string().prefault(''),
     年龄: z.string().prefault(''),
@@ -1300,6 +1313,7 @@ const relationshipMetrics = [
   ['叶咏诗', '好感度'],
   ['陆舒然', '好感度'],
   ['黎思琪', '好感度'],
+  ['傅清岚', '好感度'],
 ];
 
 const relationshipStageRules = {
@@ -1320,6 +1334,7 @@ const relationshipStageRules = {
   '叶咏诗': { stages: ['初识', '改观', '失衡', '驯服', '臣服'], mins: [0, 20, 50, 80, 90] },
   '陆舒然': { stages: ['初识', '卸防', '依恋', '眷恋', '归宿'], mins: [0, 20, 50, 80, 90], aliases: { '恋人初期': '眷恋', '亲密恋人': '归宿' } },
   '黎思琪': { stages: ['戒备', '松动', '动心', '重生', '归岸'], mins: [0, 25, 55, 80, 90], aliases: { '恋人初期': '重生' } },
+  '傅清岚': { stages: ['端方', '留意', '暗涌', '沉沦', '交付'], mins: [0, 21, 55, 75, 95] },
 };
 
 const defaultDailyAffectionLimit = 15;

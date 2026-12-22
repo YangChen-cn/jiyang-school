@@ -3889,6 +3889,84 @@
           "prevent_outgoing": true,
           "delay_until": null
         }
+      },
+      "[港大]傅清岚_基础信息": {
+        "keywords": [
+          "傅清岚",
+          "梁太",
+          "Catherine",
+          "Mrs. Leung",
+          "清岚",
+          "罗便臣道",
+          "傅氏测量师行",
+          "大宅"
+        ],
+        "abstract": "傅清岚（Catherine Fu / 梁太）：43岁保养极佳的半山老钱贵妇、梁芷澄亲生母亲，婚姻名存实亡、三十岁后性需求旺盛却常年压抑、每周反锁主卧用衣帽间暗格玩具排解的可攻略熟女",
+        "contents": [
+          {
+            "file": "世界书/港大/角色/傅清岚/基础信息.yaml"
+          }
+        ],
+        "uid": 277,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "傅清岚",
+            "梁太",
+            "Catherine",
+            "Mrs. Leung",
+            "清岚",
+            "罗便臣道",
+            "傅氏测量师行",
+            "大宅"
+          ],
+          "scan_depth": 4
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 369
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]傅清岚_性格调色盘": {
+        "keywords": [
+          "傅清岚",
+          "梁太",
+          "Catherine",
+          "清岚"
+        ],
+        "abstract": "傅清岚的动态五阶性格调色盘（端方/留意/暗涌/沉沦/交付）",
+        "contents": [
+          {
+            "file": "世界书/港大/角色/傅清岚/性格调色盘.yaml"
+          }
+        ],
+        "uid": 278,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "傅清岚",
+            "梁太",
+            "Catherine",
+            "清岚"
+          ],
+          "scan_depth": 4
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 370
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
       }
     },
     "NPC": {
@@ -4738,6 +4816,41 @@
         "position": {
           "type": "after_character_definition",
           "order": 468
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]傅清岚_NSFW指导": {
+        "keywords": [
+          "傅清岚",
+          "梁太",
+          "Catherine",
+          "清岚"
+        ],
+        "abstract": "傅清岚的NSFW实战指导（好感≥55且当前nsfw为true时激活）",
+        "contents": [
+          {
+            "file": "世界书/港大/角色/傅清岚/NSFW指导.yaml"
+          }
+        ],
+        "uid": 279,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "傅清岚",
+            "梁太",
+            "Catherine",
+            "清岚"
+          ],
+          "scan_depth": 3
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 469
         },
         "recursion": {
           "prevent_incoming": true,
@@ -6165,6 +6278,51 @@
           "delay_until": null
         },
         "path": "世界书/港大/事件/富士发利霓虹与上岸暗夜.yaml"
+      },
+      "[港大]罗便臣道主卧与半山暗香": {
+        "keywords": [
+          "罗便臣道",
+          "半山大宅",
+          "梁家",
+          "傅清岚",
+          "梁太",
+          "Catherine",
+          "马会",
+          "暗格",
+          "主卧"
+        ],
+        "abstract": "港大夜色探索事件：罗便臣道主卧、衣帽间丝绒暗格与半山贵妇的雨夜暗香",
+        "contents": [
+          {
+            "file": "世界书/港大/事件/罗便臣道主卧与半山暗香.yaml"
+          }
+        ],
+        "uid": 280,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "罗便臣道",
+            "半山大宅",
+            "梁家",
+            "傅清岚",
+            "梁太",
+            "Catherine",
+            "马会",
+            "暗格",
+            "主卧"
+          ],
+          "scan_depth": 3
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 551
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
       }
     },
     "MVU": {
