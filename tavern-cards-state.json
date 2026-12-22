@@ -6312,7 +6312,7 @@
             "暗格",
             "主卧"
           ],
-          "scan_depth": 3
+          "scan_depth": 2
         },
         "position": {
           "type": "after_character_definition",
