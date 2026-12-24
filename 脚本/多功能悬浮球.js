@@ -3547,32 +3547,43 @@ function openResearch(){
       #${ROOT_ID}[data-dock="right"] .jy-music-ball{left:1px}
       #${ROOT_ID}[data-dock] .jy-music-head::after{content:"";position:relative;width:7px;height:7px;border:solid #fff8df;border-width:2px 2px 0 0;filter:drop-shadow(0 1px 2px #163f3d);transform:rotate(45deg)}
       #${ROOT_ID}[data-dock="right"] .jy-music-head::after{transform:rotate(-135deg)}
-      #${ROOT_ID} .jy-music-body{padding:10px 11px 11px;background:var(--m-paper)}
+      #${ROOT_ID} .jy-music-body{padding:9px 10px 10px;background:var(--m-paper);max-height:min(64vh,480px);overflow-y:auto;overscroll-behavior:contain}
       #${ROOT_ID}[data-collapsed="true"] .jy-music-body{display:none}
-      #${ROOT_ID} .jy-console-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:9px;padding:3px;border:1px solid var(--m-line);border-radius:9px;background:var(--m-wash)}
-      #${ROOT_ID} .jy-console-tab{min-height:28px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--m-muted);cursor:pointer;font:inherit;font-size:11px;font-weight:750;transition:background .15s ease,color .15s ease,border-color .15s ease}
+      #${ROOT_ID} .jy-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:7px}
+      #${ROOT_ID} .jy-quick-grid button{min-height:32px;padding:4px 8px;border:1px solid var(--m-line);border-radius:8px;background:var(--m-panel);color:var(--m-primary);cursor:pointer;font:inherit;font-size:11.5px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .14s ease,border-color .14s ease}
+      #${ROOT_ID} .jy-quick-grid button:hover{background:var(--m-wash);border-color:var(--m-accent)}
+      #${ROOT_ID} .jy-quick-grid [data-book-launch]{background:var(--m-primary);border-color:var(--m-primary);color:#fff}
+      #${ROOT_ID} .jy-quick-grid [data-book-launch]:hover{filter:brightness(1.06)}
+      #${ROOT_ID} .jy-console-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:7px;padding:3px;border:1px solid var(--m-line);border-radius:9px;background:var(--m-wash)}
+      #${ROOT_ID} .jy-console-tab{min-height:26px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--m-muted);cursor:pointer;font:inherit;font-size:11px;font-weight:750;transition:background .15s ease,color .15s ease,border-color .15s ease}
       #${ROOT_ID} .jy-console-tab[aria-selected="true"]{background:var(--m-panel);border-color:var(--m-line);color:var(--m-primary);box-shadow:0 2px 6px rgba(24,42,37,.08)}
       #${ROOT_ID}[data-dlc-active="true"] .jy-console-tab[data-console-tab="dlc"]{color:var(--m-jade)}
-      #${ROOT_ID} .jy-music-now{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;padding:9px;border:1px solid var(--m-line);border-radius:9px;background:var(--m-panel);box-shadow:0 4px 12px rgba(24,42,37,.06)}
-      #${ROOT_ID} .jy-music-note{display:grid;width:52px;height:52px;place-items:center;border-radius:9px;background:linear-gradient(145deg,#c97b36,#df9c55);color:#fff;font-size:22px;box-shadow:inset 0 -4px 0 rgba(126,61,40,.16)}
-      #${ROOT_ID} .jy-music-now-title{overflow:hidden;font-size:13px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
-      #${ROOT_ID} .jy-music-status{margin-top:3px;color:var(--m-muted);font-size:11px}
-      #${ROOT_ID} .jy-music-progress{height:12px;margin-top:5px;padding:4px 0;cursor:pointer;touch-action:none}
+      #${ROOT_ID} .jy-music-now{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;align-items:center;padding:7px 8px;border:1px solid var(--m-line);border-radius:9px;background:var(--m-panel);box-shadow:0 3px 10px rgba(24,42,37,.05)}
+      #${ROOT_ID} .jy-music-note{display:grid;width:40px;height:40px;place-items:center;border-radius:8px;background:linear-gradient(145deg,#c97b36,#df9c55);color:#fff;font-size:18px;box-shadow:inset 0 -3px 0 rgba(126,61,40,.16)}
+      #${ROOT_ID} .jy-music-now-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+      #${ROOT_ID} .jy-music-now-title{overflow:hidden;font-size:12.5px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
+      #${ROOT_ID} .jy-music-status{margin-top:1px;color:var(--m-muted);font-size:10.5px}
+      #${ROOT_ID} .jy-music-progress{height:10px;margin-top:3px;padding:3px 0;cursor:pointer;touch-action:none}
       #${ROOT_ID} .jy-music-progress::before{display:block;height:4px;border-radius:999px;background:var(--m-bar);content:""}
       #${ROOT_ID} .jy-music-progress::after{display:block;width:var(--jy-progress);height:4px;margin-top:-4px;border-radius:999px;background:var(--m-accent);content:"";transition:width .25s linear}
       #${ROOT_ID} .jy-music-progress:focus-visible{outline:2px solid rgba(201,123,54,.48);outline-offset:2px}
-      #${ROOT_ID} .jy-music-controls{display:grid;grid-template-columns:36px 1fr 1.25fr 1fr;gap:6px;margin-top:10px}
-      #${ROOT_ID} .jy-music-controls button{min-height:33px;border:1px solid var(--m-line);border-radius:7px;background:var(--m-panel);color:var(--m-primary);cursor:pointer;font-weight:800}
+      #${ROOT_ID} .jy-music-controls{display:grid;grid-template-columns:34px 1fr 1.25fr 1fr;gap:5px;margin-top:7px}
+      #${ROOT_ID} .jy-music-controls button{min-height:29px;border:1px solid var(--m-line);border-radius:7px;background:var(--m-panel);color:var(--m-primary);cursor:pointer;font-weight:800}
       #${ROOT_ID}[data-theme="dark"] .jy-music-controls button{color:#9ad8b6}
       #${ROOT_ID} .jy-music-controls button:hover{background:var(--m-wash)}
       #${ROOT_ID} [data-action="toggle"]{background:var(--m-primary)!important;color:#fff!important;border-color:var(--m-primary)!important}
       #${ROOT_ID} [data-action="mode"][data-mode="single"],#${ROOT_ID} [data-action="mode"][data-mode="shuffle"]{color:var(--m-accent);border-color:rgba(201,123,54,.45);background:var(--m-wash)}
-      #${ROOT_ID} .jy-music-mode-note{margin-top:6px;color:var(--m-muted);font-size:10px;text-align:center}
-      #${ROOT_ID} .jy-music-volume{display:grid;grid-template-columns:auto minmax(0,1fr) 34px;gap:7px;align-items:center;margin-top:10px;color:var(--m-muted)}
+      #${ROOT_ID} .jy-music-mode-note{flex:0 0 auto;padding:1px 6px;border-radius:999px;background:var(--m-wash);color:var(--m-muted);font-size:10px;white-space:nowrap}
+      #${ROOT_ID} .jy-music-volume{display:grid;grid-template-columns:auto minmax(0,1fr) 32px;gap:6px;align-items:center;margin-top:7px;color:var(--m-muted);font-size:11px}
       #${ROOT_ID} input[type="range"]{accent-color:var(--m-accent)}
-      #${ROOT_ID} .jy-music-add{display:grid;grid-template-columns:94px minmax(0,1fr) 32px;gap:6px;margin-top:11px}
-      #${ROOT_ID} .jy-music-add-extra{display:grid;grid-template-columns:1fr;margin-top:6px}
-      #${ROOT_ID} input{min-width:0;border:1px solid var(--m-line);border-radius:7px;background:var(--m-panel);color:var(--m-ink);font:inherit;padding:7px}
+      #${ROOT_ID} .jy-music-fold{margin-top:6px;border:1px solid var(--m-line);border-radius:8px;background:var(--m-panel);overflow:hidden}
+      #${ROOT_ID} .jy-music-fold summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 9px;cursor:pointer;font-size:11px;font-weight:750;color:var(--m-primary);list-style:none}
+      #${ROOT_ID} .jy-music-fold summary::-webkit-details-marker{display:none}
+      #${ROOT_ID} .jy-music-fold summary span:last-child{font-weight:600;color:var(--m-muted);font-size:10.5px}
+      #${ROOT_ID} .jy-music-fold-inner{padding:0 8px 8px;display:grid;gap:6px;border-top:1px dashed var(--m-line);padding-top:7px}
+      #${ROOT_ID} .jy-music-add{display:grid;grid-template-columns:86px minmax(0,1fr) 30px;gap:5px;margin-top:0}
+      #${ROOT_ID} .jy-music-add-extra{display:grid;grid-template-columns:1fr;margin-top:0}
+      #${ROOT_ID} input{min-width:0;border:1px solid var(--m-line);border-radius:7px;background:var(--m-panel);color:var(--m-ink);font:inherit;padding:5px 7px}
       #${ROOT_ID} input:focus{outline:2px solid rgba(201,123,54,.28);border-color:var(--m-accent)}
       #${ROOT_ID} .jy-affection-settings{display:grid;gap:9px;min-width:0;margin:0;padding:10px;border:1px solid var(--m-line);border-radius:9px;background:var(--m-panel)}
       #${ROOT_ID} .jy-affection-settings:disabled{opacity:.65}
@@ -3581,15 +3592,15 @@ function openResearch(){
       #${ROOT_ID} .jy-affection-row input[type="checkbox"]{accent-color:var(--m-primary)}
       #${ROOT_ID} .jy-affection-save{justify-self:end;min-height:30px;padding:4px 12px;border:1px solid var(--m-line);border-radius:7px;background:var(--m-primary);color:#fff;cursor:pointer;font:inherit;font-weight:750}
       #${ROOT_ID} .jy-music-add button{border:0;border-radius:7px;background:var(--m-accent);color:#fff;cursor:pointer;font-weight:800}
-      #${ROOT_ID} .jy-music-list-head{display:flex;justify-content:space-between;margin:12px 0 6px;color:var(--m-muted);font-size:11px;font-weight:800}
-      #${ROOT_ID} .jy-music-playlist{display:grid;max-height:158px;gap:5px;overflow:auto}
-      #${ROOT_ID} .jy-music-empty{border:1px dashed var(--m-line);border-radius:8px;color:var(--m-muted);padding:12px;text-align:center}
-      #${ROOT_ID} .jy-music-track{display:grid;grid-template-columns:minmax(0,1fr) 27px;border:1px solid var(--m-line);border-radius:8px;background:var(--m-panel);overflow:hidden}
+      #${ROOT_ID} .jy-music-list-head{display:flex;justify-content:space-between;margin:8px 0 4px;color:var(--m-muted);font-size:11px;font-weight:800}
+      #${ROOT_ID} .jy-music-playlist{display:grid;max-height:112px;gap:4px;overflow:auto}
+      #${ROOT_ID} .jy-music-empty{border:1px dashed var(--m-line);border-radius:8px;color:var(--m-muted);padding:10px;text-align:center}
+      #${ROOT_ID} .jy-music-track{display:grid;grid-template-columns:minmax(0,1fr) 25px;border:1px solid var(--m-line);border-radius:7px;background:var(--m-panel);overflow:hidden}
       #${ROOT_ID} .jy-music-track[data-current="true"]{border-left:3px solid var(--m-accent);background:var(--m-wash)}
       #${ROOT_ID} .jy-music-track button{border:0;background:transparent;color:var(--m-ink);cursor:pointer;font:inherit}
-      #${ROOT_ID} .jy-music-track-select{display:flex;align-items:center;gap:7px;overflow:hidden;padding:6px 8px;text-align:left;text-overflow:ellipsis;white-space:nowrap}
-      #${ROOT_ID} .jy-music-track-art{display:block;width:24px;height:24px;flex:0 0 24px;border-radius:50%;background:#c6ddd1 center/cover no-repeat}
-      #${ROOT_ID} .jy-music-track-remove{color:#c96e52;font-size:17px}
+      #${ROOT_ID} .jy-music-track-select{display:flex;align-items:center;gap:6px;overflow:hidden;padding:4px 7px;text-align:left;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px}
+      #${ROOT_ID} .jy-music-track-art{display:block;width:20px;height:20px;flex:0 0 20px;border-radius:50%;background:#c6ddd1 center/cover no-repeat}
+      #${ROOT_ID} .jy-music-track-remove{color:#c96e52;font-size:15px}
       #${ROOT_ID} .jy-dlc-hero{padding:10px;border:1px solid rgba(31,122,104,.28);border-radius:10px;background:linear-gradient(155deg,rgba(31,122,104,.09),rgba(199,150,61,.08)),var(--m-panel)}
       #${ROOT_ID} .jy-dlc-head-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px}
       #${ROOT_ID} .jy-dlc-title{font-family:ui-serif,"Noto Serif SC","Songti SC",serif;font-size:13px;font-weight:800;color:var(--m-primary)}
@@ -3630,10 +3641,8 @@ function openResearch(){
       #${DLC_OVERLAY_ID} .jy-seal-wave{position:absolute;inset:14%;border-radius:50%;border:2px solid rgba(123,216,186,.68);opacity:0;animation:jyWavePulse 1.5s cubic-bezier(.16,.8,.3,1) forwards}
       #${ROOT_ID}[data-campus="香港大学"]:not([data-dlc-active="true"]){--m-accent:#6d358c;--m-accent-2:#a23b68;--m-jade:#c86a38;--m-border:rgba(109,53,140,.28)}
       #${ROOT_ID}[data-campus="香港大学"][data-theme="dark"]:not([data-dlc-active="true"]){--m-bg:rgba(20,22,42,.95);--m-card:rgba(28,31,58,.94);--m-border:rgba(180,146,255,.26);--m-accent:#c4a6ff;--m-accent-2:#f5b461}
-      #${ROOT_ID} .jy-ambient-box{margin:8px 0;padding:8px 9px;border:1px solid var(--m-border);border-radius:10px;background:color-mix(in srgb,var(--m-card) 82%,transparent);display:grid;gap:6px}
-      #${ROOT_ID} .jy-ambient-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;color:var(--m-accent)}
       #${ROOT_ID} .jy-ambient-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-      #${ROOT_ID} .jy-ambient-pill{min-height:26px;padding:3px 7px;border:1px solid var(--m-border);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
+      #${ROOT_ID} .jy-ambient-pill{min-height:25px;padding:3px 7px;border:1px solid var(--m-line);border-radius:999px;background:var(--m-wash);color:var(--m-ink);font:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
       #${ROOT_ID} .jy-ambient-pill[aria-pressed="true"]{border-color:var(--m-accent);background:color-mix(in srgb,var(--m-accent) 18%,transparent);color:var(--m-accent)}
       #${DLC_OVERLAY_ID} .jy-seal-wave-2{border-color:rgba(230,192,109,.7);animation-delay:.35s}
       #${DLC_OVERLAY_ID} .jy-seal-core{position:relative;z-index:2;width:82px;height:82px;display:grid;place-items:center;border:2.5px solid #f0d084;border-radius:14px;background:linear-gradient(145deg,#a9352a,#781e17);color:#fff4dc;font-size:20px;font-weight:900;line-height:1.15;letter-spacing:.14em;white-space:pre-line;text-align:center;box-shadow:0 0 28px rgba(190,62,46,.55),inset 0 0 0 2px rgba(240,208,132,.42);animation:jySealStamp .68s cubic-bezier(.18,.89,.32,1.2) forwards}
@@ -3661,10 +3670,12 @@ function openResearch(){
     player.innerHTML = `
       <button type="button" class="jy-music-head" data-role="drag-handle" aria-label="青春校园多功能悬浮球" aria-controls="${ROOT_ID}-body"><span class="jy-music-brand">青春校园 · 多功能台</span><span class="jy-head-dlc-pill" data-role="head-dlc-pill" hidden>灵脉已启</span><span class="jy-music-head-tip">点击收起</span><span class="jy-music-ball">校园</span></button>
       <div class="jy-music-body" id="${ROOT_ID}-body">
-        <button type="button" data-book-launch style="width:100%;min-height:44px;margin-bottom:8px">打开校园手册　↗</button>
-        <button type="button" data-party-open style="width:100%;min-height:38px;margin-bottom:8px">聚会小游戏 · 骰子/抽鬼牌/德州　↗</button>
-        <button type="button" hidden data-research-open style="width:100%;min-height:44px;margin-bottom:8px">科研手册 · 导师与成果　↗</button>
-        <button type="button" hidden data-stock-open style="width:100%;min-height:44px;margin-bottom:8px">港美股 · 钱包与持仓　↗</button>
+        <div class="jy-quick-grid">
+          <button type="button" data-book-launch>校园手册 ↗</button>
+          <button type="button" data-party-open>聚会小游戏 ↗</button>
+          <button type="button" hidden data-research-open>科研手册 ↗</button>
+          <button type="button" hidden data-stock-open>港美股投资 ↗</button>
+        </div>
         <div class="jy-console-tabs" role="tablist" aria-label="多功能控制台页签">
           <button type="button" class="jy-console-tab" role="tab" data-console-tab="music" aria-selected="true">随身广播</button>
           <button type="button" class="jy-console-tab" role="tab" data-console-tab="dlc" aria-selected="false">模块/灵枢</button>
@@ -3672,23 +3683,29 @@ function openResearch(){
           <button type="button" class="jy-console-tab" role="tab" data-console-tab="relationship" aria-selected="false">关系设置</button>
         </div>
         <div data-panel="music">
-          <div class="jy-music-now"><span class="jy-music-note">♪</span><div><div class="jy-music-now-title" data-role="now-title">尚未选择歌曲</div><div class="jy-music-status" data-role="status">等待播放</div><div class="jy-music-progress" data-role="progress" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div></div>
+          <div class="jy-music-now"><span class="jy-music-note">♪</span><div style="min-width:0"><div class="jy-music-now-top"><div class="jy-music-now-title" data-role="now-title">尚未选择歌曲</div><span class="jy-music-mode-note" data-role="mode-label">列表循环</span></div><div class="jy-music-status" data-role="status">等待播放</div><div class="jy-music-progress" data-role="progress" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div></div>
           <div class="jy-music-controls"><button type="button" data-action="mode" title="列表循环">↻</button><button type="button" data-action="previous" title="上一首">◀</button><button type="button" data-action="toggle" title="播放">▶</button><button type="button" data-action="next" title="下一首">▶</button></div>
-          <div class="jy-music-mode-note" data-role="mode-label">列表循环</div>
           <label class="jy-music-volume"><span>音量</span><input type="range" min="0" max="100" value="${state.volume}" data-role="volume"><span data-role="volume-value">${state.volume}%</span></label>
-          <div class="jy-ambient-box">
-            <div class="jy-ambient-head"><span>零外链氛围混音</span><span data-role="ambient-status">未开启</span></div>
-            <div class="jy-ambient-grid" role="group" aria-label="氛围环境音">
-              <button type="button" class="jy-ambient-pill" data-ambient="rain" aria-pressed="false">夏雨滴檐</button>
-              <button type="button" class="jy-ambient-pill" data-ambient="fan" aria-pressed="false">晚自习风声</button>
-              <button type="button" class="jy-ambient-pill" data-ambient="harbour" aria-pressed="false">维港夜浪</button>
-              <button type="button" class="jy-ambient-pill" data-ambient="tinroof" aria-pressed="false">西环雨夜</button>
-            </div>
-            <label class="jy-music-volume"><span>氛围</span><input type="range" min="0" max="100" value="35" data-role="ambient-volume"><span data-role="ambient-volume-value">35%</span></label>
-          </div>
-          <div class="jy-music-add"><input data-role="title-input" placeholder="歌曲标题"><input data-role="url-input" placeholder="https:// 音频直链"><button type="button" data-action="add" title="加入歌单">+</button></div>
-          <div class="jy-music-add-extra"><input data-role="cover-input" placeholder="封面图片链接（可选）"></div>
           <div class="jy-music-list-head"><span>本卡歌单</span><span data-role="count">0</span></div><div class="jy-music-playlist" data-role="playlist"></div>
+          <details class="jy-music-fold">
+            <summary><span>零外链氛围混音</span><span data-role="ambient-status">未开启</span></summary>
+            <div class="jy-music-fold-inner">
+              <div class="jy-ambient-grid" role="group" aria-label="氛围环境音">
+                <button type="button" class="jy-ambient-pill" data-ambient="rain" aria-pressed="false">夏雨滴檐</button>
+                <button type="button" class="jy-ambient-pill" data-ambient="fan" aria-pressed="false">晚自习风声</button>
+                <button type="button" class="jy-ambient-pill" data-ambient="harbour" aria-pressed="false">维港夜浪</button>
+                <button type="button" class="jy-ambient-pill" data-ambient="tinroof" aria-pressed="false">西环雨夜</button>
+              </div>
+              <label class="jy-music-volume" style="margin-top:0"><span>氛围</span><input type="range" min="0" max="100" value="35" data-role="ambient-volume"><span data-role="ambient-volume-value">35%</span></label>
+            </div>
+          </details>
+          <details class="jy-music-fold">
+            <summary><span>添加自定义歌曲</span><span>展开填写</span></summary>
+            <div class="jy-music-fold-inner">
+              <div class="jy-music-add"><input data-role="title-input" placeholder="歌曲标题"><input data-role="url-input" placeholder="https:// 音频直链"><button type="button" data-action="add" title="加入歌单">+</button></div>
+              <div class="jy-music-add-extra"><input data-role="cover-input" placeholder="封面图片链接（可选）"></div>
+            </div>
+          </details>
         </div>
         <div data-panel="dlc" hidden>
           <div class="jy-dlc-hero" style="margin-bottom:8px;padding:8px 10px">
