@@ -1164,6 +1164,20 @@
           "type": "before_character_definition",
           "order": 126
         }
+      },
+      "[mvu_plot]动态剧情导演": {
+        "path": "世界书/扮演准则/动态剧情导演.yaml",
+        "keywords": [],
+        "abstract": "按需0-Token EJS动态剧情导演：多女同场化学反应矩阵、港美股盈亏现实联动、科研氛围、微气候与高好感旧人低频回流（单轮限流≤1条）",
+        "uid": 284,
+        "enabled": true,
+        "strategy": {
+          "type": "constant"
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 127
+        }
       }
     },
     "地理": {

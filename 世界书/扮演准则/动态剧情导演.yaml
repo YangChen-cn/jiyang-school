@@ -1,0 +1,88 @@
+<%_
+const _dSd = (function () {
+  try {
+    const v = getvar('stat_data', { defaults: null });
+    return v && typeof v === 'object' ? v : {};
+  } catch (_) { return {}; }
+})();
+const _dWorld = (_dSd['世界'] && typeof _dSd['世界'] === 'object') ? _dSd['世界'] : {};
+const _dPlot = (_dSd['剧情'] && typeof _dSd['剧情'] === 'object') ? _dSd['剧情'] : {};
+const _dMe = (_dSd['主角'] && typeof _dSd['主角'] === 'object') ? _dSd['主角'] : {};
+const _dCampus = String(_dWorld['当前校区'] || '').trim()
+  || (_dSd['梁芷澄'] && !_dSd['苏晚棠'] ? '香港大学' : (_dSd['苏晚棠'] ? '暨阳中学' : ''));
+const _dNsfw = _dPlot['当前nsfw'] === true;
+const _dHkuNames = ['梁芷澄', '周嘉欣', '林清禾', '顾以宁', '沈砚秋', '伊丽莎白', '叶咏诗', '陆舒然', '黎思琪', '傅清岚'];
+const _dJyNames = ['苏晚棠', '温书语', '沈若微', '许念安', '陈芷汀', '慕佳芊', '虞淑婉', '云清晏', '谢昭宁'];
+const _dPool = _dCampus === '香港大学' ? _dHkuNames : _dJyNames;
+const _dPresent = _dPool.filter(n => _dSd[n] && _dSd[n]['是否在场'] === true);
+const _dHas = n => _dPresent.includes(n);
+const _dCue = [];
+
+if (!_dNsfw && _dCampus) {
+  if (_dPresent.length >= 2) {
+    if (_dCampus === '香港大学') {
+      if (_dHas('梁芷澄') && _dHas('傅清岚')) {
+        _dCue.push('【多女同场 · 母女暗涌】梁芷澄与傅清岚同场：梁芷澄下意识收起尖刺端出满分半山女儿体面，傅清岚保持从容梁太微笑却暗中打量女儿与<user>的分寸；若傅清岚已入沉沦期，可借母职体面微妙试探或支开女儿。');
+      } else if (_dHas('梁芷澄') && _dHas('周嘉欣')) {
+        _dCue.push('【多女同场 · 港岛碰撞】梁芷澄（规整半山法律系分寸）与周嘉欣（直爽接地气老牌舍堂粤语做派）同场：两人在客套与护短间自然形成语气反差，各有节奏不互让。');
+      } else if (_dHas('梁芷澄') && _dHas('叶咏诗')) {
+        _dCue.push('【多女同场 · 精英较劲】梁芷澄与叶咏诗同场：两位高度自律的港大顶尖女生表面港式客套笑言，实则在中英话锋与效率分寸上暗自较量。');
+      } else if (_dHas('林清禾') && _dHas('陆舒然')) {
+        _dCue.push('【多女同场 · 港漂同频】林清禾与陆舒然同场：两位背着房租、学业或留港压力的内地女生在粤语圈隙间自带克制默契，普通话交流里透出真实疲惫与体贴。');
+      } else if (_dHas('顾以宁') && _dHas('伊丽莎白')) {
+        _dCue.push('【多女同场 · 艺术共振】顾以宁与伊丽莎白同场：胶片暗房与欧美画廊审美天然同频，中英混搭与自然英文利落对话，爽快松弛不搞扭捏客套。');
+      } else if (_dHas('黎思琪') && (_dHas('梁芷澄') || _dHas('叶咏诗') || _dHas('傅清岚'))) {
+        _dCue.push('【多女同场 · 阶层微距】黎思琪在体面名门同校或半山长辈面前下意识压低存在感与袖口，语气更谨慎克制，把敏感藏在礼貌底下。');
+      } else {
+        _dCue.push('【多女同场 · 独立副线】当前同场：' + _dPresent.join('、') + '。每人保留各自语言风格、句长与手头小动作，禁止共用同套口头禅或站桩当背景板。');
+      }
+    } else {
+      if (_dHas('苏晚棠') && _dHas('温书语')) {
+        _dCue.push('【多女同场 · 明暗反差】苏晚棠（骄傲嘴硬护短）与温书语（安静敏锐留白）同场：一热一静形成自然张力，彼此都留意细微偏心却表达方式截然相反。');
+      } else if (_dHas('苏晚棠') && _dHas('许念安')) {
+        _dCue.push('【多女同场 · 锋芒与秩序】苏晚棠与许念安同场：直爽抢话与体面班务控场相互试探，笑语下暗自划清界限。');
+      } else if (_dHas('沈若微') && _dHas('陈芷汀')) {
+        _dCue.push('【多女同场 · 看穿与护场】沈若微遇人本能缩步，陈芷汀眼光通透能一眼看穿局促，反应用松弛打趣或不动声色给台阶带过。');
+      } else if (_dHas('慕佳芊') && _dHas('虞淑婉')) {
+        _dCue.push('【多女同场 · 师长分寸】慕佳芊与虞淑婉同场：人前严守教务与师长礼节，微妙察觉藏在眼神停顿与公事口吻之下。');
+      } else {
+        _dCue.push('【多女同场 · 独立副线】当前同场：' + _dPresent.join('、') + '。非焦点角色保有贴合校园日程的独立动作与情绪，不沦为背景板。');
+      }
+    }
+  } else {
+    const _dInv = (_dMe['投资'] && typeof _dMe['投资'] === 'object' && _dMe['投资']['已开启']) ? _dMe['投资'] : null;
+    const _dPnl = _dInv ? Number(_dInv['总盈亏'] ?? _dInv['浮盈'] ?? 0) : 0;
+    const _dRes = (_dMe['科研'] && typeof _dMe['科研'] === 'object' && _dMe['科研']['已开启']) ? _dMe['科研'] : null;
+    const _dWeather = String(_dWorld['天气'] || '');
+    const _dTime = String(_dWorld['时间段'] || '');
+    const _dLoc = String(_dWorld['当前位置'] || '');
+
+    if (_dInv && Number.isFinite(_dPnl) && Math.abs(_dPnl) >= 30000) {
+      if (_dPnl >= 30000) {
+        _dCue.push('【港美股现实联动】主角账户累计大幅盈利（' + Math.round(_dPnl) + '），仅在涉及消费、请客、看盘或谈及理财时自然带出从容底气与圈子眼色，不主动炫耀。');
+      } else {
+        _dCue.push('【港美股现实联动】主角投资账户浮亏较重（' + Math.round(_dPnl) + '），在涉及刷卡、高价消费或手机行情推送时自然带出精打细算的现实压迫感。');
+      }
+    } else if (_dRes && _dCampus === '香港大学' && /智华馆|图书馆|实验|办公室|Studio/i.test(_dLoc) && (Number(_dRes['科研能力'] || 0) >= 35 || String(_dRes['当前课题'] || '').trim())) {
+      const _dTopic = String(_dRes['当前课题'] || '').trim();
+      _dCue.push('【学术氛围锚点】当前身处科研学习空间' + (_dTopic ? '（课题：' + _dTopic + '）' : '') + '，可自然穿插文献、实验数据、同门讨论或截稿氛围细节，不抢当前情感互动主戏。');
+    } else if (/台风|风球|暴雨|大雨|雷雨|回南天/.test(_dWeather) || /深夜|凌晨|午夜/.test(_dTime)) {
+      _dCue.push('【微气候沉浸】当前为「' + [_dWeather, _dTime].filter(Boolean).join(' · ') + '」，顺势借湿气、雨声、灯影或晚归交通制造空间贴近感与留白，避免平铺直叙。');
+    } else if (_dPresent.length <= 1) {
+      const _dAbsentWarm = _dPool.filter(n => _dSd[n] && _dSd[n]['是否在场'] !== true && Number(_dSd[n]['好感度'] || 0) >= 45);
+      const _dDateStr = String(_dWorld['日期'] || '');
+      let _dHash = 0;
+      for (let i = 0; i < _dDateStr.length; i++) _dHash = ((_dHash * 31) + _dDateStr.charCodeAt(i)) >>> 0;
+      if (_dAbsentWarm.length && _dDateStr && (_dHash % 3 === 0)) {
+        const _dPick = _dAbsentWarm[_dHash % _dAbsentWarm.length];
+        _dCue.push('【旧人轻回流（可选）】若本轮自然出现看手机或转场空档，可给不在场的' + _dPick + '留一条贴合其当下日程的轻量消息或偶遇钩子（不强行打断当前现场）。');
+      }
+    }
+  }
+}
+_%>
+<%_ if (_dCue.length) { _%>
+<现场导演锚点>
+<%= _dCue[0] %>
+</现场导演锚点>
+<%_ } _%>
