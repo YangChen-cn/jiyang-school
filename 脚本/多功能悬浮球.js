@@ -3351,6 +3351,88 @@ function openResearch(){
 }
   // HK_STOCK_END
 
+  const SHURABA_ENTRY_NAME = '修罗场冲突';
+  let shurabaProbe = 0;
+  let shurabaBusy = false;
+
+  async function renderShurabaSettings() {
+    const form = player?.querySelector('[data-panel="relationship"]');
+    const toggle = form?.querySelector('[data-role="shuraba-enabled"]');
+    const status = form?.querySelector('[data-role="shuraba-status"]');
+    if (!toggle || !status) return;
+    const probe = ++shurabaProbe;
+    const bookName = getDlcBookName();
+    const read = api('getWorldbook');
+    const update = api('updateWorldbookWith');
+    if (!bookName || !read || !update) {
+      toggle.checked = false;
+      toggle.disabled = true;
+      status.textContent = '未检测到绑定的主世界书，无法切换「修罗场冲突」条目。';
+      return;
+    }
+    toggle.disabled = true;
+    try {
+      const entries = await read(bookName);
+      if (probe !== shurabaProbe || !player?.isConnected) return;
+      const entry = entries.find(item => (item.name || item.comment) === SHURABA_ENTRY_NAME);
+      if (!entry) {
+        toggle.checked = false;
+        toggle.disabled = true;
+        status.textContent = '当前主世界书中未找到「修罗场冲突」条目。';
+        return;
+      }
+      const on = entry.enabled !== false;
+      toggle.checked = on;
+      toggle.disabled = shurabaBusy;
+      status.textContent = on
+        ? '当前已开启：主世界书常驻注入多人吃醋与撞破规则。'
+        : '当前已关闭：不再注入「修罗场冲突」世界书条目。';
+    } catch (_) {
+      if (probe !== shurabaProbe || !player?.isConnected) return;
+      toggle.disabled = true;
+      status.textContent = '读取主世界书失败，请稍后重试。';
+    }
+  }
+
+  async function toggleShurabaEntry(event) {
+    const toggle = event.currentTarget;
+    if (shurabaBusy) return;
+    const want = Boolean(toggle.checked);
+    const bookName = getDlcBookName();
+    const read = api('getWorldbook');
+    const update = api('updateWorldbookWith');
+    const status = player?.querySelector('[data-role="shuraba-status"]');
+    if (!bookName || !read || !update) {
+      toggle.checked = !want;
+      warn('未检测到绑定的主世界书，无法切换「修罗场冲突」条目。');
+      return;
+    }
+    shurabaBusy = true;
+    ++shurabaProbe;
+    toggle.disabled = true;
+    try {
+      let found = false;
+      await update(bookName, current => current.map(entry => {
+        if ((entry.name || entry.comment) !== SHURABA_ENTRY_NAME) return entry;
+        found = true;
+        return { ...entry, enabled: want };
+      }), { render: 'immediate' });
+      if (!found) throw new Error('当前主世界书中未找到「修罗场冲突」条目。');
+      if (status) {
+        status.textContent = want
+          ? '当前已开启：主世界书常驻注入多人吃醋与撞破规则。'
+          : '当前已关闭：不再注入「修罗场冲突」世界书条目。';
+      }
+      notify(want ? '已开启主世界书「修罗场冲突」条目。' : '已关闭主世界书「修罗场冲突」条目。');
+    } catch (error) {
+      toggle.checked = !want;
+      warn(error?.message || '切换「修罗场冲突」条目失败，请重试。');
+    } finally {
+      shurabaBusy = false;
+      if (toggle.isConnected) toggle.disabled = false;
+    }
+  }
+
   function renderAffectionSettings() {
     const form = player.querySelector('[data-panel="relationship"]');
     const read = api('getVariables');
@@ -3400,7 +3482,10 @@ function openResearch(){
       panel.hidden = panel.dataset.panel !== state.activeTab;
     });
     if (state.activeTab === 'dlc') probeWorldbookDlc(true);
-    if (state.activeTab === 'relationship') renderAffectionSettings();
+    if (state.activeTab === 'relationship') {
+      renderAffectionSettings();
+      renderShurabaSettings();
+    }
     appWindow.setTimeout(applyPosition, 0);
   }
 
@@ -3647,6 +3732,10 @@ function openResearch(){
             <button class="jy-affection-save" type="submit">保存</button>
           </fieldset>
           <div class="jy-dlc-meta" data-role="affection-unavailable" hidden>无法读取当前聊天的关系设置。</div>
+          <div class="jy-affection-settings" data-role="shuraba-box" style="margin-top:8px">
+            <label class="jy-affection-row"><span>启用修罗场冲突条目</span><input type="checkbox" data-role="shuraba-enabled" checked></label>
+            <div class="jy-dlc-meta" data-role="shuraba-status">直接开关主世界书「修罗场冲突」条目，关闭后不再注入多人吃醋与撞破规则。</div>
+          </div>
         </form>
         <div class="jy-music-notice" data-role="notice" aria-live="polite"></div>
       </div>`;
@@ -3702,6 +3791,7 @@ function openResearch(){
     player.querySelector('[data-role="ambient-volume"]')?.addEventListener('input', event => setAmbientVolume(event.target.value));
     player.querySelector('[data-role="dlc-pace"]').addEventListener('change', event => applyDlcPaceChange(event.target.value));
     player.querySelector('[data-panel="relationship"]').addEventListener('submit', saveAffectionSettings);
+    player.querySelector('[data-role="shuraba-enabled"]').addEventListener('change', toggleShurabaEntry);
 
     const progress = player.querySelector('[data-role="progress"]');
     progress.addEventListener('pointerdown', event => {
@@ -3804,7 +3894,10 @@ function openResearch(){
     closeResearch();
     closeHkDesk();
     closingPrices.schedule();
-    if (state.activeTab === 'relationship') renderAffectionSettings();
+    if (state.activeTab === 'relationship') {
+      renderAffectionSettings();
+      renderShurabaSettings();
+    }
     return probeWorldbookDlc(true);
   });
   let ambientCtx = null;

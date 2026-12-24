@@ -2776,6 +2776,25 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.equal(activeRows('[暨阳]'),71);
  delete mockChats.B.stat_data.世界.当前校区;
  await onChatChanged();
+ // 悬浮窗关系设置：支持直接关闭与重新开启主世界书「修罗场冲突」条目，且校区同步不覆盖其开关。
+ mockBook.push({name:'修罗场冲突',uid:31,enabled:true,content:'香港大学'});
+ mp.querySelector('[data-console-tab="relationship"]').click();
+ await settle();
+ const shurabaToggle=mp.querySelector('[data-role="shuraba-enabled"]');
+ assert.equal(shurabaToggle.disabled,false);
+ assert.equal(shurabaToggle.checked,true);
+ shurabaToggle.checked=false;
+ shurabaToggle.dispatchEvent(new mw.Event('change',{bubbles:true}));
+ await settle();
+ assert.equal(mockBook.find(e=>e.name==='修罗场冲突').enabled,false);
+ assert.match(mp.querySelector('[data-role="shuraba-status"]').textContent,/已关闭/);
+ await beforeGeneration('normal',{},false);
+ assert.equal(mockBook.find(e=>e.name==='修罗场冲突').enabled,false,'生成前校区同步不得重开已关闭的修罗场冲突条目');
+ shurabaToggle.checked=true;
+ shurabaToggle.dispatchEvent(new mw.Event('change',{bubbles:true}));
+ await settle();
+ assert.equal(mockBook.find(e=>e.name==='修罗场冲突').enabled,true);
+ assert.match(mp.querySelector('[data-role="shuraba-status"]').textContent,/已开启/);
  const launcher=mp.querySelector('[data-role="drag-handle"]');
  Object.defineProperties(mp,{
    offsetWidth:{get:()=>mp.dataset.dock ? 26 : mp.dataset.collapsed==='true' ? 64 : 364},
