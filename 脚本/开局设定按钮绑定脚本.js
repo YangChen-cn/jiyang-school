@@ -503,8 +503,11 @@
     fillForm(root, payload);
     var customBox = root.querySelector('[data-custom-opening]');
     if (customBox) customBox.value = tpl.story || '';
+    var promptBox = root.querySelector('[data-custom-prompt]');
+    if (promptBox) promptBox.value = '';
     var actionBox = root.querySelector('[data-opening-action]');
     if (actionBox) actionBox.value = tpl.action || '';
+    setCustomKind(root, 'manual');
     setMode(root, 'custom');
     if (tpl.enableDlc) setDlcEnabled(root, true);
     updateIdPreview(root);
@@ -847,6 +850,25 @@
     });
   }
 
+  function getCustomKind(root) {
+    return root.getAttribute('data-custom-kind') === 'manual' ? 'manual' : 'ai';
+  }
+
+  function setCustomKind(root, kind) {
+    var next = kind === 'manual' ? 'manual' : 'ai';
+    root.setAttribute('data-custom-kind', next);
+    root.querySelectorAll('[data-action="select-custom-kind"]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-custom-kind-pick') === next ? 'true' : 'false');
+    });
+  }
+
+  function isAiCustomOpening(root, customPrompt, customStory) {
+    if (getMode(root) !== 'custom') return false;
+    var kind = getCustomKind(root);
+    if (kind === 'manual') return false;
+    return Boolean(customPrompt) || !customStory;
+  }
+
   function getGreetingIndex(root) {
     var n = Number(root.getAttribute('data-greeting-index'));
     return (Number.isFinite(n) && n >= 1 && n < GREETING_NAMES.length) ? Math.floor(n) : 1;
@@ -913,7 +935,9 @@
       name: name.slice(0, 60), savedAt: savedAt, fields: fields,
       campus: getCampus(root),
       mode: getMode(root), greeting: getGreetingIndex(root),
+      customKind: getCustomKind(root),
       dlc: isDlcEnabled(root),
+      prompt: (root.querySelector('[data-custom-prompt]') || {}).value || '',
       story: root.querySelector('[data-custom-opening]').value,
       action: root.querySelector('[data-opening-action]').value
     };
@@ -929,10 +953,15 @@
     var loadedCampus = CAMPUS_META[selected.campus] ? selected.campus : DEFAULT_CAMPUS;
     setCampus(root, loadedCampus, { keepFields: true, enterForm: true, animate: true });
     setMode(root, selected.mode === 'custom' ? 'custom' : 'preset');
+    var hasSavedStory = typeof selected.story === 'string' && Boolean(selected.story.trim());
+    var hasSavedPrompt = typeof selected.prompt === 'string' && Boolean(selected.prompt.trim());
+    setCustomKind(root, selected.customKind === 'manual' || (!selected.customKind && hasSavedStory && !hasSavedPrompt) ? 'manual' : 'ai');
     var greeting = selected.greeting;
     var validGreeting = Number.isInteger(greeting) && greeting >= 1 && greeting < GREETING_NAMES.length ? greeting : 1;
     setGreetingIndex(root, validGreeting);
     setDlcEnabled(root, loadedCampus === '暨阳中学' && (Boolean(selected.dlc) || (selected.mode !== 'custom' && validGreeting === 9)));
+    var promptEl = root.querySelector('[data-custom-prompt]');
+    if (promptEl) promptEl.value = typeof selected.prompt === 'string' ? selected.prompt : '';
     root.querySelector('[data-custom-opening]').value = typeof selected.story === 'string' ? selected.story : '';
     root.querySelector('[data-opening-action]').value = typeof selected.action === 'string' ? selected.action : '';
     updateIdPreview(root);
@@ -1122,7 +1151,7 @@
 
   function parseLetter(text) {
     var data = { 当前舞台: DEFAULT_CAMPUS, 灵根资质: '', 体质: '', 灵潮节奏: '慢热' };
-    var labels = ['姓名', '年龄', '性别或称谓', '班级或身份', '外貌', '性格', '擅长与学业', '家庭背景', '重要物品', '开局心事', '当前舞台', '当前开场', '开始年份', '技能成长', '起始技能', '人民币', '港币', '美元', '修仙DLC', '灵潮节奏', '开场日期', '开场地点', '开场时段', '自定义开局', '开局行动'].concat(Object.keys(OPENING_CULTIVATION_DEFAULTS));
+    var labels = ['姓名', '年龄', '性别或称谓', '班级或身份', '外貌', '性格', '擅长与学业', '家庭背景', '重要物品', '开局心事', '当前舞台', '当前开场', '开始年份', '技能成长', '起始技能', '人民币', '港币', '美元', '修仙DLC', '灵潮节奏', '开场日期', '开场地点', '开场时段', '自定义开局', '自定义开局指令', '开局行动'].concat(Object.keys(OPENING_CULTIVATION_DEFAULTS));
     var stop = labels.concat(['连续性优先级']).join('|');
     var source = String(text || '');
     labels.forEach(function (label) {
@@ -1231,7 +1260,14 @@
       try { growthFields(data); } catch (err) { toast(root,err.message,'error'); return; }
       const custom = getMode(root) === 'custom';
       const index = getGreetingIndex(root);
-      const scene = custom ? [sceneHeading(data),readText(root,'[data-custom-opening]')].join(' ') : GREETING_NAMES[index] + ' · ' + GREETING_SCENES[index].location;
+      const customPrompt = custom ? readText(root, '[data-custom-prompt]') : '';
+      const customStory = custom ? readText(root, '[data-custom-opening]') : '';
+      const aiOpening = isAiCustomOpening(root, customPrompt, customStory);
+      const scene = custom
+        ? (aiOpening
+          ? ['AI 自定义生成开场', sceneHeading(data), customPrompt].filter(Boolean).join(' · ')
+          : [sceneHeading(data), customStory].filter(Boolean).join(' '))
+        : GREETING_NAMES[index] + ' · ' + GREETING_SCENES[index].location;
       const lines = [getCampus(root) + '　' + scene, isDlcEnabled(root) ? '灵气复苏已选' : '校园日常', ''];
       for (const [key,value] of Object.entries(data)) {
         if (value === '未设定' || (!custom && key.startsWith('开场')) ||
@@ -1655,7 +1691,7 @@
     }, { render: 'immediate' }).then(function () { return bookName; });
   }
 
-  function openingMessage(data, action, customOpening, selectedGreeting, enableDlc, campus) {
+  function openingMessage(data, action, customOpening, selectedGreeting, enableDlc, campus, customPrompt, aiOpening) {
     var activeCampus = CAMPUS_META[campus] ? campus : DEFAULT_CAMPUS;
     var lines = ['<initial_setup>', '以下是本次新角色的完整初始设定。请在本次开局中接住它，不要遗漏或替 <user> 自动补全未设定内容。', ''];
     lines.push('姓名: ' + data['姓名']);
@@ -1687,13 +1723,15 @@
       ['开场日期', '开场时段', '开场地点'].forEach(function (key) {
         if (data[key] && data[key] !== '未设定') lines.push(key + ': ' + data[key]);
       });
+      if (aiOpening && customPrompt) lines.push('自定义开局指令: ' + customPrompt);
     }
     if (action) lines.push('开局行动: ' + action);
     lines.push('');
     lines.push('连续性优先级:');
     lines.push('- 如果初始变量中的日期、时间、地点、在场人物、衣着、关系或事件进度与所选开场白冲突，一律以开场白的描写为当前起点。');
-    if (selectedGreeting === '自定义开局' && !customOpening) {
-      lines.push('- 从首楼指定的场景写出第一幕，留给玩家决定下一步。');
+    if (selectedGreeting === '自定义开局' && (aiOpening || !customOpening)) {
+      lines.push('- 本次由你直接创作故事的正式开场白与第一幕剧情：落实上述主角档案与自定义开局指令（未指定的日期、天气、地点、在场人物与事件按舞台背景自然设定），按正文对白格式展开，留出 <user> 行动与回应空间，不代演 <user> 言行与心理。');
+      lines.push('- 在本次变量更新中，按实际开场剧情同步更新世界时间、天气、当前位置，以及在场人物的在场状态、衣着、位置、动作、心情与内心独白。');
     } else {
       lines.push('- 从首楼最后一刻续写，留给玩家决定下一步。');
     }
@@ -1738,7 +1776,8 @@
       }).join(' · ') + ' · 灵潮节奏：' + normalizeOpeningDlcPace(optionalOpeningField(data, '灵潮节奏'));
     }
     if (mode === 'custom') {
-      return '姓名：' + data['姓名'] + '\n开局方式：自定义开局\n开始年份：' + year + ' 年' + dlcLine + (sceneHeading(data) ? '\n第一幕：' + sceneHeading(data) : '') + (action ? '\n开局行动：' + action : '');
+      var promptLine = data['自定义开局指令'] && data['自定义开局指令'] !== '未设定' ? '\n开局指令：' + data['自定义开局指令'] : '';
+      return '姓名：' + data['姓名'] + '\n开局方式：' + (promptLine ? 'AI 自定义生成开场' : '自定义开局') + '\n开始年份：' + year + ' 年' + dlcLine + (sceneHeading(data) ? '\n第一幕：' + sceneHeading(data) : '') + promptLine + (action ? '\n开局行动：' + action : '');
     }
     var scene = GREETING_SCENES[index];
     return '姓名：' + data['姓名'] + '\n开局：' + GREETING_NAMES[index] + '（' + (scene ? scene.location : '') + '）\n开始年份：' + year + ' 年' + dlcLine + '\n开局行动：' + action;
@@ -1778,10 +1817,14 @@
       else {
         setMode(root, 'custom');
         var customBox = root.querySelector('[data-custom-opening]');
+        var promptBox = root.querySelector('[data-custom-prompt]');
         var story = messageZero.replace(/<OpeningSetupUI\s*\/>/gi, '').trim();
         var heading = sceneHeading(parsed);
         if (heading && (story === heading || story.startsWith(heading + '\n\n'))) story = story.slice(heading.length).trimStart();
-        if (customBox) customBox.value = parsed['自定义开局'] || story;
+        var parsedPrompt = parsed['自定义开局指令'] || '';
+        if (promptBox) promptBox.value = parsedPrompt;
+        if (customBox) customBox.value = parsed['自定义开局'] || (parsedPrompt ? '' : story);
+        setCustomKind(root, parsedPrompt || !story ? 'ai' : 'manual');
       }
       var dlcOn = parsedCampus === '暨阳中学' && (/^开启/.test(parsed['修仙DLC'] || '') || (parsed['当前开场'] !== '自定义开局' && index === 9));
       setDlcEnabled(root, dlcOn);
@@ -1834,7 +1877,9 @@
     var index = getGreetingIndex(root);
     var dlcOn = campus === '暨阳中学' && (isDlcEnabled(root) || (mode === 'preset' && index === 9));
     var action = readText(root, '[data-opening-action]');
+    var customPrompt = mode === 'custom' ? readText(root, '[data-custom-prompt]') : '';
     var custom = mode === 'custom' ? readText(root, '[data-custom-opening]') : '';
+    var aiOpening = isAiCustomOpening(root, customPrompt, custom);
 
     function fail(message) {
       submitting = false;
@@ -1848,7 +1893,14 @@
     if (formData['开始年份'] === '未设定') formData['开始年份'] = CAMPUS_META[campus].defaultYear;
     if (!/^\d{4}$/.test(formData['开始年份']) || Number(formData['开始年份']) < 1900 || Number(formData['开始年份']) > 2100) return fail('入学年份请填写 1900 至 2100 之间的年份。');
     if (mode === 'preset' && !action) return fail('请先填写「你的开局动作」。');
-    if (mode === 'custom' && !custom && !customScene(formData).location) return fail('写下一段第一幕，或填一个开场地点。');
+    if (mode === 'custom') {
+      if (aiOpening && !customPrompt && !customScene(formData).location && !action) {
+        return fail('请写一段给 AI 的开局指令，或填写开场地点。');
+      }
+      if (!aiOpening && !custom && !customScene(formData).location) {
+        return fail('写下一段第一幕，或填一个开场地点。');
+      }
+    }
     root.__jyPreviewRequest = (root.__jyPreviewRequest || 0) + 1;
 
     var primaryBook = '';
@@ -1863,7 +1915,10 @@
       if (!root.isConnected) { submitting = false; return; }
       if (!greeting) return fail('未找到编号 ' + index + ' 的开场白，请重新导入完整角色卡后再试。');
     }
-    var seedText = (mode === 'custom' ? [sceneHeading(formData), custom].filter(Boolean).join('\n\n') : greeting) + '\n\n' + PLACEHOLDER;
+    var customBody = aiOpening ? sceneHeading(formData) : [sceneHeading(formData), custom].filter(Boolean).join('\n\n');
+    var seedText = mode === 'custom'
+      ? (customBody ? customBody + '\n\n' + PLACEHOLDER : PLACEHOLDER)
+      : greeting + '\n\n' + PLACEHOLDER;
 
     var input = findInput();
     var sendButton = findSendButton();
@@ -1911,8 +1966,9 @@
       if (!root.isConnected || !stillInChat()) return;
 
       var identity = variables.next.stat_data.主角?.班级;
-      var profile = identity ? Object.assign({}, formData, { '班级或身份': identity }) : formData;
-      letter = openingMessage(profile, action, custom, mode === 'custom' ? '自定义开局' : GREETING_NAMES[index], dlcOn, campus);
+      var profile = identity ? Object.assign({}, formData, { '班级或身份': identity }) : Object.assign({}, formData);
+      if (aiOpening && customPrompt) profile['自定义开局指令'] = customPrompt;
+      letter = openingMessage(profile, action, aiOpening ? '' : custom, mode === 'custom' ? '自定义开局' : GREETING_NAMES[index], dlcOn, campus, customPrompt, aiOpening);
       // 正文和 MVU 数据在同一次首楼更新中提交，完成刷新后再发送。
       staged = true;
       var updates = [{ message_id: 0, message: seedText, data: variables.next }];
@@ -1944,7 +2000,7 @@
       visibleRoot.__jyUserEditing = false;
       setDlcEnabled(visibleRoot, dlcOn);
       setState(visibleRoot, 'complete');
-      renderSummary(visibleRoot, formData, mode, index, action, dlcOn, campus);
+      renderSummary(visibleRoot, profile, mode, index, action, dlcOn, campus);
       closePreview(visibleRoot);
       toast(visibleRoot, '开场已保存到本次聊天（已激活「' + campus + '」' + (dlcOn ? ' + 都市修仙 DLC' : '') + '）。', 'info');
     } catch (error) {
@@ -1966,9 +2022,12 @@
         setCampus(retryRoot, campus, { keepFields: true });
         fillForm(retryRoot, formData);
         setMode(retryRoot, mode);
+        setCustomKind(retryRoot, aiOpening ? 'ai' : 'manual');
         setGreetingIndex(retryRoot, index);
         setDlcEnabled(retryRoot, dlcOn);
         retryRoot.querySelector('[data-opening-action]').value = action;
+        var retryPrompt = retryRoot.querySelector('[data-custom-prompt]');
+        if (retryPrompt) retryPrompt.value = customPrompt;
         retryRoot.querySelector('[data-custom-opening]').value = custom;
       }
       toast(retryRoot, errorMessage, 'error');
@@ -2011,6 +2070,10 @@
       closePreview(root);
       setMode(root, target.getAttribute('data-mode'));
       updateDlcHint(root);
+    } else if (action === 'select-custom-kind') {
+      event.preventDefault();
+      root.__jyUserEditing = true;
+      setCustomKind(root, target.getAttribute('data-custom-kind-pick'));
     } else if (action === 'apply-template') {
       event.preventDefault();
       applyOpeningTemplate(root, target.getAttribute('data-template'));
@@ -2050,6 +2113,7 @@
       }
       root.__jyUserEditing = true;
       closePreview(root);
+      setCustomKind(root, 'manual');
       setMode(root, 'custom');
       updateDlcHint(root);
       editor.focus();
@@ -2063,10 +2127,13 @@
         var next = key === '班级或身份' ? activeMeta.defaultClass : key === '开始年份' ? activeMeta.defaultYear : (DEFAULT_FIELDS[key] || '');
         if ('value' in el) el.value = next; else el.textContent = next;
       });
+      var promptBox = root.querySelector('[data-custom-prompt]');
+      if (promptBox) promptBox.value = '';
       var customBox = root.querySelector('[data-custom-opening]');
       if (customBox) customBox.value = '';
       var actionBox = root.querySelector('[data-opening-action]');
       if (actionBox) actionBox.value = '';
+      setCustomKind(root, 'ai');
       setDlcEnabled(root, false);
       updateIdPreview(root);
       toast(root, '已清空表单，可重新填写。', 'info');
@@ -2101,7 +2168,7 @@
     var onClick = function (event) {
       var action = event.target.closest?.('[data-action]')?.dataset.action;
       handleClick(root, event);
-      if (!submitting && ['select-mode','select-greeting','apply-template','rewrite-preview','load-archive'].includes(action)) {
+      if (!submitting && ['select-mode','select-custom-kind','select-greeting','apply-template','rewrite-preview','load-archive'].includes(action)) {
         formDraft(root, 'save');
       }
     };

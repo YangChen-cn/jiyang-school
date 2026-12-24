@@ -495,6 +495,38 @@ async function checkOpeningArchives() {
    assert.equal(savedFloorZero.stat_data.黎思琪.是否在场, true);
    assert.equal(savedFloorZero.stat_data.黎思琪.关系阶段, '戒备');
    assert.equal(savedFloorZero.stat_data.陆舒然.是否在场, false);
+
+   // AI 按自定义指令生成开场：不填地点/第一幕/开局动作也可提交，首楼保持干净不塞 OOC 指令，letter 带完整生成契约并匹配开局档案通知书正则
+   savedFloorZero = { stat_data: initStatTemplate() };
+   click('reset-opening');
+   get('[data-page="scene"]').click();
+   get('[data-mode="custom"]').click();
+   get('[data-action="select-custom-kind"][data-custom-kind-pick="ai"]').click();
+   field('开场地点').value = '';
+   field('开场日期').value = '';
+   field('开场时段').value = '';
+   get('[data-custom-opening]').value = '';
+   get('[data-opening-action]').value = '';
+   get('[data-custom-prompt]').value = '暴雨夜在铜锣湾旧书店躲雨，偶遇刚打完辩论赛的梁芷澄，氛围冷冽拉扯。';
+   get('[data-page="review"]').click();
+   assert.match(get('[data-review]').textContent, /AI 自定义生成开场[\s\S]*暴雨夜在铜锣湾旧书店躲雨/);
+   click('confirm');
+   await new Promise(r => w.setTimeout(r, 250));
+   assert.equal(messages[0].message.trim(), '<OpeningSetupUI/>', 'AI 指令开局未填坐标时首楼仅保留占位，不把指令写入首楼正文');
+   assert.match(messages[1].message, /当前开场: 自定义开局/);
+   assert.match(messages[1].message, /自定义开局指令: 暴雨夜在铜锣湾旧书店躲雨，偶遇刚打完辩论赛的梁芷澄，氛围冷冽拉扯。/);
+   assert.match(messages[1].message, /本次由你直接创作故事的正式开场白与第一幕剧情/);
+   const letterRegexSrc = manifest.regex_scripts['开局档案通知书'].findRegex;
+   const letterRegex = new RegExp(letterRegexSrc.slice(1, letterRegexSrc.lastIndexOf('/')), letterRegexSrc.slice(letterRegexSrc.lastIndexOf('/') + 1));
+   assert.ok(letterRegex.test(messages[1].message), 'AI 自定义开局发送的 letter 必须继续匹配开局档案通知书正则');
+   // 重建界面同步应正确还原 AI 自定义指令与模式
+   get('main').innerHTML = openingHtml;
+   w.__jiyangOpeningSetupControllerV7.bind();
+   await new Promise(r => w.setTimeout(r, 40));
+   assert.equal(get('[data-jy-opening]').dataset.openingMode, 'custom');
+   assert.equal(get('[data-jy-opening]').dataset.customKind, 'ai');
+   assert.equal(get('[data-custom-prompt]').value, '暴雨夜在铜锣湾旧书店躲雨，偶遇刚打完辩论赛的梁芷澄，氛围冷冽拉扯。');
+   assert.equal(get('[data-custom-opening]').value, '');
  } finally {
    w.__jiyangOpeningSetupControllerV7?.stop();
    w.close();

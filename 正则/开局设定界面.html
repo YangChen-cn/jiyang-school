@@ -552,13 +552,44 @@
   .jy-opening-tpl-chip strong { font-size: 12px; font-weight: 800; color: var(--green); }
   .jy-opening-tpl-chip span { font-size: 10px; color: var(--muted); }
 
-  .jy-opening .jy-opening-panel [data-custom-opening] {
+  .jy-opening .jy-opening-panel [data-custom-opening],
+  .jy-opening .jy-opening-panel [data-custom-prompt] {
     min-height: 9em;
     line-height: 1.85;
     background: repeating-linear-gradient(var(--panel-soft) 0 calc(1.85em - 1px), var(--ruled-line) calc(1.85em - 1px) 1.85em) !important;
     background-origin: content-box !important;
     color: var(--ink) !important;
   }
+  .jy-opening-custom-kind {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel-soft);
+  }
+  .jy-opening-kind-btn {
+    padding: 6px 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 750;
+    transition: background .14s ease, color .14s ease, border-color .14s ease;
+  }
+  .jy-opening-kind-btn[aria-pressed="true"] {
+    background: var(--panel);
+    border-color: var(--line);
+    color: var(--green);
+    box-shadow: 0 2px 6px var(--shadow-card);
+  }
+  .jy-opening[data-custom-kind="ai"] [data-custom-manual-field] { display: none; }
+  .jy-opening[data-custom-kind="manual"] [data-custom-ai-field] { display: none; }
   .jy-opening [data-custom-action-note] { display: none; }
   .jy-opening[data-opening-mode="custom"] [data-custom-action-note] { display: inline; }
 
@@ -1135,7 +1166,7 @@
   @media(prefers-reduced-motion:reduce){.jy-opening *{animation:none!important;transition:none!important}}
 </style>
 
-<section class="jy-opening" data-jy-opening data-campus="暨阳中学" data-opening-step="portal" data-opening-state="editing" data-opening-mode="preset" data-greeting-index="1">
+<section class="jy-opening" data-jy-opening data-campus="暨阳中学" data-opening-step="portal" data-opening-state="editing" data-opening-mode="preset" data-custom-kind="ai" data-greeting-index="1">
   <div class="jy-opening-curtain" data-opening-curtain aria-hidden="true"></div>
   <header class="jy-opening-head">
     <div class="jy-opening-head-main">
@@ -1329,11 +1360,16 @@
             <button class="jy-opening-tpl-chip" type="button" data-action="apply-template" data-template="immortal"><strong>太虚启封 · 云起山城</strong><span>修仙DLC直开 · 9月3日</span></button>
           </div>
         </div>
+        <div class="jy-opening-custom-kind" role="group" aria-label="自定义开场方式">
+          <button class="jy-opening-kind-btn" type="button" data-action="select-custom-kind" data-custom-kind-pick="ai" aria-pressed="true">AI 按指令生成开场</button>
+          <button class="jy-opening-kind-btn" type="button" data-action="select-custom-kind" data-custom-kind-pick="manual" aria-pressed="false">自写第一幕正文</button>
+        </div>
         <div class="jy-opening-grid">
-          <label class="jy-opening-field wide"><span class="jy-opening-label">从哪里开始</span><input class="jy-opening-input" data-field="开场地点" placeholder="校内、城区，或自己起名的地方"></label>
+          <label class="jy-opening-field wide" data-custom-ai-field><span class="jy-opening-label">给 AI 的开局指令</span><textarea class="jy-opening-textarea" data-custom-prompt placeholder="例如：深秋暴雨夜在铜锣湾旧书店躲雨，偶遇刚散场的梁芷澄；别一上来就很熟，氛围偏冷冽拉扯，请直接写出正式开场白与第一幕剧情。"></textarea><small class="jy-opening-hint">写下你想演的场景、先遇见谁、氛围或开局事件；AI 会直接据此生成正式开场白并同步初始状态，下方地点/日期/时段均可留空。</small></label>
+          <label class="jy-opening-field wide"><span class="jy-opening-label">从哪里开始（选填）</span><input class="jy-opening-input" data-field="开场地点" placeholder="校内、城区，或自己起名的地方；留空则由 AI 按指令决定"></label>
           <label class="jy-opening-field"><span class="jy-opening-label">日期（选填）</span><input class="jy-opening-input" type="date" data-field="开场日期"></label>
           <label class="jy-opening-field"><span class="jy-opening-label">时段（选填）</span><input class="jy-opening-input" data-field="开场时段" placeholder="例如：晚自习前"></label>
-          <label class="jy-opening-field wide"><span class="jy-opening-label">第一幕</span><textarea class="jy-opening-textarea" data-custom-opening placeholder="晚班车刚走，站牌下还搁着一把滴水的伞。"></textarea><small class="jy-opening-hint">可以只写一段开场，也可以只填地点，让故事从那里展开。</small></label>
+          <label class="jy-opening-field wide" data-custom-manual-field><span class="jy-opening-label">第一幕</span><textarea class="jy-opening-textarea" data-custom-opening placeholder="晚班车刚走，站牌下还搁着一把滴水的伞。"></textarea><small class="jy-opening-hint">你写下的正文会直接作为首楼开场白，AI 从这一幕结尾继续往下写。</small></label>
         </div>
       </div>
 
