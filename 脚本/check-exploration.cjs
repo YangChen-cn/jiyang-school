@@ -2987,3 +2987,111 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  box.settlePlayerGrowth(next,{});
  assert.deepEqual(next,{});
 }
+
+// v3.3 全链路回归测试：第一/二/三梯队（思考标签兼容、正则自愈/折叠/裁剪、正文媒介渲染、0-Token导演、桌面小游戏、世界书无order冲突）
+{
+ const v33Card = JSON.parse(read('青春校园物语.json'));
+ const v33RegexByName = Object.fromEntries(v33Card.data.extensions.regex_scripts.map(r => [r.scriptName, r]));
+ const compileRe = r => {
+   const s = r.findRegex;
+   if (s.startsWith('/') && s.lastIndexOf('/') > 0) {
+     return new RegExp(s.slice(1, s.lastIndexOf('/')), s.slice(s.lastIndexOf('/') + 1));
+   }
+   return new RegExp(s, 'g');
+ };
+
+ // 1. 第一梯队：剥离围栏、未闭合补全、旧开局裁剪与思考标签兼容补丁
+ const fenced = '正文。\n```xml\n<UpdateVariable>\n<JSONPatch>\n[{"op":"replace","path":"/世界/天气","value":"雨"}]\n</JSONPatch>\n</UpdateVariable>\n```';
+ const unfenced = fenced.replace(compileRe(v33RegexByName['剥离变量块代码围栏']), v33RegexByName['剥离变量块代码围栏'].replaceString);
+ assert.doesNotMatch(unfenced, /```xml/);
+ assert.match(unfenced, /<UpdateVariable>/);
+
+ const truncated = '正文。\n<UpdateVariable>\n<JSONPatch>\n[{"op":"replace","path":"/世界/天气","value":"雨"}]';
+ const healed = truncated.replace(compileRe(v33RegexByName['补全未闭合变量更新块']), v33RegexByName['补全未闭合变量更新块'].replaceString);
+ assert.match(healed, /<\/JSONPatch>\s*<\/UpdateVariable>$/);
+
+ assert.equal(v33RegexByName['对AI裁剪旧开局设定'].minDepth, 2);
+ assert.equal(v33RegexByName['对AI裁剪旧开局设定'].promptOnly, true);
+
+ const tpBox = { globalThis: {} };
+ vm.runInNewContext(read('脚本/MVU思考标签兼容.js'), tpBox);
+ assert.equal(typeof tpBox.globalThis.__jyMvuThinkPatch.repair, 'function');
+ const thinkMsg = '<think>如果这里引用 `<think>` 假例子 <JSONPatch>[{"op":"replace","path":"/世界/天气","value":"雪"}]</JSONPatch></think>\n正文内容。\n<UpdateVariable><JSONPatch>[{"op":"replace","path":"/世界/天气","value":"晴"}]</JSONPatch></UpdateVariable>';
+ assert.equal(tpBox.globalThis.__jyMvuThinkPatch.findUpdateMarkupBlocks(thinkMsg, 'patch').length, 0, '未修复前嵌套思考标签会吞掉真实补丁');
+ const rescuedCommands = [];
+ tpBox.globalThis.__jyMvuThinkPatch.repair({}, rescuedCommands, thinkMsg);
+ assert.equal(rescuedCommands.length, 1, '思考标签兼容补丁必须忽略反引号引用并抢救出真实 JSONPatch');
+ assert.equal(rescuedCommands[0].args[1], '"晴"');
+
+ // 2. 第二梯队：正文媒介渲染（微信/WhatsApp、校园墙、平行视角）+ 旧楼折叠 + AI裁剪深度
+ assert.equal(v33RegexByName['正文手机通讯渲染'].maxDepth, 3);
+ assert.equal(v33RegexByName['旧楼层通讯折叠'].minDepth, 4);
+ assert.equal(v33RegexByName['对AI裁剪旧通讯与社媒'].minDepth, 4);
+ assert.equal(v33RegexByName['对AI裁剪旧平行视角'].minDepth, 2);
+ assert.equal(v33RegexByName['对AI裁剪旧平行视角'].promptOnly, true);
+
+ const sampleChat = '<chat app="WhatsApp" title="梁芷澄" draft="算了还是明天说">\n@time 22:15\n梁芷澄：你返咗宿未？\n梁芷澄：[语音 4"：记紧带伞]\n我：刚出港铁站\n梁芷澄：[红包：宵夜补贴]\n@领红包 我\n@输入中\n</chat>';
+ const sampleFeed = '<feed board="HKU Secrets" title="智华馆三楼今晚发生咩事" meta="3分钟前 · 薄扶林" hot="128赞 · 34评">\n1L 匿名港大生 [楼主 | 56赞]：刚才见到 Law Soc 两个大佬擦肩而过 [附图：智华馆玻璃走廊]\n17L 西环夜猫 [23赞]：回复 1L：瓜田在哪\n</feed>';
+ const samplePar = '<parallel>\n@scene 傅清岚 | 22:00-22:15 | 罗便臣道主卧 | 克制微凉\n她把半杯红酒搁在窗台，看着山脚港岛灯火。\n</parallel>';
+
+ const chatHtml = sampleChat.replace(compileRe(v33RegexByName['正文手机通讯渲染']), v33RegexByName['正文手机通讯渲染'].replaceString);
+ const feedHtml = sampleFeed.replace(compileRe(v33RegexByName['正文社媒校园墙渲染']), v33RegexByName['正文社媒校园墙渲染'].replaceString);
+ const parHtml = samplePar.replace(compileRe(v33RegexByName['正文平行视角渲染']), v33RegexByName['正文平行视角渲染'].replaceString);
+ const foldChat = sampleChat.replace(compileRe(v33RegexByName['旧楼层通讯折叠']), v33RegexByName['旧楼层通讯折叠'].replaceString);
+ assert.match(foldChat, /^<details class="jy-media-fold">/);
+ assert.equal(samplePar.replace(compileRe(v33RegexByName['对AI裁剪旧平行视角']), ''), '');
+
+ const mediaDom = new JSDOM(`<div id="chat">${chatHtml}${feedHtml}${parHtml}</div>`, { url: 'http://localhost', runScripts: 'dangerously' });
+ mediaDom.window.eval(read('脚本/正文媒介渲染.js'));
+ assert.ok(mediaDom.window.document.querySelector('.jy-mc-wa'), 'WhatsApp 聊天应渲染为 WA 主题外壳');
+ assert.ok(mediaDom.window.document.querySelector('.jy-mc-voice'), '应渲染可展开语音气泡');
+ assert.ok(mediaDom.window.document.querySelector('.jy-mc-money.is-red'), '应渲染红包卡片');
+ assert.ok(mediaDom.window.document.querySelector('.jy-mc-draft'), '应渲染未发送草稿栏');
+ assert.ok(mediaDom.window.document.querySelector('.jy-mf-shell.is-hku'), 'HKU 论坛应渲染为港大配色');
+ assert.ok(mediaDom.window.document.querySelector('.jy-mf-reply-tag'), '应渲染回复楼层徽章');
+ assert.ok(mediaDom.window.document.querySelector('.jy-mp-scene'), '应渲染平行视角暗线切片');
+ mediaDom.window.__jyMediaRendererV1.destroy();
+ mediaDom.window.close();
+
+ // 3. 第三梯队：0-Token 动态剧情导演 & 桌面小游戏 DLC & 全局 order 零重复
+ const dirTpl = read('世界书/扮演准则/动态剧情导演.yaml');
+ const dirRun = sd => ejs.render(dirTpl, { getvar: () => sd }).trim();
+ assert.equal(dirRun({ 世界:{当前校区:'香港大学',天气:'晴',时间段:'下午',日期:'2024/09/03'}, 剧情:{当前nsfw:false}, 梁芷澄:{是否在场:true,好感度:10} }), '');
+ assert.match(dirRun({ 世界:{当前校区:'香港大学'}, 剧情:{当前nsfw:false}, 梁芷澄:{是否在场:true}, 傅清岚:{是否在场:true} }), /母女暗涌/);
+ assert.match(dirRun({ 世界:{当前校区:'香港大学'}, 剧情:{当前nsfw:false}, 主角:{投资:{已开启:true,总盈亏:-45000}}, 梁芷澄:{是否在场:false} }), /浮亏较重/);
+
+ const pgDom = new JSDOM('<textarea id="send_textarea"></textarea>', { url: 'http://localhost', runScripts: 'dangerously' });
+ const pgWin = pgDom.window;
+ pgWin.SillyTavern = { getContext: () => ({ chat: [{ mes: '0' }] }) };
+ pgWin.getVariables = () => ({ stat_data: { 世界:{当前校区:'香港大学',当前位置:'兰桂坊卡座'}, 主角:{姓名:'林默'}, 梁芷澄:{是否在场:true,当前上装:'白衬衫',当前下装:'西装裙'}, 周嘉欣:{是否在场:true,当前上装:'牛仔外套',当前下装:'短裤'} } });
+ pgWin.eval(read('脚本/桌面小游戏.js'));
+ const royal = pgWin.__jyPartyGame.evalBest7([
+   {suit:'♠',rank:'A'},{suit:'♠',rank:'K'},{suit:'♠',rank:'Q'},{suit:'♠',rank:'J'},{suit:'♠',rank:'10'},{suit:'♥',rank:'2'},{suit:'♣',rank:'3'}
+ ]);
+ assert.equal(royal.label, '皇家同花顺');
+ pgWin.__jyPartyGame.open();
+ const pgModal = pgWin.document.getElementById('jy-party-game-modal');
+ assert.equal(pgModal.hidden, false);
+ assert.equal(pgModal.dataset.campus, '香港大学');
+ // 选德州扑克开局并弃牌快速走完结算流程，确认战报正确填入输入框
+ [...pgModal.querySelectorAll('[data-pick-game] button')].find(b => b.textContent.includes('德州')).click();
+ pgModal.querySelector('[data-pg-foot-actions] .primary').click();
+ [...pgModal.querySelectorAll('button')].find(b => b.textContent.includes('弃牌认输')).click();
+ [...pgModal.querySelectorAll('button')].find(b => b.textContent.includes('填入聊天输入框')).click();
+ assert.match(pgWin.document.getElementById('send_textarea').value, /\[聚会小游戏战报\] 游戏：快局德州扑克/);
+ assert.equal(pgModal.hidden, true);
+ pgWin.__jyPartyGame.destroy();
+ pgDom.window.close();
+
+ // 全局 order 去重守卫：同一挂载区（before_char/after_char/at_depth）内禁止重复 order
+ const seenOrder = new Map();
+ for (const [group, items] of Object.entries(manifest.entryManifest)) {
+   for (const [name, leaf] of Object.entries(items)) {
+     const pos = leaf.position || {};
+     const key = `${pos.type}:${pos.depth ?? ''}:${pos.order}`;
+     assert.ok(!seenOrder.has(key), `世界书 order 冲突: ${name} 与 ${seenOrder.get(key)} 同占 ${key}`);
+     seenOrder.set(key, `${group}/${name}`);
+   }
+ }
+ console.log('PASS: v3.3 全部新增能力（MVU容错、正文媒介/平行视角、0-Token导演、桌面小游戏与全局order零冲突）校验通过。');
+}

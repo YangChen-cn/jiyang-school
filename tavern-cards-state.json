@@ -1178,6 +1178,28 @@
           "type": "before_character_definition",
           "order": 127
         }
+      },
+      "[小游戏]桌面派对结算协议": {
+        "path": "世界书/扮演准则/桌面小游戏协议.yaml",
+        "keywords": [
+          "聚会小游戏战报",
+          "桌面小游戏结算"
+        ],
+        "abstract": "派对桌面小游戏（摇骰子/抽鬼牌/德州扑克）结果演绎与防重复结算协议（绿灯按需触发，未开局0 Token）",
+        "uid": 285,
+        "enabled": true,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "聚会小游戏战报",
+            "桌面小游戏结算"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 128
+        }
       }
     },
     "地理": {
@@ -6754,7 +6776,19 @@
           "script_file": "脚本/多功能悬浮球.js",
           "enabled": true,
           "id": "47b347f8-8d71-4cea-b2f8-689138aebd92",
-          "info": "多功能悬浮球：集成随身广播、太虚灵枢（都市修仙DLC开关）与灵脉图鉴；歌单与位置保存在本地。",
+          "info": "多功能悬浮球：集成随身广播、太虚灵枢（都市修仙DLC开关）、灵脉图鉴、聚会小游戏入口与主世界书模块总控。",
+          "button": {
+            "enabled": false,
+            "buttons": []
+          },
+          "data": {}
+        },
+        "桌面小游戏": {
+          "type": "script",
+          "script_file": "脚本/桌面小游戏.js",
+          "enabled": true,
+          "id": "c7d41e09-2b8a-4f16-a3c5-202612250305",
+          "info": "在场人物派对桌面小游戏 DLC：吹牛摇骰子 / 抽鬼牌 / 快局德州扑克，前端即时结算并生成战报联动正文演绎。",
           "button": {
             "enabled": false,
             "buttons": []

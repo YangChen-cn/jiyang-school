@@ -3351,51 +3351,69 @@ function openResearch(){
 }
   // HK_STOCK_END
 
-  const SHURABA_ENTRY_NAME = '修罗场冲突';
+  const WB_TOGGLE_ENTRIES = [
+    { entry: '修罗场冲突', label: '修罗场冲突', role: 'shuraba-enabled' },
+    { entry: '手机即时通讯', label: '正文仿真微信 / WhatsApp' },
+    { entry: '社媒与校园墙', label: '正文仿真校园墙 / 社媒' },
+    { entry: '平行视角', label: '平行视角 · 场外暗线' },
+    { entry: '[mvu_plot]动态剧情导演', label: '动态剧情导演（0-Token按需）' },
+  ];
   let shurabaProbe = 0;
   let shurabaBusy = false;
 
   async function renderShurabaSettings() {
     const form = player?.querySelector('[data-panel="relationship"]');
-    const toggle = form?.querySelector('[data-role="shuraba-enabled"]');
+    const toggles = [...(form?.querySelectorAll('[data-wb-toggle]') || [])];
     const status = form?.querySelector('[data-role="shuraba-status"]');
-    if (!toggle || !status) return;
+    if (!toggles.length || !status) return;
     const probe = ++shurabaProbe;
     const bookName = getDlcBookName();
     const read = api('getWorldbook');
     const update = api('updateWorldbookWith');
     if (!bookName || !read || !update) {
-      toggle.checked = false;
-      toggle.disabled = true;
-      status.textContent = '未检测到绑定的主世界书，无法切换「修罗场冲突」条目。';
+      toggles.forEach(t => { t.checked = false; t.disabled = true; });
+      status.textContent = '未检测到绑定的主世界书，无法切换世界书演出与规则条目。';
       return;
     }
-    toggle.disabled = true;
+    toggles.forEach(t => { t.disabled = true; });
     try {
       const entries = await read(bookName);
       if (probe !== shurabaProbe || !player?.isConnected) return;
-      const entry = entries.find(item => (item.name || item.comment) === SHURABA_ENTRY_NAME);
-      if (!entry) {
-        toggle.checked = false;
-        toggle.disabled = true;
-        status.textContent = '当前主世界书中未找到「修罗场冲突」条目。';
-        return;
+      const byName = new Map(entries.map(item => [item.name || item.comment, item]));
+      let shurabaState = null;
+      let foundCount = 0;
+      toggles.forEach(t => {
+        const entry = byName.get(t.dataset.wbToggle);
+        if (!entry) {
+          t.checked = false;
+          t.disabled = true;
+          return;
+        }
+        foundCount++;
+        const on = entry.enabled !== false;
+        t.checked = on;
+        t.disabled = shurabaBusy;
+        if (t.dataset.wbToggle === '修罗场冲突') shurabaState = on;
+      });
+      if (!foundCount) {
+        status.textContent = '当前主世界书中未找到可切换的规则条目。';
+      } else if (shurabaState !== null) {
+        status.textContent = shurabaState
+          ? '修罗场冲突已开启；上方开关直接读写主世界书并即时生效。'
+          : '修罗场冲突已关闭；上方开关直接读写主世界书并即时生效。';
+      } else {
+        status.textContent = `已同步 ${foundCount} 项主世界书演出与规则开关。`;
       }
-      const on = entry.enabled !== false;
-      toggle.checked = on;
-      toggle.disabled = shurabaBusy;
-      status.textContent = on
-        ? '当前已开启：主世界书常驻注入多人吃醋与撞破规则。'
-        : '当前已关闭：不再注入「修罗场冲突」世界书条目。';
     } catch (_) {
       if (probe !== shurabaProbe || !player?.isConnected) return;
-      toggle.disabled = true;
+      toggles.forEach(t => { t.disabled = true; });
       status.textContent = '读取主世界书失败，请稍后重试。';
     }
   }
 
   async function toggleShurabaEntry(event) {
     const toggle = event.currentTarget;
+    const entryName = toggle.dataset.wbToggle || '修罗场冲突';
     if (shurabaBusy) return;
     const want = Boolean(toggle.checked);
     const bookName = getDlcBookName();
@@ -3404,7 +3422,7 @@ function openResearch(){
     const status = player?.querySelector('[data-role="shuraba-status"]');
     if (!bookName || !read || !update) {
       toggle.checked = !want;
-      warn('未检测到绑定的主世界书，无法切换「修罗场冲突」条目。');
+      warn(`未检测到绑定的主世界书，无法切换「${entryName}」条目。`);
       return;
     }
     shurabaBusy = true;
@@ -3413,20 +3431,20 @@ function openResearch(){
     try {
       let found = false;
       await update(bookName, current => current.map(entry => {
-        if ((entry.name || entry.comment) !== SHURABA_ENTRY_NAME) return entry;
+        if ((entry.name || entry.comment) !== entryName) return entry;
         found = true;
         return { ...entry, enabled: want };
       }), { render: 'immediate' });
-      if (!found) throw new Error('当前主世界书中未找到「修罗场冲突」条目。');
+      if (!found) throw new Error(`当前主世界书中未找到「${entryName}」条目。`);
       if (status) {
         status.textContent = want
-          ? '当前已开启：主世界书常驻注入多人吃醋与撞破规则。'
-          : '当前已关闭：不再注入「修罗场冲突」世界书条目。';
+          ? `「${entryName}」已开启；开关直接读写主世界书并即时生效。`
+          : `「${entryName}」已关闭；开关直接读写主世界书并即时生效。`;
       }
-      notify(want ? '已开启主世界书「修罗场冲突」条目。' : '已关闭主世界书「修罗场冲突」条目。');
+      notify(want ? `已开启主世界书「${entryName}」条目。` : `已关闭主世界书「${entryName}」条目。`);
     } catch (error) {
       toggle.checked = !want;
-      warn(error?.message || '切换「修罗场冲突」条目失败，请重试。');
+      warn(error?.message || `切换「${entryName}」条目失败，请重试。`);
     } finally {
       shurabaBusy = false;
       if (toggle.isConnected) toggle.disabled = false;
@@ -3644,6 +3662,7 @@ function openResearch(){
       <button type="button" class="jy-music-head" data-role="drag-handle" aria-label="青春校园多功能悬浮球" aria-controls="${ROOT_ID}-body"><span class="jy-music-brand">青春校园 · 多功能台</span><span class="jy-head-dlc-pill" data-role="head-dlc-pill" hidden>灵脉已启</span><span class="jy-music-head-tip">点击收起</span><span class="jy-music-ball">校园</span></button>
       <div class="jy-music-body" id="${ROOT_ID}-body">
         <button type="button" data-book-launch style="width:100%;min-height:44px;margin-bottom:8px">打开校园手册　↗</button>
+        <button type="button" data-party-open style="width:100%;min-height:38px;margin-bottom:8px">聚会小游戏 · 骰子/抽鬼牌/德州　↗</button>
         <button type="button" hidden data-research-open style="width:100%;min-height:44px;margin-bottom:8px">科研手册 · 导师与成果　↗</button>
         <button type="button" hidden data-stock-open style="width:100%;min-height:44px;margin-bottom:8px">港美股 · 钱包与持仓　↗</button>
         <div class="jy-console-tabs" role="tablist" aria-label="多功能控制台页签">
@@ -3733,8 +3752,8 @@ function openResearch(){
           </fieldset>
           <div class="jy-dlc-meta" data-role="affection-unavailable" hidden>无法读取当前聊天的关系设置。</div>
           <div class="jy-affection-settings" data-role="shuraba-box" style="margin-top:8px">
-            <label class="jy-affection-row"><span>启用修罗场冲突条目</span><input type="checkbox" data-role="shuraba-enabled" checked></label>
-            <div class="jy-dlc-meta" data-role="shuraba-status">直接开关主世界书「修罗场冲突」条目，关闭后不再注入多人吃醋与撞破规则。</div>
+            ${WB_TOGGLE_ENTRIES.map(item => `<label class="jy-affection-row"><span>${item.label}</span><input type="checkbox" data-wb-toggle="${item.entry}"${item.role ? ` data-role="${item.role}"` : ''} checked></label>`).join('')}
+            <div class="jy-dlc-meta" data-role="shuraba-status">直接开关主世界书演出与规则条目，关闭后不再注入对应规则。</div>
           </div>
         </form>
         <div class="jy-music-notice" data-role="notice" aria-live="polite"></div>
@@ -3751,6 +3770,14 @@ function openResearch(){
 
     player.querySelector('[data-research-open]').onclick = openResearch;
     player.querySelector('[data-stock-open]').onclick = openHkDesk;
+    player.querySelector('[data-party-open]').onclick = () => {
+      if (typeof appWindow.__jyPartyGame?.open === 'function') {
+        setCollapsed(true);
+        appWindow.__jyPartyGame.open();
+      } else {
+        warn('请确认卡内「桌面小游戏」脚本已启用。');
+      }
+    };
     player.querySelector('[data-book-launch]').onclick = () => {
       setCollapsed(true);
       appWindow.__jyStatusEngineV1?.openLatest?.();
@@ -3791,7 +3818,7 @@ function openResearch(){
     player.querySelector('[data-role="ambient-volume"]')?.addEventListener('input', event => setAmbientVolume(event.target.value));
     player.querySelector('[data-role="dlc-pace"]').addEventListener('change', event => applyDlcPaceChange(event.target.value));
     player.querySelector('[data-panel="relationship"]').addEventListener('submit', saveAffectionSettings);
-    player.querySelector('[data-role="shuraba-enabled"]').addEventListener('change', toggleShurabaEntry);
+    player.querySelectorAll('[data-wb-toggle]').forEach(el => el.addEventListener('change', toggleShurabaEntry));
 
     const progress = player.querySelector('[data-role="progress"]');
     progress.addEventListener('pointerdown', event => {
