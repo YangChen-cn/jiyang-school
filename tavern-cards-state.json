@@ -1122,6 +1122,48 @@
           "type": "before_character_definition",
           "order": 122
         }
+      },
+      "手机即时通讯": {
+        "path": "世界书/扮演准则/手机即时通讯.yaml",
+        "keywords": [],
+        "abstract": "正文内联手机微信/WhatsApp消息气泡协议，零变量占用",
+        "uid": 281,
+        "enabled": true,
+        "strategy": {
+          "type": "constant"
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 124
+        }
+      },
+      "社媒与校园墙": {
+        "path": "世界书/扮演准则/社媒与校园墙.yaml",
+        "keywords": [],
+        "abstract": "正文内联表白墙/论坛/IG/小红书跳号热评卡片协议，零变量占用",
+        "uid": 282,
+        "enabled": true,
+        "strategy": {
+          "type": "constant"
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 125
+        }
+      },
+      "平行视角": {
+        "path": "世界书/扮演准则/平行视角.yaml",
+        "keywords": [],
+        "abstract": "跨时段或暗线发酵时的场外平行视角切片协议（对AI 2楼后自动裁剪防全知）",
+        "uid": 283,
+        "enabled": true,
+        "strategy": {
+          "type": "constant"
+        },
+        "position": {
+          "type": "before_character_definition",
+          "order": 126
+        }
       }
     },
     "地理": {
@@ -6669,6 +6711,18 @@
           },
           "data": {}
         },
+        "正文媒介渲染": {
+          "type": "script",
+          "script_file": "脚本/正文媒介渲染.js",
+          "enabled": true,
+          "id": "b6c29d04-5f12-4a91-9e18-202612250302",
+          "info": "原生 DOM 零 iframe 渲染正文内联手机消息（微信/WhatsApp）、校园墙/社媒热评与平行视角暗线卡片。",
+          "button": {
+            "enabled": false,
+            "buttons": []
+          },
+          "data": {}
+        },
         "状态栏引擎": {
           "type": "script",
           "script_file": "脚本/状态栏渲染引擎.js",
@@ -6900,6 +6954,134 @@
       "runOnEdit": true,
       "substituteRegex": 0,
       "minDepth": null,
+      "maxDepth": null
+    },
+    "正文手机通讯渲染": {
+      "id": "f190c311-8d4a-4e21-9b11-202612250302",
+      "findRegex": "/<(?:chat|wechat)\\b([^>]*)>\\s*([\\s\\S]*?)\\s*<\\/(?:chat|wechat)>/gi",
+      "replaceString": "<section class=\"jy-media-box jy-media-chat\"><div class=\"jy-media-meta\">$1</div><pre class=\"jy-media-raw\">$2</pre></section>",
+      "trimStrings": [],
+      "placement": [
+        2
+      ],
+      "disabled": false,
+      "markdownOnly": true,
+      "promptOnly": false,
+      "runOnEdit": true,
+      "substituteRegex": 0,
+      "minDepth": null,
+      "maxDepth": 3
+    },
+    "正文社媒校园墙渲染": {
+      "id": "f190c312-8d4a-4e21-9b12-202612250302",
+      "findRegex": "/<(?:feed|forum)\\b([^>]*)>\\s*([\\s\\S]*?)\\s*<\\/(?:feed|forum)>/gi",
+      "replaceString": "<section class=\"jy-media-box jy-media-feed\"><div class=\"jy-media-meta\">$1</div><pre class=\"jy-media-raw\">$2</pre></section>",
+      "trimStrings": [],
+      "placement": [
+        2
+      ],
+      "disabled": false,
+      "markdownOnly": true,
+      "promptOnly": false,
+      "runOnEdit": true,
+      "substituteRegex": 0,
+      "minDepth": null,
+      "maxDepth": 3
+    },
+    "正文平行视角渲染": {
+      "id": "f190c313-8d4a-4e21-9b13-202612250302",
+      "findRegex": "/<parallel\\b([^>]*)>\\s*([\\s\\S]*?)\\s*<\\/parallel>/gi",
+      "replaceString": "<section class=\"jy-media-box jy-media-parallel\"><div class=\"jy-media-meta\">$1</div><pre class=\"jy-media-raw\">$2</pre></section>",
+      "trimStrings": [],
+      "placement": [
+        2
+      ],
+      "disabled": false,
+      "markdownOnly": true,
+      "promptOnly": false,
+      "runOnEdit": true,
+      "substituteRegex": 0,
+      "minDepth": null,
+      "maxDepth": 3
+    },
+    "旧楼层通讯折叠": {
+      "id": "f190c314-8d4a-4e21-9b14-202612250302",
+      "findRegex": "/<(?:chat|wechat)\\b(?:[^>]*?\\btitle=[\"“]([^\"”]*)[\"”])?[^>]*>\\s*([\\s\\S]*?)\\s*<\\/(?:chat|wechat)>/gi",
+      "replaceString": "<details class=\"jy-media-fold\"><summary>💬 手机消息记录 $1</summary><pre class=\"jy-media-fold-body\">$2</pre></details>",
+      "trimStrings": [],
+      "placement": [
+        2
+      ],
+      "disabled": false,
+      "markdownOnly": true,
+      "promptOnly": false,
+      "runOnEdit": true,
+      "substituteRegex": 0,
+      "minDepth": 4,
+      "maxDepth": null
+    },
+    "旧楼层社媒折叠": {
+      "id": "f190c315-8d4a-4e21-9b15-202612250302",
+      "findRegex": "/<(?:feed|forum)\\b(?:[^>]*?\\btitle=[\"“]([^\"”]*)[\"”])?[^>]*>\\s*([\\s\\S]*?)\\s*<\\/(?:feed|forum)>/gi",
+      "replaceString": "<details class=\"jy-media-fold\"><summary>📱 社媒 / 校园墙 $1</summary><pre class=\"jy-media-fold-body\">$2</pre></details>",
+      "trimStrings": [],
+      "placement": [
+        2
+      ],
+      "disabled": false,
+      "markdownOnly": true,
+      "promptOnly": false,
+      "runOnEdit": true,
+      "substituteRegex": 0,
+      "minDepth": 4,
+      "maxDepth": null
+    },
+    "旧楼层平行视角折叠": {
+      "id": "f190c316-8d4a-4e21-9b16-202612250302",
+      "findRegex": "/<parallel\\b[^>]*>\\s*([\\s\\S]*?)\\s*<\\/parallel>/gi",
+      "replaceString": "<details class=\"jy-media-fold\"><summary>🎞️ 平行视角 · 场外暗线</summary><pre class=\"jy-media-fold-body\">$1</pre></details>",
+      "trimStrings": [],
+      "placement": [
+        2
+      ],
+      "disabled": false,
+      "markdownOnly": true,
+      "promptOnly": false,
+      "runOnEdit": true,
+      "substituteRegex": 0,
+      "minDepth": 4,
+      "maxDepth": null
+    },
+    "对AI裁剪旧通讯与社媒": {
+      "id": "f190c317-8d4a-4e21-9b17-202612250302",
+      "findRegex": "/<(chat|wechat|feed|forum)\\b[^>]*>[\\s\\S]*?<\\/\\1>/gi",
+      "replaceString": "",
+      "trimStrings": [],
+      "placement": [
+        2
+      ],
+      "disabled": false,
+      "markdownOnly": false,
+      "promptOnly": true,
+      "runOnEdit": false,
+      "substituteRegex": 0,
+      "minDepth": 4,
+      "maxDepth": null
+    },
+    "对AI裁剪旧平行视角": {
+      "id": "f190c318-8d4a-4e21-9b18-202612250302",
+      "findRegex": "/<parallel\\b[^>]*>[\\s\\S]*?<\\/parallel>/gi",
+      "replaceString": "",
+      "trimStrings": [],
+      "placement": [
+        2
+      ],
+      "disabled": false,
+      "markdownOnly": false,
+      "promptOnly": true,
+      "runOnEdit": false,
+      "substituteRegex": 0,
+      "minDepth": 2,
       "maxDepth": null
     }
   }
