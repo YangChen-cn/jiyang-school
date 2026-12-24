@@ -1,6 +1,6 @@
 {
-  "projectName": "青春校园物语v3.2",
-  "worldbookName": "青春校园物语v3.2",
+  "projectName": "青春校园物语v3.3",
+  "worldbookName": "青春校园物语v3.3",
   "form": "charactercard",
   "mvu": true,
   "entryManifest": {
@@ -6572,14 +6572,14 @@
     "role": "system",
     "depth": 0
   },
-  "avatar": "青春校园物语v3.2.png",
+  "avatar": "青春校园物语v3.3.png",
   "description": "",
   "first_messages": [
     "开场白/0.txt"
   ],
   "creator": "",
   "creator_notes": "",
-  "version": "v3.2",
+  "version": "v3.3",
   "create_date": "2026-06-24T15:20:28.960Z",
   "extensions": {
     "tavern_helper": {
@@ -6629,6 +6629,18 @@
           "info": "",
           "button": {
             "enabled": true,
+            "buttons": []
+          },
+          "data": {}
+        },
+        "MVU思考标签兼容": {
+          "type": "script",
+          "script_file": "脚本/MVU思考标签兼容.js",
+          "enabled": true,
+          "id": "e4a92c10-7b33-4a8e-91c4-202612250301",
+          "info": "MVU 思考标签兼容补丁（MIT）：屏蔽思维链中引用的变量标签，防模型输出思考块时干扰 JSONPatch 解析。",
+          "button": {
+            "enabled": false,
             "buttons": []
           },
           "data": {}
@@ -6693,6 +6705,38 @@
     }
   },
   "regex_scripts": {
+    "剥离变量块代码围栏": {
+      "id": "f190c301-8d4a-4e21-9b01-202612250301",
+      "findRegex": "/(?<=^|\\n)[ \\t]*```(?:xml|json|jsonc|json5|txt|text)?[ \\t]*\\r?\\n(?=[ \\t]*(?:<UpdateVariable\\b|<JSONPatch\\b))([\\s\\S]*?)(?:\\r?\\n)?[ \\t]*```(?=[ \\t]*(?:\\r?\\n|$))/gi",
+      "replaceString": "$1",
+      "trimStrings": [],
+      "placement": [
+        2
+      ],
+      "disabled": false,
+      "markdownOnly": false,
+      "promptOnly": false,
+      "runOnEdit": false,
+      "substituteRegex": 0,
+      "minDepth": null,
+      "maxDepth": null
+    },
+    "补全未闭合变量更新块": {
+      "id": "f190c302-8d4a-4e21-9b02-202612250302",
+      "findRegex": "/(<UpdateVariable\\b[^>]*>(?:(?!<\\/UpdateVariable\\s*>)[\\s\\S])*?<JSONPatch\\b[^>]*>(?:(?!<\\/JSONPatch\\s*>)[\\s\\S])*?\\])(?=[ \\t\\r\\n]*$)/i",
+      "replaceString": "$1\n</JSONPatch>\n</UpdateVariable>",
+      "trimStrings": [],
+      "placement": [
+        2
+      ],
+      "disabled": false,
+      "markdownOnly": false,
+      "promptOnly": false,
+      "runOnEdit": false,
+      "substituteRegex": 0,
+      "minDepth": null,
+      "maxDepth": null
+    },
     "对AI隐藏状态栏": {
       "id": "b5f2606f-69cc-4a6a-8ebb-bd8a3b7f671f",
       "findRegex": "<StatusPlaceHolderImpl/>",
@@ -6823,6 +6867,22 @@
       "runOnEdit": true,
       "substituteRegex": 0,
       "minDepth": null,
+      "maxDepth": null
+    },
+    "对AI裁剪旧开局设定": {
+      "id": "f190c303-8d4a-4e21-9b03-202612250303",
+      "findRegex": "/<letter>\\s*<initial_setup>[\\s\\S]*?<\\/initial_setup>\\s*<\\/letter>/gi",
+      "replaceString": "",
+      "trimStrings": [],
+      "placement": [
+        1
+      ],
+      "disabled": false,
+      "markdownOnly": false,
+      "promptOnly": true,
+      "runOnEdit": false,
+      "substituteRegex": 0,
+      "minDepth": 2,
       "maxDepth": null
     },
     "隐藏变量列表原文": {
