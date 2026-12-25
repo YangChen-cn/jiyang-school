@@ -14,7 +14,8 @@ const _dNsfw = _dPlot['当前nsfw'] === true;
 const _dHkuNames = ['梁芷澄', '周嘉欣', '林清禾', '顾以宁', '沈砚秋', '伊丽莎白', '叶咏诗', '陆舒然', '黎思琪', '傅清岚'];
 const _dJyNames = ['苏晚棠', '温书语', '沈若微', '许念安', '陈芷汀', '慕佳芊', '虞淑婉', '云清晏', '谢昭宁'];
 const _dPool = _dCampus === '香港大学' ? _dHkuNames : _dJyNames;
-const _dPresent = _dPool.filter(n => _dSd[n] && _dSd[n]['是否在场'] === true);
+const _dRemoteRe = /通话|视频|微信|WhatsApp|短信|消息|线上|远程/i;
+const _dPresent = _dPool.filter(n => _dSd[n] && _dSd[n]['是否在场'] === true && !_dRemoteRe.test(String(_dSd[n]['所在位置'] || '')));
 const _dHas = n => _dPresent.includes(n);
 const _dCue = [];
 

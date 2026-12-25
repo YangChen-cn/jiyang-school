@@ -1583,7 +1583,10 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.doesNotMatch(rulesOff,/云清晏|谢昭宁|灵气复苏|主角\.修行|观澜|道侣|观风|执剑/);
  assert.match(rulesOn,/云清晏\.好感度[\s\S]*观澜[\s\S]*问道[\s\S]*动念[\s\S]*同参[\s\S]*道侣/);
  assert.match(rulesOn,/谢昭宁\.好感度[\s\S]*观风[\s\S]*试锋[\s\S]*折腰[\s\S]*同袍[\s\S]*执剑/);
- assert.match(rulesOn,/\$\{云清晏\|谢昭宁\}\.是否在场:\s+type: boolean\s+check:\s+- 初始 false；同场可见闻翻 true/);
+ assert.match(rulesOn,/\$\{云清晏\|谢昭宁\}\.是否在场:\s+type: boolean\s+check:\s+- 初始 false；凡本轮实际出场互动/);
+ assert.match(read('世界书/变量/变量更新规则.yaml'), /通话\/视频、微信\/短信收发.*翻 true/);
+ assert.match(read('世界书/变量/变量更新规则.yaml'), /通话\/视频、WhatsApp\/微信\/短信收发.*翻 true/);
+ assert.match(read('世界书/扮演准则/手机即时通讯.yaml'), /是否在场=true.*更新其好感度/);
  assert.doesNotMatch(rulesOn,/已入班/);
  assert.doesNotMatch(rulesOff,/修士风闻|学术新闻/);
  assert.doesNotMatch(rulesHku,/学术新闻/);
