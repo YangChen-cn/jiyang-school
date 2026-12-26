@@ -3053,6 +3053,20 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.ok(mediaDom.window.document.querySelector('.jy-mf-shell.is-hku'), 'HKU 论坛应渲染为港大配色');
  assert.ok(mediaDom.window.document.querySelector('.jy-mf-reply-tag'), '应渲染回复楼层徽章');
  assert.ok(mediaDom.window.document.querySelector('.jy-mp-scene'), '应渲染平行视角暗线切片');
+ // 酒馆 1.19 会为消息类名加前缀，并用 q 包住属性值。
+ const mediaRoot = mediaDom.window.document.getElementById('chat');
+ const wxHtml = chatHtml.replace('WhatsApp', '微信');
+ mediaRoot.innerHTML = (wxHtml + chatHtml + feedHtml + parHtml + foldChat)
+   .replaceAll('jy-media-', 'custom-jy-media-').replace('title="梁芷澄"', 'title=<q>"梁芷澄"</q>');
+ mediaDom.window.__jyMediaRendererV1.scan();
+ mediaDom.window.__jyMediaRendererV1.scan();
+ assert.equal(mediaRoot.querySelectorAll('.jy-mc-shell').length, 2);
+ assert.equal(mediaRoot.querySelector('.jy-mc-wx .jy-mc-title').textContent, '梁芷澄');
+ assert.ok(mediaRoot.querySelector('.jy-mc-wa .jy-mc-sys-time'));
+ assert.ok(mediaRoot.querySelector('.jy-mf-shell.is-hku'));
+ assert.ok(mediaRoot.querySelector('.jy-mp-scene'));
+ assert.ok(mediaRoot.querySelector('.jy-media-fold .jy-media-fold-body'));
+ assert.equal(mediaRoot.querySelectorAll('.custom-jy-media-raw').length, 0);
  mediaDom.window.__jyMediaRendererV1.destroy();
  mediaDom.window.close();
 

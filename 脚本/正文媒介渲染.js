@@ -376,6 +376,14 @@
   }
 
   function scan() {
+    // 酒馆会给消息 HTML 中的类名加 custom-，仅为正则生成的媒介节点补回原类名。
+    doc.querySelectorAll('#chat .custom-jy-media-box:not(.jy-media-box), #chat .custom-jy-media-fold:not(.jy-media-fold)').forEach(root => {
+      for (const node of [root, ...root.children]) {
+        for (const cls of node.classList) {
+          if (cls.startsWith('custom-jy-media-')) node.classList.add(cls.slice('custom-'.length));
+        }
+      }
+    });
     const theme = currentTheme();
     doc.querySelectorAll('.jy-media-box').forEach(box => {
       if (box.dataset.jyMediaDone !== '1') processBox(box);
