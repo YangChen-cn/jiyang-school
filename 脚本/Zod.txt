@@ -425,10 +425,6 @@ export const Schema = z.object({
     擅长与学业: z.string().prefault(''),
     家庭背景: z.string().prefault(''),
     修行: z.object(PlayerCultivationFields).optional(),
-    重要物品: z.array(z.object({
-      名称: z.string(),
-      描述: z.string(),
-    })).prefault([]),
   }).prefault({}),
 }).prefault({});
 // 旧档仅有篇数，用一行保留评定权重，避免虚构书目。
@@ -1513,6 +1509,8 @@ $(async () => {
     }
     // MVU carries old fields forward. Retire these keys on the newly written floor only.
     delete state?.凌知夏;
+    delete state?.世界?.私密程度;
+    delete state?.主角?.重要物品;
     delete state?.云清晏?.已入班;
     delete state?.剧情?.当日关系增量;
     delete state?.剧情?.关系确立;

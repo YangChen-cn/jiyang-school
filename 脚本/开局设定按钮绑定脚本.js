@@ -1319,7 +1319,6 @@
     patches.push(['主角.性格', formData['性格'] === '未设定' ? '' : formData['性格']]);
     patches.push(['主角.擅长与学业', formData['擅长与学业'] === '未设定' ? '' : formData['擅长与学业']]);
     patches.push(['主角.家庭背景', formData['家庭背景'] === '未设定' ? '' : formData['家庭背景']]);
-    patches.push(['主角.重要物品', parseOpeningItems(formData['重要物品'])]);
 
     if (scene && (campus === '暨阳中学' || campus === '香港大学')) {
       var targetChars = campus === '香港大学' ? HKU_CHARACTER_NAMES : CHARACTER_NAMES;
@@ -1538,8 +1537,9 @@
       当前事件: '', 当前nsfw: false, 校园活动: '', 学期: ''
     }, next.stat_data.剧情 || {});
     next.stat_data.主角 = Object.assign({
-      姓名: '', 年龄: '', 出生日期: '', 性别: '', 班级: '', 当前位置: '', 外貌: '', 性格: '', 擅长与学业: '', 家庭背景: '', 重要物品: []
+      姓名: '', 年龄: '', 出生日期: '', 性别: '', 班级: '', 当前位置: '', 外貌: '', 性格: '', 擅长与学业: '', 家庭背景: ''
     }, next.stat_data.主角 || {});
+    delete next.stat_data.主角.重要物品;
     delete next.stat_data.主角.技能;
     delete next.stat_data.主角.钱包;
     delete next.stat_data.主角.科研;

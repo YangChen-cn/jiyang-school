@@ -127,6 +127,8 @@ const out = [
   '    }',
   '    // MVU carries old fields forward. Retire these keys on the newly written floor only.',
   '    delete state?.凌知夏;',
+  '    delete state?.世界?.私密程度;',
+  '    delete state?.主角?.重要物品;',
   '    delete state?.云清晏?.已入班;',
   '    delete state?.剧情?.当日关系增量;',
   '    delete state?.剧情?.关系确立;',

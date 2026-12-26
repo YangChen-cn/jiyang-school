@@ -421,10 +421,6 @@ export const Schema = z.object({
     擅长与学业: z.string().prefault(''),
     家庭背景: z.string().prefault(''),
     修行: z.object(PlayerCultivationFields).optional(),
-    重要物品: z.array(z.object({
-      名称: z.string(),
-      描述: z.string(),
-    })).prefault([]),
   }).prefault({}),
 }).prefault({});
 

@@ -45,7 +45,7 @@ assert.equal(dlcBox.progress('2022-07-01','2022-06-30',2020,'慢热').totalDays,
 const schemaBox = {z,_}; vm.createContext(schemaBox);
 vm.runInContext(read('schema.ts').replace('export const Schema','const Schema').replace(/^export type .*$/gm,'')+'\nthis.schema = Schema;', schemaBox);
 const old = schemaBox.schema.parse({世界:{当前位置:'我找到的小巷'},主角:{姓名:'测试同学',重要物品:[{名称:'借书',描述:'已借未还'}]},苏晚棠:{好感度:17}});
-assert.equal(old.世界.当前位置,'我找到的小巷');assert.equal(old.苏晚棠.好感度,17);assert.equal(old.主角.重要物品.length,1);
+assert.equal(old.世界.当前位置,'我找到的小巷');assert.equal(old.苏晚棠.好感度,17);assert.equal(old.主角.重要物品,undefined);
 assert.equal(old.校园.有效公告.length,0);
 assert.equal(old.校园.动态流.length,0);
 const manifest = JSON.parse(read('tavern-cards-state.json'));
@@ -158,7 +158,7 @@ async function checkOpeningArchives() {
      世界: { 当前校区:'', 起始年份:'', 日期:'', 星期:'', 时间段:'', 天气:'', 当前位置:'', 所在区域:'' },
      剧情: { 当前事件:'', 当前nsfw:false, 校园活动:'', 学期:'' },
      校园: { 有效公告:[], 动态流:[], 日程:{} },
-     主角: { 姓名:'', 年龄:'', 出生日期:'', 性别:'', 班级:'', 当前位置:'', 外貌:'', 性格:'', 擅长与学业:'', 家庭背景:'', 重要物品:[] }
+     主角: { 姓名:'', 年龄:'', 出生日期:'', 性别:'', 班级:'', 当前位置:'', 外貌:'', 性格:'', 擅长与学业:'', 家庭背景:'' }
    });
    w.Mvu = {
      getMvuData: async () => savedFloorZero || ({ stat_data: initStatTemplate() }),
@@ -543,10 +543,10 @@ function checkRetiredCharacter(write) {
  const exact=JSON.stringify(history);
  const checked=schemaBox.schema.parse(history);
  assert.equal(checked.凌知夏,undefined);
+ assert.equal(checked.主角.重要物品,undefined);
  assert.equal(checked.苏晚棠.好感度,12);
  const snapshot=ejs.render(read('世界书/变量/变量列表.txt'),{getvar:()=>history});
- assert.doesNotMatch(snapshot,/凌知夏|当日关系增量|重大情感申请|已结算重大情感事件|推进节奏|事件冷却|上次焦点角色/);
- assert.match(snapshot,/竞赛笔记/);
+ assert.doesNotMatch(snapshot,/凌知夏|重要物品|竞赛笔记|当日关系增量|重大情感申请|已结算重大情感事件|推进节奏|事件冷却|上次焦点角色/);
  const continued=structuredClone(history);
  write({variables:{stat_data:continued}});
  assert.equal(continued.凌知夏,undefined);
@@ -557,7 +557,7 @@ function checkRetiredCharacter(write) {
  assert.equal(continued.剧情.事件冷却,undefined);
  assert.equal(continued.剧情.上次焦点角色,undefined);
  assert.equal(continued.苏晚棠.好感度,12);
- assert.equal(continued.主角.重要物品[0].名称,'竞赛笔记');
+ assert.equal(continued.主角.重要物品,undefined);
  assert.equal(JSON.stringify(history),exact);
  assert.doesNotMatch(html,/stat_data\.凌知夏|avatars\/zhixia/);
  assert.doesNotMatch(read('脚本/正文对白.js'),/avatars\/zhixia/);
@@ -1167,13 +1167,12 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  update();
  assert.equal(state.校园.日程.arts.状态,'已结束');
  assert.deepEqual(Array.from(state.校园.有效公告, post=>post.标识),['midterm']);
- const pupil={世界:{起始年份:'2030',日期:'2031/02/20'},剧情:{学期:'高二下'},主角:{年龄:'21岁',班级:'暨阳中学高二重点班学生',重要物品:[{名称:'借书',描述:'已借未还'}]},苏晚棠:{好感度:96}};
+ const pupil={世界:{起始年份:'2030',日期:'2031/02/20'},剧情:{学期:'高二下'},主角:{年龄:'21岁',班级:'暨阳中学高二重点班学生'},苏晚棠:{好感度:96}};
  const pupilTurn=(date,period)=>{
    pupil.世界.日期=date;
    callbackBox.write({variables:{stat_data:pupil}});
    assert.equal(pupil.剧情.学期,period);
    assert.equal(pupil.苏晚棠.好感度,96);
-   assert.equal(pupil.主角.重要物品[0].名称,'借书');
  };
  pupilTurn('2031/02/20','高二上');
  pupilTurn('2031/02/21','高二下');
