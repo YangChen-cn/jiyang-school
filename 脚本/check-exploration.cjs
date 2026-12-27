@@ -3179,7 +3179,25 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.strictEqual(streamMesText.querySelector('.jy-mp-scene'), pScene1, 'parallel 切片流式续字应原地复用节点');
  assert.equal(pScene1.querySelector('.jy-mp-text').textContent, '她放下茶杯，望向窗外。');
 
- // 流式结束后补齐场景横幅与时间线，并验证安全销毁
+ // 流式结束后补齐场景横幅与时间线，并验证未换行内联对白（含叙事+气泡、同段多气泡、流式未闭合内联气泡与安全销毁）
+ streamState.isFinished = false;
+ streamMesText.innerHTML =
+   '<p>梁芷澄板着脸，<em>一本正经</em>地转移话题：{梁芷澄}「我头先系俾你吓亲咋！」说完转身抱紧判例集。</p>' +
+   '<p>{周嘉欣}「走啦！」{林清禾}「等等我</p>';
+ await flushMicrotasks();
+ const inlineRows = streamMesText.querySelectorAll('[data-jy-dialogue-row]');
+ assert.equal(inlineRows.length, 3, '未换行的内联对白、同段多对白与流式末尾未闭合对白均应渲染为气泡');
+ assert.equal(inlineRows[0].dataset.speakerCanon, '梁芷澄');
+ assert.equal(inlineRows[0].querySelector('[data-jy-dialogue-body]').textContent, '「我头先系俾你吓亲咋！」');
+ assert.equal(inlineRows[1].dataset.speakerCanon, '周嘉欣');
+ assert.equal(inlineRows[2].dataset.speakerCanon, '林清禾');
+ assert.equal(inlineRows[2].dataset.jyStreaming, 'true');
+ assert.equal(inlineRows[2].querySelector('[data-jy-dialogue-body]').textContent, '「等等我');
+ const inlinePlains = [...streamMesText.querySelectorAll('[data-jy-dialogue-plain]')];
+ assert.equal(inlinePlains.length, 2, '气泡前后的同段叙事应完整保留');
+ assert.equal(inlinePlains[0].querySelector('em')?.textContent, '一本正经', '前缀叙事中的内联格式应保留');
+ assert.match(inlinePlains[1].textContent, /说完转身抱紧判例集/);
+
  streamState.isFinished = true;
  (streamEvents.generation_ended || []).forEach(fn => fn());
  await new Promise(r => sw.setTimeout(r, 60));
@@ -3187,7 +3205,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  assert.equal(streamMesText.querySelector('[data-jy-clock] time').textContent, '22:10 – 22:18');
  sw.__jyDialogue.destroy();
  sw.__jyMediaRendererV1.destroy();
- assert.match(streamMesText.textContent, /\{梁芷澄\}「你今晚有空吗？」/);
+ assert.match(streamMesText.textContent, /\{梁芷澄\}「我头先系俾你吓亲咋！」/);
  streamDom.window.close();
 
  // 3. 第三梯队：0-Token 动态剧情导演 & 桌面小游戏 DLC & 全局 order 零重复

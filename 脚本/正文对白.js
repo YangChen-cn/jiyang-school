@@ -176,19 +176,85 @@
   }
   syncTheme();
 
-  function parseLine(raw, allowUnclosed) {
-    const trimmed = raw.trim();
-    const match = trimmed.match(/^\{([^{}\n<>]{1,40})\}\s*[:：]?\s*(?:「([^「」\n]+)」|“([^“”\n]+)”|"([^"\n]+)")$/u);
-    if (match) {
+  const INLINE_CLOSED_RE = /\{([^{}\n<>]{1,40})\}\s*[:：]?\s*(?:「([^「」\n]+)」|“([^“”\n]+)”|"([^"\n]+)")/gu;
+  const TAIL_OPEN_RE = /\{([^{}\n<>]{1,40})\}\s*[:：]?\s*(?:「([^「」\n]*)|“([^“”\n]*)|"([^"\n]*))$/u;
+
+  function parseLineSegments(raw, allowUnclosed) {
+    const segments = [];
+    let hasDialogue = false;
+    let cursor = 0;
+    let match;
+    INLINE_CLOSED_RE.lastIndex = 0;
+    while ((match = INLINE_CLOSED_RE.exec(raw))) {
       const name = match[1].trim();
-      if (!name || reserved.has(name)) return null;
-      return { name, body: match[2] ?? match[3] ?? match[4], open: false };
+      if (!name || reserved.has(name)) continue;
+      if (match.index > cursor) {
+        segments.push({ type: 'text', start: cursor, end: match.index, text: raw.slice(cursor, match.index) });
+      }
+      segments.push({
+        type: 'dialogue',
+        name,
+        body: match[2] ?? match[3] ?? match[4],
+        open: false,
+      });
+      hasDialogue = true;
+      cursor = match.index + match[0].length;
     }
-    if (!allowUnclosed) return null;
-    const openMatch = trimmed.match(/^\{([^{}\n<>]{1,40})\}\s*[:：]?\s*(?:「([^「」\n]*)|“([^“”\n]*)|"([^"\n]*))$/u);
-    const openName = openMatch?.[1].trim();
-    if (!openName || reserved.has(openName)) return null;
-    return { name: openName, body: openMatch[2] ?? openMatch[3] ?? openMatch[4] ?? '', open: true };
+    if (allowUnclosed && cursor < raw.length) {
+      const tail = raw.slice(cursor);
+      const openMatch = tail.match(TAIL_OPEN_RE);
+      const openName = openMatch?.[1].trim();
+      if (openMatch && openName && !reserved.has(openName)) {
+        const openAt = cursor + openMatch.index;
+        if (openAt > cursor) {
+          segments.push({ type: 'text', start: cursor, end: openAt, text: raw.slice(cursor, openAt) });
+        }
+        segments.push({
+          type: 'dialogue',
+          name: openName,
+          body: openMatch[2] ?? openMatch[3] ?? openMatch[4] ?? '',
+          open: true,
+        });
+        hasDialogue = true;
+        cursor = raw.length;
+      }
+    }
+    if (!hasDialogue) return null;
+    if (cursor < raw.length) {
+      segments.push({ type: 'text', start: cursor, end: raw.length, text: raw.slice(cursor) });
+    }
+    return segments;
+  }
+
+  function sliceNodes(nodes, start, end) {
+    const out = [];
+    let pos = 0;
+    function walk(node) {
+      if (pos >= end) return null;
+      if (node.nodeType === 3) {
+        const text = node.textContent || '';
+        const len = text.length;
+        const from = Math.max(0, start - pos);
+        const to = Math.min(len, end - pos);
+        pos += len;
+        if (to > from) return doc.createTextNode(text.slice(from, to));
+        return null;
+      }
+      if (node.nodeType === 1) {
+        const clone = node.cloneNode(false);
+        for (const child of node.childNodes) {
+          const piece = walk(child);
+          if (piece) clone.append(piece);
+        }
+        return clone.childNodes.length ? clone : null;
+      }
+      return null;
+    }
+    for (const node of nodes) {
+      const piece = walk(node);
+      if (piece) out.push(piece);
+    }
+    return out;
   }
 
   function safeSource(src) {
@@ -467,23 +533,38 @@
     flush();
     const allowTrailingOpen = Boolean(opts?.allowTrailingOpen);
     const lastIdx = lines.length - 1;
-    const dialogues = lines.map((nodes, i) =>
-      parseLine(nodes.map(n => n.textContent).join(''), allowTrailingOpen && i === lastIdx)
+    const parsedLines = lines.map((nodes, i) =>
+      parseLineSegments(nodes.map(n => n.textContent).join(''), allowTrailingOpen && i === lastIdx)
     );
-    if (!dialogues.some(Boolean)) return;
+    if (!parsedLines.some(Boolean)) return;
     const source = doc.createElement('span');
     source.dataset.jyDialogueSource = '';
     source.hidden = true;
     const render = doc.createElement('span');
     render.dataset.jyDialogueRender = '';
     lines.forEach((nodes, i) => {
-      if (dialogues[i]) {
-        render.append(getOrMakeRow(dialogues[i], names, opts?.msgCache, opts?.speakerCounts, opts?.usedKeys));
-      } else {
+      const segments = parsedLines[i];
+      if (!segments) {
         const plain = doc.createElement('span');
         plain.append(...nodes);
-        render.append(plain, doc.createElement('br'));
+        render.append(plain);
+        if (i < lastIdx && !parsedLines[i + 1]) render.append(doc.createElement('br'));
+        return;
       }
+      let lastWasText = false;
+      for (const seg of segments) {
+        if (seg.type === 'dialogue') {
+          render.append(getOrMakeRow(seg, names, opts?.msgCache, opts?.speakerCounts, opts?.usedKeys));
+          lastWasText = false;
+        } else if (seg.text.trim()) {
+          const plain = doc.createElement('span');
+          plain.dataset.jyDialoguePlain = '';
+          plain.append(...sliceNodes(nodes, seg.start, seg.end));
+          render.append(plain);
+          lastWasText = true;
+        }
+      }
+      if (lastWasText && i < lastIdx) render.append(doc.createElement('br'));
     });
     source.append(...p.childNodes);
     p.append(source, render);
