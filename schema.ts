@@ -127,7 +127,7 @@ export const Schema = z.object({
 
   校园: z.object({
     有效公告: z.array(CampusPost).transform(posts => posts.slice(-3)).prefault([]),
-    动态流: z.array(CampusPost).transform(posts => posts.slice(-10)).prefault([]),
+    动态流: z.array(CampusPost).transform(posts => posts.slice(-5)).prefault([]),
     日程: z.record(z.string(), z.object({
       状态: z.enum(['已确认', '已结束', '已撤销']),
       开始: z.string().optional(),

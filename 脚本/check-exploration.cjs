@@ -1143,8 +1143,8 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    update();
  }
  assert.equal(JSON.stringify(state.校园.有效公告.map(post=>post.标识)),JSON.stringify(['summer-1','arts','midterm']));
- assert.equal(state.校园.动态流.length,10);
- assert.equal(state.校园.动态流[0].标识,'post-14');
+ assert.equal(state.校园.动态流.length,5);
+ assert.equal(state.校园.动态流[0].标识,'post-19');
  assert.equal(state.校园.动态流[0].确认开始,undefined);
  assert.equal(schemaBox.schema.parse({校园:{动态流:[{标识:'old-yb',日期:'2024-09-01',渠道:'余波',标题:'旧余波',摘要:'兼容迁移'},{标识:'old-lx',日期:'2024-09-01',渠道:'来信',标题:'旧来信',摘要:'兼容迁移'}]}}).校园.动态流.map(p=>p.渠道).join(','),'八卦,班群');
  assert.equal(state.校园.日程.national.开始,'2022-01-01');
@@ -1251,7 +1251,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  const feed=campus.querySelector('[data-campus-list]');
  const announcements=campus.querySelector('[data-campus-announcements]');
  assert.equal(campus.open,false);
- assert.equal(feed.querySelectorAll('li').length,10);
+ assert.equal(feed.querySelectorAll('li').length,5);
  assert.match(feed.querySelector('li').textContent,/有人说比赛改期/);
  assert.doesNotMatch(campus.textContent,/旧帖0(?!\d)|旧帖1(?!\d)|旧帖2(?!\d)/);
  assert.equal([...campus.querySelectorAll('select option')].some(o=>o.value==='余波'||o.value==='来信'),false);

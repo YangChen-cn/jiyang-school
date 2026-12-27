@@ -65,7 +65,7 @@ function normalizeCampus(value, today, activityIds) {
       if (seenDynamics.has(post.标识) || seenPosts.has(post.标识)) return false;
       seenDynamics.add(post.标识);
       return true;
-    }).slice(0, 10).reverse().map(post => {
+    }).slice(0, 5).reverse().map(post => {
       const {活动标识, 确认开始, 确认结束, ...dynamic} = post;
       if (dynamic.渠道 === '余波') dynamic.渠道 = '八卦';
       else if (dynamic.渠道 === '来信') dynamic.渠道 = '班群';
