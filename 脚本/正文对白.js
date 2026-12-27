@@ -86,6 +86,10 @@
     return Object.hasOwn(defaults, name) ? name : (nameAliases[name] || name);
   }
   const mounted = new Map();
+  const rowPool = new Map();
+  let lastKnownPlayerName = '';
+  let streamFallbackActive = false;
+  let syncing = false;
   let timer = null;
   let stopped = false;
   const style = doc.createElement('style');
@@ -172,11 +176,19 @@
   }
   syncTheme();
 
-  function parseLine(raw) {
-    const match = raw.trim().match(/^\{([^{}\n<>]{1,40})\}\s*[:：]?\s*(?:「([^「」\n]+)」|“([^“”\n]+)”|"([^"\n]+)")$/u);
-    const name = match?.[1].trim();
-    if (!name || reserved.has(name)) return null;
-    return { name, body: match[2] ?? match[3] ?? match[4] };
+  function parseLine(raw, allowUnclosed) {
+    const trimmed = raw.trim();
+    const match = trimmed.match(/^\{([^{}\n<>]{1,40})\}\s*[:：]?\s*(?:「([^「」\n]+)」|“([^“”\n]+)”|"([^"\n]+)")$/u);
+    if (match) {
+      const name = match[1].trim();
+      if (!name || reserved.has(name)) return null;
+      return { name, body: match[2] ?? match[3] ?? match[4], open: false };
+    }
+    if (!allowUnclosed) return null;
+    const openMatch = trimmed.match(/^\{([^{}\n<>]{1,40})\}\s*[:：]?\s*(?:「([^「」\n]*)|“([^“”\n]*)|"([^"\n]*))$/u);
+    const openName = openMatch?.[1].trim();
+    if (!openName || reserved.has(openName)) return null;
+    return { name: openName, body: openMatch[2] ?? openMatch[3] ?? openMatch[4] ?? '', open: true };
   }
 
   function safeSource(src) {
@@ -323,8 +335,13 @@
 
   function playerNames(state) {
     const names = new Set(PLAYER_ALIASES);
-    const name = state?.主角?.姓名;
-    if (typeof name === 'string' && name.trim()) names.add(name.trim());
+    const stateName = state?.主角?.姓名;
+    if (typeof stateName === 'string' && stateName.trim()) {
+      lastKnownPlayerName = stateName.trim();
+      names.add(lastKnownPlayerName);
+    } else if (lastKnownPlayerName) {
+      names.add(lastKnownPlayerName);
+    }
     try {
       const name = host.SillyTavern?.getContext()?.name1;
       if (typeof name === 'string' && name.trim()) names.add(name.trim());
@@ -358,6 +375,7 @@
     const row = doc.createElement('span');
     row.dataset.jyDialogueRow = '';
     row.dataset.speaker = dialogue.name;
+    row.dataset.jyStreaming = dialogue.open ? 'true' : 'false';
     const avatar = doc.createElement('span');
     avatar.dataset.jyDialogueAvatar = '';
     avatar.setAttribute('aria-hidden', 'true');
@@ -373,10 +391,31 @@
     label.textContent = dialogue.name;
     const body = doc.createElement('span');
     body.dataset.jyDialogueBody = '';
-    body.textContent = '「' + dialogue.body + '」';
+    body.textContent = '「' + dialogue.body + (dialogue.open ? '' : '」');
     bubble.append(label, body);
     row.append(avatar, bubble);
     refreshRow(row, names);
+    return row;
+  }
+
+  function getOrMakeRow(dialogue, names, msgCache, speakerCounts, usedKeys) {
+    const occ = speakerCounts.get(dialogue.name) || 0;
+    speakerCounts.set(dialogue.name, occ + 1);
+    const key = dialogue.name + '#' + occ;
+    if (usedKeys) usedKeys.add(key);
+    const existing = msgCache?.get(key);
+    if (existing) {
+      const nextBody = '「' + dialogue.body + (dialogue.open ? '' : '」');
+      const bodyEl = existing.querySelector('[data-jy-dialogue-body]');
+      if (bodyEl && bodyEl.textContent !== nextBody) bodyEl.textContent = nextBody;
+      const labelEl = existing.querySelector('[data-jy-dialogue-name]');
+      if (labelEl && labelEl.textContent !== dialogue.name) labelEl.textContent = dialogue.name;
+      existing.dataset.jyStreaming = dialogue.open ? 'true' : 'false';
+      refreshRow(existing, names);
+      return existing;
+    }
+    const row = makeRow(dialogue, names);
+    msgCache?.set(key, row);
     return row;
   }
 
@@ -400,10 +439,21 @@
     paintAvatar(row.querySelector('[data-jy-dialogue-avatar]'), canon);
   }
 
-  function decorate(p, names) {
-    if (p.hasAttribute('data-jy-dialogue-mounted')) return;
+  function decorate(p, names, opts) {
+    if (p.hasAttribute('data-jy-dialogue-mounted')) {
+      p.querySelectorAll('[data-jy-dialogue-row]').forEach(row => {
+        const speaker = row.dataset.speaker || '';
+        if (opts?.speakerCounts && speaker) {
+          const occ = opts.speakerCounts.get(speaker) || 0;
+          opts.speakerCounts.set(speaker, occ + 1);
+          opts.usedKeys?.add(speaker + '#' + occ);
+        }
+        refreshRow(row, names);
+      });
+      return;
+    }
     // Do not parse code, links, options, thought panels, status UI or arbitrary HTML.
-    if (p.closest('details,pre,code,blockquote,table,li,[data-jy-dialogue-source]')) return;
+    if (p.closest('details,pre,code,blockquote,table,li,.jy-media-box,.custom-jy-media-box,[data-jy-dialogue-source]')) return;
     if ([...p.querySelectorAll('*')].some(n => !['BR', 'Q', 'EM', 'STRONG'].includes(n.tagName))) return;
     const lines = [];
     let line = [];
@@ -415,7 +465,11 @@
       } else line.push(node.cloneNode(true));
     }
     flush();
-    const dialogues = lines.map(nodes => parseLine(nodes.map(n => n.textContent).join('')));
+    const allowTrailingOpen = Boolean(opts?.allowTrailingOpen);
+    const lastIdx = lines.length - 1;
+    const dialogues = lines.map((nodes, i) =>
+      parseLine(nodes.map(n => n.textContent).join(''), allowTrailingOpen && i === lastIdx)
+    );
     if (!dialogues.some(Boolean)) return;
     const source = doc.createElement('span');
     source.dataset.jyDialogueSource = '';
@@ -423,8 +477,9 @@
     const render = doc.createElement('span');
     render.dataset.jyDialogueRender = '';
     lines.forEach((nodes, i) => {
-      if (dialogues[i]) render.append(makeRow(dialogues[i], names));
-      else {
+      if (dialogues[i]) {
+        render.append(getOrMakeRow(dialogues[i], names, opts?.msgCache, opts?.speakerCounts, opts?.usedKeys));
+      } else {
         const plain = doc.createElement('span');
         plain.append(...nodes);
         render.append(plain, doc.createElement('br'));
@@ -436,44 +491,147 @@
     mounted.set(p, source);
   }
 
-  const observer = new host.MutationObserver(schedule);
-  function scan() {
-    if (stopped) return;
-    observer.disconnect();
-    try {
-      for (const [p, source] of mounted) {
-        if (!p.isConnected || source.parentNode !== p) {
-          mounted.delete(p);
-          p.removeAttribute('data-jy-dialogue-mounted');
-        }
+  function getStreamingId(context) {
+    const stream = context?.streamingProcessor;
+    if (stream && !stream.isFinished && !stream.isStopped) return String(stream.messageId);
+    if (streamFallbackActive) {
+      const list = doc.querySelectorAll('#chat .mes[is_user="false"][mesid]');
+      const last = list[list.length - 1];
+      if (last) return last.getAttribute('mesid');
+    }
+    return null;
+  }
+
+  function decorateMessageBody(body, context, streamingId) {
+    const message = body.closest('.mes');
+    if (!message || message.getAttribute('is_user') !== 'false') return null;
+    const mesid = message.getAttribute('mesid') || '';
+    const isStreamingMsg = streamingId !== null && mesid === streamingId;
+    const state = isStreamingMsg ? undefined : messageState(message);
+    if (!isStreamingMsg) {
+      decorateScene(body, state);
+      decorateClock(body, context?.chat?.[mesid]?.mes, state);
+    }
+    const names = playerNames(state);
+    let msgCache = mesid ? rowPool.get(mesid) : null;
+    if (mesid && !msgCache) {
+      msgCache = new Map();
+      rowPool.set(mesid, msgCache);
+    }
+    const speakerCounts = new Map();
+    const usedKeys = new Set();
+    // Only ordinary prose paragraphs; no descent into another extension's panel.
+    const paragraphs = [...body.querySelectorAll(':scope > p, :scope > content > p, :scope > main > p')];
+    const lastPIdx = paragraphs.length - 1;
+    paragraphs.forEach((p, idx) => {
+      decorate(p, names, {
+        allowTrailingOpen: isStreamingMsg && idx === lastPIdx,
+        msgCache,
+        speakerCounts,
+        usedKeys,
+      });
+    });
+    if (!isStreamingMsg && msgCache) {
+      for (const key of [...msgCache.keys()]) {
+        if (!usedKeys.has(key)) msgCache.delete(key);
       }
-      for (const figure of scenery) if (!figure.isConnected) scenery.delete(figure);
+    }
+    return { state, isStreamingMsg };
+  }
+
+  function pruneDisconnected() {
+    for (const [p, source] of mounted) {
+      if (!p.isConnected || source.parentNode !== p) {
+        mounted.delete(p);
+        p.removeAttribute('data-jy-dialogue-mounted');
+      }
+    }
+    for (const figure of scenery) if (!figure.isConnected) scenery.delete(figure);
+  }
+
+  function runGuarded(fn) {
+    if (stopped || syncing) return;
+    syncing = true;
+    try {
+      fn();
+    } finally {
+      observer?.takeRecords?.();
+      syncing = false;
+    }
+  }
+
+  function scan() {
+    runGuarded(() => {
+      pruneDisconnected();
       const context = host.SillyTavern?.getContext();
-      const stream = context?.streamingProcessor;
-      const streamingId = stream && !stream.isFinished && !stream.isStopped ? String(stream.messageId) : null;
+      const streamingId = getStreamingId(context);
+      const liveMesIds = new Set();
       let previousScene = '';
       doc.querySelectorAll('#chat .mes[is_user="false"] .mes_text').forEach(body => {
         const message = body.closest('.mes');
-        // Each stream update can replace the message DOM, even after the prose tag closes.
-        if (streamingId !== null && message.getAttribute('mesid') === streamingId) return;
-        const state = messageState(message);
-        decorateScene(body, state);
-        decorateClock(body, context?.chat?.[message.getAttribute('mesid')]?.mes, state);
+        const mesid = message?.getAttribute('mesid');
+        if (mesid) liveMesIds.add(mesid);
+        const info = decorateMessageBody(body, context, streamingId);
+        if (!info || info.isStreamingMsg) return;
         const still = body.querySelector(':scope > [data-jy-scene]');
-        const scene = still ? [state?.世界?.日期,still.dataset.jyScene,still.dataset.jyMood].join('|') : '';
+        const scene = still ? [info.state?.世界?.日期, still.dataset.jyScene, still.dataset.jyMood].join('|') : '';
         if (still) still.dataset.jyRepeat = String(scene === previousScene);
         previousScene = scene;
-        const names = playerNames(state);
-        // Only ordinary prose paragraphs; no descent into another extension's panel.
-        body.querySelectorAll(':scope > p, :scope > content > p, :scope > main > p').forEach(p => decorate(p, names));
-        body.querySelectorAll('[data-jy-dialogue-row]').forEach(row => refreshRow(row, names));
       });
-    } finally {
-      if (!stopped) observer.observe(doc.querySelector('#chat') || doc.body, { childList: true, subtree: true, characterData: true });
-    }
+      for (const id of [...rowPool.keys()]) {
+        if (!liveMesIds.has(id)) rowPool.delete(id);
+      }
+    });
   }
+
+  function onMutations(records) {
+    if (stopped || syncing) return;
+    const bodies = new Set();
+    let needsFullScan = false;
+    for (const rec of records) {
+      const target = rec.target;
+      const elNode = target?.nodeType === 1 ? target : target?.parentElement;
+      if (!elNode) continue;
+      // 忽略媒介渲染卡片与已挂载对白内部变动，避免脚本间互相唤醒。
+      if (elNode.closest?.('.jy-media-box,.custom-jy-media-box,.jy-media-fold,.custom-jy-media-fold,[data-jy-dialogue-render],[data-jy-dialogue-source],[data-jy-scene],[data-jy-clock]')) {
+        continue;
+      }
+      const mesText = elNode.closest?.('.mes[is_user="false"] .mes_text');
+      if (mesText) {
+        bodies.add(mesText);
+        continue;
+      }
+      if (rec.addedNodes?.length) {
+        for (const node of rec.addedNodes) {
+          if (node.nodeType !== 1) continue;
+          if (node.matches?.('.mes[is_user="false"]')) {
+            const mt = node.querySelector('.mes_text');
+            if (mt) bodies.add(mt);
+            needsFullScan = true;
+          } else if (node.querySelector?.('.mes[is_user="false"] .mes_text')) {
+            needsFullScan = true;
+          }
+        }
+      }
+    }
+    if (!bodies.size && !needsFullScan) return;
+    if (needsFullScan) {
+      scan();
+      return;
+    }
+    runGuarded(() => {
+      pruneDisconnected();
+      const context = host.SillyTavern?.getContext();
+      const streamingId = getStreamingId(context);
+      for (const body of bodies) {
+        if (body.isConnected) decorateMessageBody(body, context, streamingId);
+      }
+    });
+  }
+
+  const observer = new host.MutationObserver(onMutations);
   function schedule() {
-    if (!stopped && timer === null) timer = host.setTimeout(() => { timer = null; scan(); }, 80);
+    if (!stopped && timer === null) timer = host.setTimeout(() => { timer = null; scan(); }, 40);
   }
   function storageChanged(event) {
     if (event.key === null || event.key?.startsWith('jy-avatar:')) schedule();
@@ -506,6 +664,7 @@
       p.removeAttribute('data-jy-dialogue-mounted');
     }
     mounted.clear();
+    rowPool.clear();
     for (const sub of subscriptions) sub?.stop?.();
     for (const figure of scenery) figure.remove();
     scenery.clear();
@@ -514,8 +673,18 @@
     if (host[KEY]?.destroy === destroy) delete host[KEY];
   }
   if (typeof eventOn === 'function') {
-    for (const event of ['message_received', 'message_updated', 'message_swiped', 'generation_ended', 'generation_stopped', 'chat_id_changed', 'mag_variable_update_ended']) {
-      subscriptions.push(eventOn(event, schedule));
+    subscriptions.push(eventOn('stream_token_received', () => { streamFallbackActive = true; }));
+    for (const event of ['generation_ended', 'generation_stopped', 'message_received']) {
+      subscriptions.push(eventOn(event, () => { streamFallbackActive = false; schedule(); }));
+    }
+    for (const event of ['message_updated', 'message_swiped', 'chat_id_changed', 'mag_variable_update_ended']) {
+      subscriptions.push(eventOn(event, () => {
+        if (event === 'chat_id_changed') {
+          streamFallbackActive = false;
+          rowPool.clear();
+        }
+        schedule();
+      }));
     }
   }
   host.addEventListener(AVATAR_EVENT, schedule);
@@ -523,6 +692,7 @@
   host.addEventListener('storage', storageChanged);
   doc.addEventListener('click', onAvatarClick);
   window.addEventListener('pagehide', destroy, { once: true });
+  observer.observe(doc.querySelector('#chat') || doc.body, { childList: true, subtree: true, characterData: true });
   function debug() {
     let keys = [];
     try {

@@ -7006,7 +7006,7 @@
     },
     "正文手机通讯渲染": {
       "id": "f190c311-8d4a-4e21-9b11-202612250302",
-      "findRegex": "/<(?:chat|wechat)\\b([^>]*)>\\s*([\\s\\S]*?)\\s*<\\/(?:chat|wechat)>/gi",
+      "findRegex": "/<(?:chat|wechat)\\b([^>]*)>\\s*([\\s\\S]*?)(?:\\s*<\\/(?:chat|wechat)>|(?=\\s*<(?:UpdateVariable|JSONPatch|chat|wechat|feed|forum|parallel|StatusPlaceHolderImpl)\\b)|\\s*$)/gi",
       "replaceString": "<section class=\"jy-media-box jy-media-chat\"><div class=\"jy-media-meta\">$1</div><pre class=\"jy-media-raw\">$2</pre></section>",
       "trimStrings": [],
       "placement": [
@@ -7022,7 +7022,7 @@
     },
     "正文社媒校园墙渲染": {
       "id": "f190c312-8d4a-4e21-9b12-202612250302",
-      "findRegex": "/<(?:feed|forum)\\b([^>]*)>\\s*([\\s\\S]*?)\\s*<\\/(?:feed|forum)>/gi",
+      "findRegex": "/<(?:feed|forum)\\b([^>]*)>\\s*([\\s\\S]*?)(?:\\s*<\\/(?:feed|forum)>|(?=\\s*<(?:UpdateVariable|JSONPatch|chat|wechat|feed|forum|parallel|StatusPlaceHolderImpl)\\b)|\\s*$)/gi",
       "replaceString": "<section class=\"jy-media-box jy-media-feed\"><div class=\"jy-media-meta\">$1</div><pre class=\"jy-media-raw\">$2</pre></section>",
       "trimStrings": [],
       "placement": [
@@ -7038,7 +7038,7 @@
     },
     "正文平行视角渲染": {
       "id": "f190c313-8d4a-4e21-9b13-202612250302",
-      "findRegex": "/<parallel\\b([^>]*)>\\s*([\\s\\S]*?)\\s*<\\/parallel>/gi",
+      "findRegex": "/<parallel\\b([^>]*)>\\s*([\\s\\S]*?)(?:\\s*<\\/parallel>|(?=\\s*<(?:UpdateVariable|JSONPatch|chat|wechat|feed|forum|parallel|StatusPlaceHolderImpl)\\b)|\\s*$)/gi",
       "replaceString": "<section class=\"jy-media-box jy-media-parallel\"><div class=\"jy-media-meta\">$1</div><pre class=\"jy-media-raw\">$2</pre></section>",
       "trimStrings": [],
       "placement": [

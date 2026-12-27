@@ -3000,7 +3000,7 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
 }
 
 // v3.3 全链路回归测试：第一/二/三梯队（思考标签兼容、正则自愈/折叠/裁剪、正文媒介渲染、0-Token导演、桌面小游戏、世界书无order冲突）
-{
+(async () => {
  const v33Card = JSON.parse(read('青春校园物语.json'));
  const v33RegexByName = Object.fromEntries(v33Card.data.extensions.regex_scripts.map(r => [r.scriptName, r]));
  const compileRe = r => {
@@ -3078,6 +3078,118 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
  mediaDom.window.__jyMediaRendererV1.destroy();
  mediaDom.window.close();
 
+ // 2b. 流式实时渲染与零闪烁防重绘回归（对话气泡 + 手机聊天/校园墙/平行视角同楼流式并发）
+ const chatRe = compileRe(v33RegexByName['正文手机通讯渲染']);
+ const feedRe = compileRe(v33RegexByName['正文社媒校园墙渲染']);
+ const parRe = compileRe(v33RegexByName['正文平行视角渲染']);
+ const renderMediaRegex = raw => raw
+   .replace(chatRe, v33RegexByName['正文手机通讯渲染'].replaceString)
+   .replace(feedRe, v33RegexByName['正文社媒校园墙渲染'].replaceString)
+   .replace(parRe, v33RegexByName['正文平行视角渲染'].replaceString)
+   .replaceAll('jy-media-', 'custom-jy-media-');
+
+ // 未闭合媒介块不得吞掉后续 UpdateVariable 块
+ const unclosedWithVar = '<chat app="WhatsApp" title="梁芷澄">\n梁芷澄：你在哪\n<UpdateVariable><JSONPatch>[]</JSONPatch></UpdateVariable>';
+ const unclosedOut = unclosedWithVar.replace(chatRe, v33RegexByName['正文手机通讯渲染'].replaceString);
+ assert.match(unclosedOut, /<\/section>\s*<UpdateVariable>/, '未闭合 chat 块必须在 UpdateVariable 前止步');
+
+ const streamDom = new JSDOM(
+   '<div id="chat"><div class="mes" is_user="false" mesid="10"><div class="mes_text"></div></div></div>',
+   { url: 'http://localhost', runScripts: 'dangerously', pretendToBeVisual: true }
+ );
+ const sw = streamDom.window, sd = sw.document;
+ const streamState = { messageId: 10, isFinished: false, isStopped: false };
+ const streamEvents = {};
+ sw.eventOn = (ev, fn) => { (streamEvents[ev] ||= []).push(fn); return { stop() {} }; };
+ sw.getVariables = () => ({ stat_data: { 世界: { 当前校区: '香港大学', 当前位置: '陆佑堂' }, 主角: { 姓名: '林默' } } });
+ sw.SillyTavern = { getContext: () => ({ streamingProcessor: streamState, chat: { 10: { mes: '<bbs_start>2024/9/3 22:10</bbs_start>正文<bbs_end>2024/9/3 22:18</bbs_end>' } } }) };
+ sw.eval(read('脚本/正文对白.js'));
+ sw.eval(read('脚本/正文媒介渲染.js'));
+ const streamMesText = sd.querySelector('[mesid="10"] .mes_text');
+ const flushMicrotasks = async () => { await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); };
+
+ // Chunk 1：流式中同时出现未闭合对话气泡 + 未闭合 WhatsApp 聊天卡片
+ streamMesText.innerHTML = '<p>{梁芷澄}「你今</p>' + renderMediaRegex('<chat app="WhatsApp" title="梁芷澄">\n@time 22:15\n梁芷澄：快点');
+ await flushMicrotasks();
+ const dRow1 = streamMesText.querySelector('[data-jy-dialogue-row]');
+ assert.ok(dRow1, '流式未闭合对白应实时渲染为对话气泡');
+ assert.equal(dRow1.dataset.jyStreaming, 'true');
+ assert.equal(dRow1.querySelector('[data-jy-dialogue-body]').textContent, '「你今');
+ const dAvaImg1 = dRow1.querySelector('[data-jy-dialogue-avatar] img');
+ assert.ok(dAvaImg1, '流式对话气泡应立即携带头像节点');
+
+ const cShell1 = streamMesText.querySelector('.jy-mc-wa');
+ assert.ok(cShell1, '流式未闭合 chat 应实时渲染为 WhatsApp 卡片');
+ const cRow0 = cShell1.querySelector('.jy-mc-row');
+ const cAvaImg0 = cRow0.querySelector('.jy-mc-ava img');
+ assert.equal(cRow0.querySelector('.jy-mc-bubble').textContent, '快点');
+ assert.equal(streamMesText.querySelector('[data-jy-scene]'), null, '流式过程中不提前插入场景横幅避免跳动');
+
+ // Chunk 2：酒馆整块替换 mes_text.innerHTML（第一句闭合、第二句流式起句、聊天续字+新行+半截 </ch）
+ streamMesText.innerHTML =
+   '<p>{梁芷澄}「你今晚有空吗？」</p><p>{周嘉欣}「哇，居然</p>' +
+   renderMediaRegex('<chat app="WhatsApp" title="梁芷澄">\n@time 22:15\n梁芷澄：快点下来\n我：马上到\n</ch');
+ await flushMicrotasks();
+ const dRows2 = streamMesText.querySelectorAll('[data-jy-dialogue-row]');
+ assert.equal(dRows2.length, 2);
+ assert.strictEqual(dRows2[0], dRow1, '整块替换 mes_text 后已渲染对话气泡必须复用原 DOM 节点（零闪烁）');
+ assert.strictEqual(dRows2[0].querySelector('[data-jy-dialogue-avatar] img'), dAvaImg1, '对话头像 img 必须复用原节点不重载');
+ assert.equal(dRows2[0].dataset.jyStreaming, 'false');
+ assert.equal(dRows2[0].querySelector('[data-jy-dialogue-body]').textContent, '「你今晚有空吗？」');
+ const dRow2 = dRows2[1];
+ assert.equal(dRow2.dataset.jyStreaming, 'true');
+ assert.equal(dRow2.querySelector('[data-jy-dialogue-body]').textContent, '「哇，居然');
+
+ const cShell2 = streamMesText.querySelector('.jy-mc-wa');
+ assert.strictEqual(cShell2, cShell1, '整块替换 mes_text 后聊天卡片外壳必须复用原 DOM 节点（零闪烁）');
+ const cRows2 = cShell2.querySelectorAll('.jy-mc-row');
+ assert.equal(cRows2.length, 2);
+ assert.strictEqual(cRows2[0], cRow0, '续写中的聊天行必须原地更新而不重建节点');
+ assert.strictEqual(cRows2[0].querySelector('.jy-mc-ava img'), cAvaImg0, '聊天头像 img 必须复用原节点');
+ assert.equal(cRows2[0].querySelector('.jy-mc-bubble').textContent, '快点下来');
+ assert.doesNotMatch(cShell2.textContent, /<\/ch/, '流式半截闭合标签不得闪入聊天正文');
+
+ // Chunk 3：chat 闭合后继续流式输出后续正文与未闭合 feed/parallel，前面所有卡片与气泡保持节点同一性
+ streamMesText.innerHTML =
+   '<p>{梁芷澄}「你今晚有空吗？」</p><p>{周嘉欣}「哇，居然主动约人！」</p>' +
+   renderMediaRegex(
+     '<chat app="WhatsApp" title="梁芷澄">\n@time 22:15\n梁芷澄：快点下来\n我：马上到\n</chat>\n' +
+     '<feed board="HKU Secrets" title="智华馆">\n1L 匿名生 [楼主]：有人看到' +
+     '\n<parallel>\n@scene 傅清岚 | 22:15 | 罗便臣道 | 微凉\n她放下茶杯'
+   );
+ await flushMicrotasks();
+ assert.strictEqual(streamMesText.querySelectorAll('[data-jy-dialogue-row]')[0], dRow1);
+ assert.strictEqual(streamMesText.querySelectorAll('[data-jy-dialogue-row]')[1], dRow2);
+ assert.strictEqual(streamMesText.querySelector('.jy-mc-wa'), cShell1);
+ const fFloor1 = streamMesText.querySelector('.jy-mf-floor');
+ const pScene1 = streamMesText.querySelector('.jy-mp-scene');
+ assert.ok(fFloor1 && pScene1, '未闭合 feed 与 parallel 均应实时渲染');
+
+ // Chunk 4：feed 与 parallel 继续续字，验证楼层/切片节点原地复用
+ streamMesText.innerHTML =
+   '<p>{梁芷澄}「你今晚有空吗？」</p><p>{周嘉欣}「哇，居然主动约人！」</p>' +
+   renderMediaRegex(
+     '<chat app="WhatsApp" title="梁芷澄">\n@time 22:15\n梁芷澄：快点下来\n我：马上到\n</chat>\n' +
+     '<feed board="HKU Secrets" title="智华馆">\n1L 匿名生 [楼主]：有人看到他们走了</feed>\n' +
+     '<parallel>\n@scene 傅清岚 | 22:15 | 罗便臣道 | 微凉\n她放下茶杯，望向窗外。</parallel>'
+   );
+ await flushMicrotasks();
+ assert.strictEqual(streamMesText.querySelector('.jy-mf-floor'), fFloor1, 'feed 楼层流式续字应原地复用节点');
+ assert.equal(fFloor1.querySelector('.jy-mf-fbody').textContent, '有人看到他们走了');
+ assert.strictEqual(streamMesText.querySelector('.jy-mp-scene'), pScene1, 'parallel 切片流式续字应原地复用节点');
+ assert.equal(pScene1.querySelector('.jy-mp-text').textContent, '她放下茶杯，望向窗外。');
+
+ // 流式结束后补齐场景横幅与时间线，并验证安全销毁
+ streamState.isFinished = true;
+ (streamEvents.generation_ended || []).forEach(fn => fn());
+ await new Promise(r => sw.setTimeout(r, 60));
+ assert.ok(streamMesText.querySelector('[data-jy-scene]'), '流式结束后应补齐场景横幅');
+ assert.equal(streamMesText.querySelector('[data-jy-clock] time').textContent, '22:10 – 22:18');
+ sw.__jyDialogue.destroy();
+ sw.__jyMediaRendererV1.destroy();
+ assert.match(streamMesText.textContent, /\{梁芷澄\}「你今晚有空吗？」/);
+ streamDom.window.close();
+
  // 3. 第三梯队：0-Token 动态剧情导演 & 桌面小游戏 DLC & 全局 order 零重复
  const dirTpl = read('世界书/扮演准则/动态剧情导演.yaml');
  const dirRun = sd => ejs.render(dirTpl, { getvar: () => sd }).trim();
@@ -3119,4 +3231,4 @@ const neutral = html.replace(/^```\w*\s*|\s*```$/g,'').replaceAll('{{format_mess
    }
  }
  console.log('PASS: v3.3 全部新增能力（MVU容错、正文媒介/平行视角、0-Token导演、桌面小游戏与全局order零冲突）校验通过。');
-}
+})().catch(e => { console.error(e); process.exit(1); });
