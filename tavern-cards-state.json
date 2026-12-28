@@ -4047,6 +4047,84 @@
           "prevent_outgoing": true,
           "delay_until": null
         }
+      },
+      "[港大]徐苡晴_基础信息": {
+        "keywords": [
+          "徐苡晴",
+          "Mina",
+          "苡晴",
+          "台北",
+          "台湾",
+          "陶喆",
+          "周杰伦",
+          "林俊杰",
+          "黑胶"
+        ],
+        "abstract": "徐苡晴（Mina Hsu）：19岁港大文学院音乐与创意媒体研究二年级台北留学生小美女，陶喆/周杰伦/林俊杰死忠粉，讲甜软台北腔国语、受台媒耳濡目染对大陆略带天真刻板印象但毫无恶意的可攻略女主",
+        "contents": [
+          {
+            "file": "世界书/港大/角色/徐苡晴/基础信息.yaml"
+          }
+        ],
+        "uid": 286,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "徐苡晴",
+            "Mina",
+            "苡晴",
+            "台北",
+            "台湾",
+            "陶喆",
+            "周杰伦",
+            "林俊杰",
+            "黑胶"
+          ],
+          "scan_depth": 4
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 371
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]徐苡晴_性格调色盘": {
+        "keywords": [
+          "徐苡晴",
+          "Mina",
+          "苡晴"
+        ],
+        "abstract": "徐苡晴的动态五阶性格调色盘（初识/熟稔/暧昧/偏爱/交付）",
+        "contents": [
+          {
+            "file": "世界书/港大/角色/徐苡晴/性格调色盘.yaml"
+          }
+        ],
+        "uid": 287,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "徐苡晴",
+            "Mina",
+            "苡晴"
+          ],
+          "scan_depth": 4
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 372
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
       }
     },
     "NPC": {
@@ -4931,6 +5009,39 @@
         "position": {
           "type": "after_character_definition",
           "order": 469
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]徐苡晴_NSFW指导": {
+        "keywords": [
+          "徐苡晴",
+          "Mina",
+          "苡晴"
+        ],
+        "abstract": "徐苡晴的NSFW实战指导（好感≥80且当前nsfw为true时激活）",
+        "contents": [
+          {
+            "file": "世界书/港大/角色/徐苡晴/NSFW指导.yaml"
+          }
+        ],
+        "uid": 288,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "徐苡晴",
+            "Mina",
+            "苡晴"
+          ],
+          "scan_depth": 3
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 472
         },
         "recursion": {
           "prevent_incoming": true,
@@ -6397,6 +6508,57 @@
         "position": {
           "type": "after_character_definition",
           "order": 551
+        },
+        "recursion": {
+          "prevent_incoming": true,
+          "prevent_outgoing": true,
+          "delay_until": null
+        }
+      },
+      "[港大]维港耳机与千禧歌单": {
+        "keywords": [
+          "徐苡晴",
+          "Mina",
+          "苡晴",
+          "台北",
+          "台湾",
+          "陶喆",
+          "周杰伦",
+          "林俊杰",
+          "唱片行",
+          "黑胶",
+          "吉他",
+          "耳机"
+        ],
+        "abstract": "港大音律暗线：与台北留学生徐苡晴共用耳机听陶喆/周杰伦/林俊杰、逛铜锣湾二手唱片行与打破台媒滤镜的跨海互动",
+        "contents": [
+          {
+            "file": "世界书/港大/事件/维港耳机与千禧歌单.yaml"
+          }
+        ],
+        "uid": 289,
+        "enabled": false,
+        "strategy": {
+          "type": "selective",
+          "keys": [
+            "徐苡晴",
+            "Mina",
+            "苡晴",
+            "台北",
+            "台湾",
+            "陶喆",
+            "周杰伦",
+            "林俊杰",
+            "唱片行",
+            "黑胶",
+            "吉他",
+            "耳机"
+          ],
+          "scan_depth": 2
+        },
+        "position": {
+          "type": "after_character_definition",
+          "order": 552
         },
         "recursion": {
           "prevent_incoming": true,

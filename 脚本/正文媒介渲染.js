@@ -36,6 +36,7 @@
     '陆舒然': 'albums/v1/hku/lushuran.webp',
     '黎思琪': 'albums/v1/hku/laisiqi.webp',
     '傅清岚': 'albums/v1/hku/fuqinglan.webp',
+    '徐苡晴': 'albums/v1/hku/xuyiqing.webp',
     '许浩然': 'albums/v1/hku/xuhaoran.webp',
     '陈子轩': 'albums/v1/hku/chenzixuan.webp',
     '张家俊': 'albums/v1/hku/zhangjiajun.webp',
@@ -50,7 +51,7 @@
     '清禾': '林清禾', 'Qinghe': '林清禾', '以宁': '顾以宁', 'Vesper': '顾以宁',
     '砚秋': '沈砚秋', 'Dr. Shum': '沈砚秋', 'Elizabeth': '伊丽莎白', 'Liz': '伊丽莎白', 'Lizzie': '伊丽莎白',
     '咏诗': '叶咏诗', 'Wincy': '叶咏诗', '舒然': '陆舒然', 'Amber': '陆舒然',
-    '思琪': '黎思琪', 'Kelly': '黎思琪', '清岚': '傅清岚', '梁太': '傅清岚', 'Catherine': '傅清岚', 'Mrs. Leung': '傅清岚',
+    '思琪': '黎思琪', 'Kelly': '黎思琪', '清岚': '傅清岚', '梁太': '傅清岚', 'Catherine': '傅清岚', 'Mrs. Leung': '傅清岚', '苡晴': '徐苡晴', 'Mina': '徐苡晴', 'Mina Hsu': '徐苡晴', '小晴': '徐苡晴',
     '阿浩': '许浩然', '子轩': '陈子轩', 'Marcus': '陈子轩',
   };
 

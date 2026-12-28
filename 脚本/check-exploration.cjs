@@ -45,7 +45,7 @@ for (const [group, items] of Object.entries(manifest.entryManifest)) {
 
 const greetingFiles = fs.readdirSync(path.join(root, '开场白')).filter(f => /^\d+-.*\.txt$/.test(f)).sort();
 const openingButtons = [...read('正则/开局设定界面.html').matchAll(/data-greeting="(\d+)"/g)].map(m => Number(m[1]));
-assert.equal(greetingFiles.length, 20);
+assert.equal(greetingFiles.length, 21);
 assert.equal(openingButtons.length, greetingFiles.length);
 
 // 2. 正则自愈 / 裁剪 / 折叠 + 思考标签兼容 + 0-Token 导演
